@@ -29,7 +29,7 @@ window.FA.navGroups = function (isEn) {
     /* Everything else, behind "More" */
     sections: [
       { view: "about", ar: "عن المنصة بالتفصيل", en: "About the platform" },
-      { view: "governorates", ar: "الوظائف حسب المحافظة", en: "Jobs by governorate" },
+      { view: "governorates", ar: "الوظائف حسب المركز", en: "Jobs by markaz" },
       { view: "idverify", ar: "توثيق الهوية بالبطاقة", en: "ID verification" },
       { view: "training", ar: "التدريب والشهادات", en: "Training & certificates" },
       { view: "accessibility", ar: "ذوو الهمم", en: "Accessibility" },
@@ -128,7 +128,7 @@ window.FA.renderFooter = function () {
           '<strong style="color:#fff;">' + (isEn ? "More sections" : "أقسام أخرى") + '</strong>' +
           '<ul class="footer-links">' +
             '<li><button type="button" data-nav="about">' + (isEn ? "About the platform" : "عن المنصة") + '</button></li>' +
-            '<li><button type="button" data-nav="governorates">' + (isEn ? "Jobs by governorate" : "الوظائف حسب المحافظة") + '</button></li>' +
+            '<li><button type="button" data-nav="governorates">' + (isEn ? "Jobs by markaz" : "الوظائف حسب المركز") + '</button></li>' +
             '<li><button type="button" data-nav="idverify">' + (isEn ? "ID verification" : "توثيق الهوية") + '</button></li>' +
             '<li><button type="button" data-nav="training">' + (isEn ? "Training" : "التدريب") + '</button></li>' +
             '<li><button type="button" data-nav="exchange">' + (isEn ? "Labour exchange" : "تبادل العمالة") + '</button></li>' +
