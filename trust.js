@@ -211,5 +211,5 @@ window.FA.renderTrustView = function () {
       '</div>' +
     '</section>';
 
-  return headHtml + checksHtml + verifyHtml + afterHtml + closeHtml;
+  return headHtml + checksHtml + verifyHtml + afterHtml + window.FA.fieldStory(isEn) + closeHtml;
 };

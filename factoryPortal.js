@@ -71,7 +71,7 @@ window.FA.renderFactoryPortal = function () {
       '<div class="kpi-card">' +
         '<div class="kpi-label">' + (isEn ? "Verified Worker Pool" : "العمالة الموثّقة المتاحة") + '</div>' +
         '<div class="kpi-value">' + verifiedWorkersCount + ' <span style="font-size:0.95rem;color:var(--text-muted);font-weight:700;">/ ' + state.workers.length + '</span></div>' +
-        '<div class="kpi-sub">' + (isEn ? "ID & phone verified" : "تحقق مكتمل من الهوية والبيانات") + '</div>' +
+        '<div class="kpi-sub">' + (isEn ? "ID & phone verified · sample data" : "تحقق مكتمل من الهوية والبيانات · بيانات أمثلة") + '</div>' +
       '</div>' +
       '<div class="kpi-card">' +
         '<div class="kpi-label">' + (isEn ? "Contacted & interviewed" : "تم التواصل وحضر المقابلة") + '</div>' +
@@ -348,7 +348,7 @@ function renderMatchingTab(state, activeReq, isEn) {
                     '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
                       '<strong style="font-size:1.03rem;">' + (isEn ? w.nameEn : w.nameAr) + '</strong>' +
                       (w.verified
-                        ? '<span class="badge badge-emerald">' + window.FA.icons.check + ' ' + (isEn ? "Verified ID" : "موثّق الهوية") + '</span>'
+                        ? '<span class="badge badge-emerald">' + window.FA.icons.check + ' ' + (isEn ? "Verified ID · sample" : "موثّق الهوية · مثال") + '</span>'
                         : '<button type="button" class="badge badge-amber" data-action="verify-worker" data-worker-id="' + w.id + '" style="cursor:pointer;">' + (isEn ? "Verify Data" : "تأكيد التحقق الآن") + '</button>') +
                     '</div>' +
                     '<div style="font-size:0.88rem;color:var(--teal-700);font-weight:700;margin-top:2px;">' + store.getRoleLabel(w.roleId) + '</div>' +

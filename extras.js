@@ -1,0 +1,215 @@
+/* ==========================================================================
+   Extras: the shared demo notice, the field-interview story, the numbers page
+   and the admin mock-up. Everything here reads the sample data that already
+   ships in the build and says out loud that it is sample data.
+   ========================================================================== */
+window.FA = window.FA || {};
+
+/* ---------------- the one demo label used everywhere ---------------- */
+window.FA.demoNote = function (isEn, text, variant) {
+  return '<div class="demo-note' + (variant ? " demo-note-" + variant : "") + '" role="note">' +
+    '<span class="demo-note-tag">' + (isEn ? "Demo" : "تجريبي") + '</span>' +
+    '<span class="demo-note-text">' + text + '</span>' +
+  '</div>';
+};
+
+/* ---------------- field interviews, told as one short story ---------------- */
+window.FA.fieldStory = function (isEn) {
+  if (isEn) {
+    return '<section class="section section-muted" id="field-story">' +
+      '<div class="container container-narrow">' +
+        '<div class="story-card" data-spot>' +
+          '<span class="story-eyebrow">' + (isEn ? "From the field" : "من الميدان") + '</span>' +
+          '<h2 class="story-title">' + (isEn ? "What we heard from owners of places in Sohag" : "اللي سمعناه من أصحاب أماكن في سوهاج") + '</h2>' +
+          '<p class="story-lead">' + (isEn
+            ? "The team sat with owners of restaurants, shops and a clinic in Sohag and asked one thing: how do you actually hire?"
+            : 'الفريق قعد مع أصحاب أماكن في سوهاج — مطاعم ومحلات وعيادة — وسأل سؤال واحد: إنتو بتوظّفوا إزاي فعلاً؟') + '</p>' +
+          '<p class="story-body">' + (isEn
+            ? "The answer was the same everywhere: a name from a friend, or a post on Facebook. Nobody opens a job site. When someone leaves without warning, the search starts from zero, and an urgent vacancy usually takes a week or two to fill. And what keeps the owner up at night is not the first week — it is the person who stops coming, or keeps arriving late, and never says a word."
+            : 'الإجابة كانت واحدة في كل مكان: اسم من صاحب أو بوست على فيسبوك. مفيش حد بيفتح موقع وظائف. ولما حد بيسيب الشغل من غير ما يقول، البحث بيرجع من الأول، والوظيفة المستعجلة بتاخد أسبوع أو اتنين لحد ما تتملا. واللي مخلّي صاحب المكان مش مرتاح مش أول أسبوع، ده اللي بيبطّل يجي أو بيتأخر كل يوم ومش بيقول حاجة.') + '</p>' +
+          '<p class="story-note">' + (isEn
+            ? "These are the team's own interviews with owners of places in Sohag, not factory data and not a statistic. The names stay out of it."
+            : 'دي مقابلات الفريق نفسه مع أصحاب أماكن في سوهاج، مش بيانات مصانع ومش إحصائية. والأسماء مش منشورة.') + '</p>' +
+        '</div>' +
+      '</div>' +
+    '</section>';
+  }
+  return '<section class="section section-muted" id="field-story">' +
+    '<div class="container container-narrow">' +
+      '<div class="story-card" data-spot>' +
+        '<span class="story-eyebrow">من الميدان</span>' +
+        '<h2 class="story-title">اللي سمعناه من أصحاب أماكن في سوهاج</h2>' +
+        '<p class="story-lead">الفريق قعد مع أصحاب أماكن في سوهاج — مطاعم ومحلات وعيادة — وسأل سؤال واحد: إنتو بتوظّفوا إزاي فعلاً؟</p>' +
+        '<p class="story-body">الإجابة كانت واحدة في كل مكان: اسم من صاحب أو بوست على فيسبوك. مفيش حد بيفتح موقع وظائف. ولما حد بيسيب الشغل من غير ما يقول، البحث بيرجع من الأول، والوظيفة المستعجلة بتاخد أسبوع أو اتنين لحد ما تتملا. واللي مخلّي صاحب المكان مش مرتاح مش أول أسبوع، ده اللي بيبطّل يجي أو بيتأخر كل يوم ومش بيقول حاجة.</p>' +
+        '<p class="story-note">دي مقابلات الفريق نفسه مع أصحاب أماكن في سوهاج، مش بيانات مصانع ومش إحصائية. والأسماء مش منشورة.</p>' +
+      '</div>' +
+    '</div>' +
+  '</section>';
+};
+
+/* ---------------- numbers page ---------------- */
+window.FA.numbers = function (state) {
+  var factories = {};
+  (state.requests || []).forEach(function (r) {
+    var key = r.factoryAr || r.factoryEn || r.id;
+    factories[key] = 1;
+  });
+  var placements = state.placements || [];
+  var days = [];
+  placements.forEach(function (p) {
+    var req = (state.requests || []).filter(function (r) { return r.id === p.requestId; })[0];
+    if (!req || !req.createdAt || !p.startDate) return;
+    var a = new Date(req.createdAt), b = new Date(p.startDate);
+    var diff = Math.round((b - a) / 86400000);
+    if (diff >= 0 && diff < 400) days.push(diff);
+  });
+  var avgDays = days.length ? Math.round(days.reduce(function (a, b) { return a + b; }, 0) / days.length) : null;
+
+  var byZone = {};
+  (state.workers || []).forEach(function (w) { byZone[w.zoneId] = (byZone[w.zoneId] || 0) + 1; });
+  var zoneRows = Object.keys(byZone).map(function (z) {
+    return { label: window.FA.store.getZoneLabel(z), n: byZone[z] };
+  }).sort(function (a, b) { return b.n - a.n; });
+  var maxZone = zoneRows.length ? zoneRows[0].n : 1;
+
+  return { factories: Object.keys(factories).length, hires: placements.length, avgDays: avgDays, zoneRows: zoneRows, maxZone: maxZone };
+};
+
+window.FA.renderNumbersView = function () {
+  var state = window.FA.store.getState();
+  var isEn = state.lang === "en";
+  var n = window.FA.numbers(state);
+
+  var kpis = [
+    { label: isEn ? "registered workers" : "عامل مسجّل", value: (state.workers || []).length, icon: "users" },
+    { label: isEn ? "factories with a request" : "مصنع له طلب", value: n.factories, icon: "factory" },
+    { label: isEn ? "completed hires" : "تعيين تم", value: n.hires, icon: "userCheck" },
+    { label: isEn ? "average days to hire" : "متوسط أيام التوظيف", value: n.avgDays === null ? "—" : n.avgDays, icon: "clock" }
+  ];
+
+  return '<section class="section-sm">' +
+    '<div class="container">' +
+      '<div class="page-head">' +
+        '<span class="section-eyebrow">' + (isEn ? "For factories" : "للمصنع") + '</span>' +
+        '<h1 class="page-title">' + (isEn ? "The platform in numbers" : "أرقام المنصة") + '</h1>' +
+        '<p class="page-sub">' + (isEn
+          ? "Everything below is counted from the sample data that ships inside this demo. It is an example of what the platform would report, not a measured result."
+          : 'كل الأرقام اللي تحت محسوبة من البيانات التجريبية اللي جوه النسخة دي. دي أمثلة لشكل التقرير اللي المنصة هتعرضه، مش نتايج مقاسة.') + '</p>' +
+      '</div>' +
+      window.FA.demoNote(isEn, isEn
+        ? "Sample data only: the workers, factories and hires below are examples built into the demo."
+        : 'بيانات تجريبية بس: العمال والمصانع والتعيينات اللي تحت أمثلة موجودة جوه النسخة.') +
+      '<div class="kpi-cards">' +
+        kpis.map(function (k) {
+          return '<div class="kpi-card" data-spot>' +
+            '<span class="kpi-icon">' + (window.FA.icons[k.icon] || window.FA.icons.chart) + '</span>' +
+            '<strong class="kpi-num">' + k.value + '</strong>' +
+            '<span class="kpi-label">' + k.label + '</span>' +
+            '<span class="kpi-tag">' + (isEn ? "example" : "مثال") + '</span>' +
+          '</div>';
+        }).join("") +
+      '</div>' +
+      '<div class="grid-2" style="margin-top:22px;align-items:start;">' +
+        '<div class="card">' +
+          '<h2 class="card-title">' + (isEn ? "Workers by markaz (sample)" : "العمال حسب المركز (أمثلة)") + '</h2>' +
+          '<ul class="bar-list">' +
+            n.zoneRows.map(function (z) {
+              return '<li><span class="bar-label">' + z.label + '</span>' +
+                '<span class="bar-track"><span class="bar-fill" style="width:' + Math.max(6, Math.round(z.n / n.maxZone * 100)) + '%"></span></span>' +
+                '<span class="bar-num">' + z.n + '</span></li>';
+            }).join("") +
+          '</ul>' +
+        '</div>' +
+        '<div class="card">' +
+          '<h2 class="card-title">' + (isEn ? "How these numbers were counted" : "الأرقام دي اتحسبت إزاي") + '</h2>' +
+          '<ul class="tick-list">' +
+            '<li><span class="tick">' + window.FA.icons.check + '</span><span>' + (isEn ? "Workers: rows in the demo's worker list." : "العمال: عدد الصفوف في قائمة العمال التجريبية.") + '</span></li>' +
+            '<li><span class="tick">' + window.FA.icons.check + '</span><span>' + (isEn ? "Factories: distinct factory names across the demo requests." : "المصانع: أسماء المصانع المختلفة في الطلبات التجريبية.") + '</span></li>' +
+            '<li><span class="tick">' + window.FA.icons.check + '</span><span>' + (isEn ? "Hires: placements that exist in the demo." : "التعيينات: التعيينات الموجودة في النسخة التجريبية.") + '</span></li>' +
+            '<li><span class="tick">' + window.FA.icons.check + '</span><span>' + (isEn ? "Average days: from the request date to the start date, over the demo placements only." : "متوسط الأيام: من تاريخ الطلب لتاريخ بدء العمل، على تعيينات النسخة بس.") + '</span></li>' +
+          '</ul>' +
+        '</div>' +
+      '</div>' +
+      '<div class="btn-row" style="margin-top:22px;">' +
+        '<button type="button" class="btn btn-primary" data-nav="factory">' + (isEn ? "Open the factory portal" : "افتح بوابة المصنع") + '</button>' +
+        '<button type="button" class="btn btn-outline" data-nav="trust">' + (isEn ? "How the checks work" : "الثقة والتحقق") + '</button>' +
+      '</div>' +
+    '</div>' +
+  '</section>';
+};
+
+/* ---------------- admin mock-up ---------------- */
+window.FA.renderAdminView = function () {
+  var state = window.FA.store.getState();
+  var isEn = state.lang === "en";
+  var open = !!state.adminOpen;
+
+  if (!open) {
+    return '<section class="section-sm">' +
+      '<div class="container container-narrow">' +
+        '<div class="page-head">' +
+          '<span class="section-eyebrow">' + (isEn ? "Admin" : "الإدارة") + '</span>' +
+          '<h1 class="page-title">' + (isEn ? "The admin view" : "لوحة الإدارة") + '</h1>' +
+          '<p class="page-sub">' + (isEn
+            ? "A look at everyone who registered, behind a code. This is a mock-up over the demo's sample rows."
+            : 'نظرة على كل اللي سجلوا، ورا كود. دي شاشة عرض على الصفوف التجريبية اللي جوه النسخة.') + '</p>' +
+        '</div>' +
+        window.FA.demoNote(isEn, isEn
+          ? "Mock-up only: no real records and nothing behind the code can change data."
+          : 'شاشة عرض بس: مفيش سجلات حقيقية، ومفيش أي حاجة ورا الكود بتغيّر بيانات.') +
+        '<form id="admin-gate" class="card" style="max-width:420px;margin-top:18px;">' +
+          '<label class="form-label" for="admin-code">' + (isEn ? "Access code" : "كود الدخول") + '</label>' +
+          '<input class="form-control ltr-input" id="admin-code" name="code" inputmode="numeric" autocomplete="off" placeholder="••••" />' +
+          '<span class="form-hint">' + (isEn ? "Demo code: 2026" : "كود العرض التجريبي: 2026") + '</span>' +
+          '<button type="submit" class="btn btn-primary btn-block" style="margin-top:12px;">' + (isEn ? "Open the view" : "افتح الشاشة") + '</button>' +
+        '</form>' +
+      '</div>' +
+    '</section>';
+  }
+
+  var workers = (state.workers || []).slice(0, 12);
+  var factories = [];
+  var seen = {};
+  (state.requests || []).forEach(function (r) {
+    var key = r.factoryAr || r.id;
+    if (seen[key]) return;
+    seen[key] = 1;
+    factories.push({ name: key, zone: window.FA.store.getZoneLabel(r.zoneId), id: r.id });
+  });
+
+  return '<section class="section-sm">' +
+    '<div class="container">' +
+      '<div class="split-head">' +
+        '<div>' +
+          '<span class="section-eyebrow">' + (isEn ? "Admin" : "الإدارة") + '</span>' +
+          '<h1 class="page-title">' + (isEn ? "Everyone registered" : "كل اللي سجلوا") + '</h1>' +
+          '<p class="page-sub">' + (isEn ? "Sample rows from the demo, with counts." : 'صفوف تجريبية من النسخة، ومعاها العدد.') + '</p>' +
+        '</div>' +
+        '<button type="button" class="btn btn-outline btn-sm" data-action="admin-lock">' + (isEn ? "Close" : "اقفل") + '</button>' +
+      '</div>' +
+      window.FA.demoNote(isEn, isEn
+        ? "Mock-up: these are the demo's sample rows, not real registrations. Nothing here can approve, delete or change anyone."
+        : 'شاشة عرض: دي الصفوف التجريبية اللي جوه النسخة، مش تسجيلات حقيقية. مفيش هنا أي موافقة أو حذف أو تعديل لأي حد.') +
+      '<div class="kpi-cards kpi-cards-3" style="margin-top:18px;">' +
+        '<div class="kpi-card"><strong class="kpi-num">' + (state.workers || []).length + '</strong><span class="kpi-label">' + (isEn ? "workers" : "عامل") + '</span><span class="kpi-tag">' + (isEn ? "example" : "مثال") + '</span></div>' +
+        '<div class="kpi-card"><strong class="kpi-num">' + factories.length + '</strong><span class="kpi-label">' + (isEn ? "factories" : "مصنع") + '</span><span class="kpi-tag">' + (isEn ? "example" : "مثال") + '</span></div>' +
+        '<div class="kpi-card"><strong class="kpi-num">' + (state.placements || []).length + '</strong><span class="kpi-label">' + (isEn ? "placements" : "تعيين") + '</span><span class="kpi-tag">' + (isEn ? "example" : "مثال") + '</span></div>' +
+      '</div>' +
+      '<h2 class="card-title" style="margin-top:24px;">' + (isEn ? "Workers" : "العمال") + '</h2>' +
+      '<div class="table-wrap"><table class="compare-table admin-table">' +
+        '<thead><tr><th>' + (isEn ? "Name" : "الاسم") + '</th><th>' + (isEn ? "Trade" : "الصنعة") + '</th><th>' + (isEn ? "Markaz" : "المركز") + '</th><th>' + (isEn ? "Badge" : "الشارة") + '</th></tr></thead><tbody>' +
+        workers.map(function (w) {
+          return '<tr><td>' + w.nameAr + '</td><td>' + window.FA.store.getRoleLabel(w.roleId) + '</td><td>' + window.FA.store.getZoneLabel(w.zoneId) + '</td><td>' +
+            (w.verified ? (isEn ? "Verified · sample" : "موثّق · مثال") : (isEn ? "Not yet · sample" : "لسه · مثال")) + '</td></tr>';
+        }).join("") +
+      '</tbody></table></div>' +
+      '<h2 class="card-title" style="margin-top:24px;">' + (isEn ? "Factories" : "المصانع") + '</h2>' +
+      '<div class="table-wrap"><table class="compare-table admin-table">' +
+        '<thead><tr><th>' + (isEn ? "Factory" : "المصنع") + '</th><th>' + (isEn ? "Area" : "المنطقة") + '</th><th>' + (isEn ? "Request" : "الطلب") + '</th></tr></thead><tbody>' +
+        factories.map(function (f) {
+          return '<tr><td>' + f.name + '</td><td>' + f.zone + '</td><td>' + f.id + '</td></tr>';
+        }).join("") +
+      '</tbody></table></div>' +
+    '</div>' +
+  '</section>';
+};

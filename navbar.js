@@ -39,6 +39,8 @@ window.FA.navGroups = function (isEn) {
     /* Everything else, behind "More" */
     sections: [
       { view: "trust", ar: "الثقة والتحقق", en: "Trust & verification" },
+      { view: "numbers", ar: "أرقام المنصة", en: "Numbers" },
+      { view: "admin", ar: "لوحة الإدارة (عرض)", en: "Admin (mock-up)" },
       { view: "about", ar: "عن المنصة بالتفصيل", en: "About the platform" },
       { view: "governorates", ar: "الوظائف حسب المركز", en: "Jobs by markaz" },
       { view: "idverify", ar: "توثيق الهوية بالبطاقة", en: "ID verification" },
