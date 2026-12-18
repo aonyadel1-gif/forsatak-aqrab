@@ -204,14 +204,22 @@ window.FA.renderWorkerFlow = function () {
 
   /* 1 — the card first: it fills the name, the number, the address */
   var sec1 = sec("١", isEn ? "Your ID card" : "بطاقتك",
-    isEn ? "One photo of the front of the card. We read your name, your ID number and your address from it, so you do not type them."
-         : "صورة واحدة لوش بطاقتك. إحنا بنقرا منها اسمك ورقمك القومي وعنوانك، فمش محتاج تكتبهم.",
-    v.upload({
-      isEn: isEn, id: "w-id-front", name: "idFront", value: d.idFront,
-      label: isEn ? "Your ID card — the front" : "بطاقة الرقم القومي — الوش",
-      hint: isEn ? "The side with your picture. The reading happens on your phone." : "الوش اللي فيه صورتك. القراءة بتحصل على موبايلك.",
-      accept: "image/*", errors: errs
-    }) +
+    isEn ? "Two photos of the card, front and back. We read your name, your ID number and your address from it, so you do not type them."
+         : "صورتين للبطاقة، الوش والظهر. إحنا بنقرا منها اسمك ورقمك القومي وعنوانك، فمش محتاج تكتبهم.",
+    '<div class="grid-2" style="gap:14px;">' +
+      v.upload({
+        isEn: isEn, id: "w-id-front", name: "idFront", value: d.idFront,
+        label: isEn ? "The front of the card" : "وش البطاقة",
+        hint: isEn ? "The side with your picture. The reading happens on your phone." : "الوش اللي فيه صورتك. القراءة بتحصل على موبايلك.",
+        accept: "image/*", errors: errs
+      }) +
+      v.upload({
+        isEn: isEn, id: "w-id-back", name: "idBack", value: d.idBack,
+        label: isEn ? "The back of the card" : "ظهر البطاقة",
+        hint: isEn ? "The side that carries the address." : "الظهر اللي فيه العنوان.",
+        accept: "image/*", errors: errs
+      }) +
+    '</div>' +
     cardPanel() +
     '<div style="margin-top:16px;">' +
       fg(isEn ? "Your four-part name" : "اسمك الرباعي", true,
