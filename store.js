@@ -196,6 +196,26 @@ window.FA = window.FA || {};
     return errs;
   }
 
+  /* One-page worker form: a single pass over the fields that actually match him.
+     No wizard steps — everything is on the page and validated at once. */
+  function validateWorkerForm(d) {
+    var errs = [];
+    var isEn = state.lang === "en";
+    var parts = (d.nameAr || "").trim().split(/\s+/).filter(Boolean);
+    if (parts.length < 2) errs.push({ field: "nameAr", msg: isEn ? "Write your name (first name and family name at least)." : "اكتب اسمك (الاسم الأول واسم العيلة على الأقل)." });
+    if (!d.zoneId) errs.push({ field: "zoneId", msg: isEn ? "Pick your markaz." : "اختار مركزك." });
+    if (!String(d.city || "").trim()) errs.push({ field: "city", msg: isEn ? "Write the street, village or nearest landmark." : "اكتب الحي أو القرية أو أقرب علامة." });
+    if (!d.roleId) errs.push({ field: "roleId", msg: isEn ? "Pick your trade." : "اختار صنعتك." });
+    if (d.experienceYears === "" || d.experienceYears === null || isNaN(Number(d.experienceYears))) errs.push({ field: "experienceYears", msg: isEn ? "Pick how long you have worked." : "اختار شغلت قد إيه." });
+    if (!d.expectedSalary || Number(d.expectedSalary) <= 0) errs.push({ field: "expectedSalary", msg: isEn ? "Write the monthly pay you want." : "اكتب الراتب اللي عايزه في الشهر." });
+    if (!d.shiftId) errs.push({ field: "shiftId", msg: isEn ? "Pick the shift you prefer." : "اختار الوردية اللي تحبها." });
+    if (!d.availability) errs.push({ field: "availability", msg: isEn ? "Pick when you can start." : "اختار تقدر تبدأ امتى." });
+    if (!/^01[0125][0-9]{8}$/.test(String(d.phone || "").replace(/\s/g, ""))) errs.push({ field: "phone", msg: isEn ? "Enter a valid Egyptian mobile number (11 digits)." : "أدخل رقم موبايل مصري صحيح (11 رقماً يبدأ بـ 010/011/012/015)." });
+    if (!d.phoneVerified) errs.push({ field: "phoneOtp", msg: isEn ? "Confirm the mobile number with the code we send you." : "أكد رقم الموبايل بالكود اللي وصلك." });
+    if (!d.declared) errs.push({ field: "declared", msg: isEn ? "Tick that everything you wrote is true." : "علّم إن كل اللي كتبته صح." });
+    return errs;
+  }
+
   function validateFactory(profile) {
     var errs = [];
     var isEn = state.lang === "en";
@@ -416,6 +436,7 @@ window.FA = window.FA || {};
     calculateMatch: calculateMatch,
     scoreJob: scoreJob,
     validateWorkerStep: validateWorkerStep,
+    validateWorkerForm: validateWorkerForm,
     validateFactory: validateFactory,
     sanityCheck: sanityCheck,
     ageFrom: ageFrom,
@@ -464,7 +485,7 @@ window.FA = window.FA || {};
       return true;
     },
     submitWorkerProfile: function () {
-      var errs = validateWorkerStep(4, state.workerOnboarding.draft);
+      var errs = validateWorkerForm(state.workerOnboarding.draft);
       if (errs.length) { state.workerOnboarding.errors = errs; notify(); return null; }
       var d = state.workerOnboarding.draft;
       var newId = "W-" + (213 + state.workers.length);
