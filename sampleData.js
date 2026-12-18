@@ -1,0 +1,766 @@
+/* ==========================================================================
+   Sample Datasets & Domain Content for Forsatak Aqrab (فرصتك أقرب)
+   ========================================================================== */
+window.FA = window.FA || {};
+
+window.FA.data = {
+  zones: [
+    { id: "10th_ramadan", ar: "العاشر من رمضان", en: "10th of Ramadan" },
+    { id: "6th_october", ar: "السادس من أكتوبر", en: "6th of October" },
+    { id: "sadat", ar: "مدينة السادات", en: "Sadat City" },
+    { id: "borg_elarab", ar: "برج العرب الجديدة", en: "New Borg El Arab" },
+    { id: "obour", ar: "العبور الصناعية", en: "Obour Industrial City" },
+    { id: "badr", ar: "مدينة بدر الصناعية", en: "Badr Industrial City" }
+  ],
+
+  roles: [
+    { id: "prod_operator", ar: "مشغل خط إنتاج", en: "Production Line Operator" },
+    { id: "packaging", ar: "عامل تعبئة وتغليف", en: "Packaging & Wrapping Worker" },
+    { id: "forklift", ar: "سائق كلارك / مخازن", en: "Forklift & Warehouse Operator" },
+    { id: "maintenance", ar: "فني صيانة ميكانيكية وكهربائية", en: "Mechanical & Electrical Technician" },
+    { id: "qc_tech", ar: "فني مراقبة جودة", en: "Quality Control Technician" },
+    { id: "welder", ar: "فني لحام وخراطة معادن", en: "Welder & CNC Lathe Technician" }
+  ],
+
+  shifts: [
+    { id: "morning", ar: "وردية صباحية (8 ص - 4 م)", en: "Morning Shift (8 AM - 4 PM)" },
+    { id: "evening", ar: "وردية مسائية (4 م - 12 ص)", en: "Evening Shift (4 PM - 12 AM)" },
+    { id: "rotating", ar: "ورديات متغيرة", en: "Rotating Shifts" },
+    { id: "full_immediate", ar: "تفرغ كامل وفوري", en: "Full-Time Immediate" }
+  ],
+
+  experienceLevels: [
+    { id: "entry", minYears: 0, maxYears: 1, ar: "مبتدئ (0 - 1 سنة)", en: "Entry (0 - 1 yr)" },
+    { id: "mid", minYears: 2, maxYears: 4, ar: "خبرة متوسطة (2 - 4 سنوات)", en: "Mid-Level (2 - 4 yrs)" },
+    { id: "senior", minYears: 5, maxYears: 20, ar: "فني خبير (5+ سنوات)", en: "Senior (5+ yrs)" }
+  ],
+
+  comparison: {
+    problems: [
+      {
+        arTitle: "اعتماد على الإعلانات العشوائية والوسطاء",
+        enTitle: "Random Ads & Unreliable Brokers",
+        arDesc: "مكالمات غير مؤهلة وإهدار وقت فرق التشغيل والموارد البشرية في فرز عشرات السير غير المناسبة.",
+        enDesc: "Unqualified calls wasting HR and plant supervisors' time sorting mismatched applicants."
+      },
+      {
+        arTitle: "تعطل خطوط الإنتاج بسبب تأخر التعيين",
+        enTitle: "Production Delays from Slow Hiring",
+        arDesc: "بقاء خطوط التعبئة أو التشغيل دون عمالة كافية يسبب خسائر يومية في الطاقة الإنتاجية.",
+        enDesc: "Understaffed shifts and unfilled machine stations directly reduce daily plant output."
+      },
+      {
+        arTitle: "معدل دوران مرتفع لبُعد السكن",
+        enTitle: "High Turnover Due to Long Commutes",
+        arDesc: "تعيين عمالة من مناطق بعيدة يرفع الغياب والتأخير ويزيد احتمالية ترك العمل خلال أسابيع.",
+        enDesc: "Hiring far-away workers increases absenteeism and early attrition within weeks."
+      },
+      {
+        arTitle: "غياب التحقق المسبق من الهوية والخبرة",
+        enTitle: "No Pre-Verification of ID or Trade",
+        arDesc: "اكتشاف عدم مطابقة المهارة أو بيانات الهوية بعد استلام العمل مما يعيد دورة البحث من الصفر.",
+        enDesc: "Discovering missing skills or unverified records only after onboarding."
+      }
+    ],
+    solutions: [
+      {
+        arTitle: "استمارة احتياج رقمية منظمة للمصنع",
+        enTitle: "Structured Digital Workforce Intake",
+        arDesc: "تحديد المهارة المطلوبة، مستوى الخبرة، الوردية، والمنطقة الصناعية في أقل من دقيقتين.",
+        enDesc: "Specify trade, experience tier, shift schedule, and industrial zone in under two minutes."
+      },
+      {
+        arTitle: "مطابقة ذكية بـ 4 معايير تشغيلية",
+        enTitle: "4-Factor Smart Matching Engine",
+        arDesc: "ترتيب تلقائي للمرشحين وفق نسبة تطابق المهارة، سنوات الخبرة، المسافة بالكيلومتر، والتفرغ.",
+        enDesc: "Auto-ranks candidates by skill fit, experience years, distance (km), and shift availability."
+      },
+      {
+        arTitle: "أولوية القرب الجغرافي من المنطقة الصناعية",
+        enTitle: "Proximity-First Industrial Clustering",
+        arDesc: "ترشيح العمال الأقرب لموقع المصنع لتقليل تكلفة الانتقالات وضمان الالتزام بمواعيد الورديات.",
+        enDesc: "Prioritizes workers living near the industrial zone to reduce commute costs and tardiness."
+      },
+      {
+        arTitle: "ملفات موثّقة ومتابعة ما بعد التعيين",
+        enTitle: "Verified Profiles & Post-Hire Tracking",
+        arDesc: "تحقق من الهوية والبيانات الأساسية مع لوحة متابعة للتعيين وتقييم جودة الأداء.",
+        enDesc: "Identity & profile verification paired with pipeline tracking and retention quality ratings."
+      }
+    ]
+  },
+
+  valueProps: [
+    {
+      icon: "zap",
+      color: "amber",
+      arTitle: "توظيف سريع",
+      enTitle: "Fast Hiring",
+      arDesc: "قائمة مرشحين جاهزين للمقابلة خلال ساعات من نشر طلب الاحتياج، لتفادي توقف خطوط الإنتاج.",
+      enDesc: "Receive interview-ready candidates within hours of posting a request to avoid line downtime."
+    },
+    {
+      icon: "trending",
+      color: "teal",
+      arTitle: "خفض التكاليف والوقت",
+      enTitle: "Cost & Time Reduction",
+      arDesc: "تقليل تكلفة الإعلانات المشتتة والوسطاء وتوفير ساعات الفرز والمقابلات غير المجدية على الـ HR.",
+      enDesc: "Eliminate broker fees and cut HR screening hours through pre-scored candidate shortlists."
+    },
+    {
+      icon: "pin",
+      color: "teal",
+      arTitle: "قرب جغرافي دقيق",
+      enTitle: "Geographic Proximity",
+      arDesc: "ربط المصنع بالعمالة القريبة من نفس المدينة أو النطاق الصناعي لرفع الاستقرار وتقليل التسرب.",
+      enDesc: "Match factories with nearby workers to stabilize attendance and cut transport expenses."
+    },
+    {
+      icon: "shield",
+      color: "navy",
+      arTitle: "دقة الاختيار والتحقق",
+      enTitle: "Candidate Precision & Verification",
+      arDesc: "التحقق من بيانات المتقدمين وهوياتهم ومطابقة المهارة الفعلية والوردية قبل الترشيح.",
+      enDesc: "Verified identity and skill records matched accurately against shift and technical needs."
+    }
+  ],
+
+  segments: [
+    {
+      tagAr: "العميل الرئيسي",
+      tagEn: "Core Segment",
+      arTitle: "المصانع الصغيرة (SMEs)",
+      enTitle: "Small Factories (SMEs)",
+      arDesc: "مصانع من 10 إلى 50 عاملاً تحتاج عمالة فورية دون وجود قسم موارد بشرية كبير.",
+      enDesc: "10–50 worker plants needing fast staffing without a dedicated large HR department."
+    },
+    {
+      tagAr: "نمو وتوسع",
+      tagEn: "Expansion",
+      arTitle: "المصانع المتوسطة والتوسعات",
+      enTitle: "Medium & Expanding Plants",
+      arDesc: "منشآت تفتتح خطوط إنتاج جديدة وتحتاج باقات توظيف جماعي لـ 15–100 عامل دفعة واحدة.",
+      enDesc: "Facilities launching new lines needing bulk hiring packages for 15–100 workers."
+    },
+    {
+      tagAr: "فرق التوظيف",
+      tagEn: "HR Teams",
+      arTitle: "إدارات الموارد البشرية",
+      enTitle: "HR Departments",
+      arDesc: "لوحة تحكم منظمة لمتابعة الطلبات، القوائم المختصرة، المقابلات، وتقارير سرعة الإغلاق.",
+      enDesc: "Structured dashboard to track requests, shortlists, interviews, and hiring velocity."
+    },
+    {
+      tagAr: "صنّاع القرار",
+      tagEn: "Decision Makers",
+      arTitle: "أصحاب المصانع والمشروعات الصغيرة",
+      enTitle: "Factory & Small Project Owners",
+      arDesc: "أصحاب الورش والمشروعات الإنتاجية الباحثون عن فنيين وعمال موثوقين بأقل تكلفة إدارية.",
+      enDesc: "Workshop and micro-project owners seeking trusted tradespeople with minimal overhead."
+    }
+  ],
+
+  howItWorks: [
+    {
+      step: 1,
+      arTitle: "تسجيل المصانع وتحديد الاحتياجات",
+      enTitle: "Factory Registration & Needs Intake",
+      arDesc: "يسجّل المصنع موقعه في المنطقة الصناعية ويحدد التخصصات المطلوبة ومستوى الخبرة والورديات.",
+      enDesc: "Factories register their industrial zone, required trades, experience tiers, and shift schedules.",
+      arOutput: "المخرج: ملف مصنع معتمد + مواصفات وظيفية رقمية واضحة",
+      enOutput: "Output: Verified factory profile + structured digital job spec"
+    },
+    {
+      step: 2,
+      arTitle: "استقبال طلبات التوظيف",
+      enTitle: "Receiving Hiring Requests",
+      arDesc: "استقبال طلبات التوظيف الفردية أو الجماعية وتصنيفها حسب درجة الاستعجال (عادي / عاجل).",
+      enDesc: "Intake single or bulk hiring requests categorized by urgency tier and target headcount.",
+      arOutput: "المخرج: تذكرة طلب توظيف نشطة مرتبطة بباقة المصنع",
+      enOutput: "Output: Active hiring ticket linked to factory plan"
+    },
+    {
+      step: 3,
+      arTitle: "المطابقة الذكية",
+      enTitle: "Smart Matching",
+      arDesc: "حساب نسبة التطابق تلقائياً بناءً على المهارة، الخبرة، المسافة الجغرافية، والتفرغ للوردية.",
+      enDesc: "Automated scoring across skill match, experience years, distance (km), and shift availability.",
+      arOutput: "المخرج: قائمة مرشحين مرتبة بأعلى نسبة تطابق وأقرب مسافة",
+      enOutput: "Output: Ranked shortlist sorted by match % and proximity"
+    },
+    {
+      step: 4,
+      arTitle: "التحقق من بيانات المتقدمين",
+      enTitle: "Data & Identity Verification",
+      arDesc: "مراجعة الهوية الوطنية، رقم الهاتف، ومؤشرات الخبرة العملية ومنح شارة «موثّق» قبل الإرسال للمصنع.",
+      enDesc: "Verify national ID, phone contact, and trade history, awarding a Verified badge prior to referral.",
+      arOutput: "المخرج: مرشحون ببيانات موثّقة جاهزون للمقابلة الفورية",
+      enOutput: "Output: Verified candidates ready for immediate interview"
+    },
+    {
+      step: 5,
+      arTitle: "متابعة عمليات التوظيف وضمان الجودة",
+      enTitle: "Recruitment Follow-up & Quality Tracking",
+      arDesc: "تتبع مراحل المقابلة والتعيين الفعلي وتقييم رضا المصنع واستقرار العامل بعد التعيين.",
+      enDesc: "Track interview-to-hire stages and log post-hire factory satisfaction & retention ratings.",
+      arOutput: "المخرج: تقارير أداء التوظيف وتحسين دقة المطابقة المستمر",
+      enOutput: "Output: Recruitment KPIs and continuous matching accuracy loop"
+    }
+  ],
+
+  pricingPlans: [
+    {
+      id: "pay_per_post",
+      featured: false,
+      badgeAr: "لغير المشتركين",
+      badgeEn: "Pay-As-You-Go",
+      arTitle: "الدفع لكل إعلان توظيف",
+      enTitle: "Pay-Per-Job Post",
+      priceEgp: "450",
+      periodAr: "ج.م / إعلان واحد (30 يوماً)",
+      periodEn: "EGP / single post (30 days)",
+      arDesc: "مناسب للمصانع أو المشروعات ذات الاحتياج المتقطع أو التعيين الفردي السريع.",
+      enDesc: "Ideal for micro-projects or plants with occasional single-role openings.",
+      featuresAr: [
+        "نشر طلب توظيف واحد حتى 3 عمال",
+        "ترشيح ذكي حسب القرب والمهارة",
+        "التحقق الأساسي من بيانات المتقدمين",
+        "متابعة حالة الطلب حتى التعيين"
+      ],
+      featuresEn: [
+        "1 hiring request for up to 3 workers",
+        "Smart matching by proximity & skill",
+        "Verified applicant identity badges",
+        "Pipeline tracking until hire"
+      ]
+    },
+    {
+      id: "monthly_basic",
+      featured: true,
+      badgeAr: "الأكثر طلباً للمصانع SMEs",
+      badgeEn: "Most Popular for SMEs",
+      arTitle: "الاشتراك الشهري الأساسي",
+      enTitle: "Monthly Basic Subscription",
+      priceEgp: "1,450",
+      periodAr: "ج.م / شهرياً",
+      periodEn: "EGP / month",
+      arDesc: "حل متكامل للمصانع الصغيرة والمتوسطة لتأمين تدفق مستمر من العمالة الموثوقة.",
+      enDesc: "Complete monthly plan for SME factories needing ongoing verified staffing.",
+      featuresAr: [
+        "حتى 5 طلبات توظيف نشطة شهرياً",
+        "وصول مباشر لقائمة المرشحين الموثّقين",
+        "فلترة متقدمة بالمسافة والوردية والخبرة",
+        "لوحة تقارير جودة وسرعة التعيين"
+      ],
+      featuresEn: [
+        "Up to 5 active job requests / month",
+        "Direct access to verified worker shortlists",
+        "Advanced distance, shift & skill filters",
+        "Hiring speed & quality analytics dashboard"
+      ]
+    },
+    {
+      id: "bulk_hiring",
+      featured: false,
+      badgeAr: "للتوسعات وخطوط الإنتاج",
+      badgeEn: "Plant Expansions",
+      arTitle: "باقات التوظيف الجماعي",
+      enTitle: "Bulk / Group Hiring Packages",
+      priceEgp: "3,800",
+      periodAr: "ج.م / باقة 20 عاملاً",
+      periodEn: "EGP / 20-worker pack",
+      isBulk: true,
+      arDesc: "تسعير متدرج حسب عدد العمال المطلوب لتشغيل وردية جديدة أو توسع مصنع.",
+      enDesc: "Volume-tiered hiring packages scaled by headcount for new shifts or plant expansions.",
+      featuresAr: [
+        "تغطية 10 إلى 100+ عامل بتكلفة مخفضة للعامل",
+        "حملة استقطاب موجهة بالمنطقة الصناعية",
+        "منسق متابعة مخصص لفرز المجموعات",
+        "ضمان استبدال مجاني خلال أول 14 يوماً"
+      ],
+      featuresEn: [
+        "Covers 10 to 100+ workers at lower unit cost",
+        "Targeted industrial-zone sourcing campaign",
+        "Dedicated group screening coordinator",
+        "14-day free replacement guarantee"
+      ]
+    },
+    {
+      id: "priority_addon",
+      featured: false,
+      badgeAr: "خدمة إضافية",
+      badgeEn: "Add-on Service",
+      arTitle: "التوظيف العاجل وأولوية الظهور",
+      enTitle: "Urgent Hiring & Priority Boost",
+      priceEgp: "300",
+      periodAr: "ج.م / إضافة لكل طلب",
+      periodEn: "EGP / per request add-on",
+      arDesc: "تُضاف لأي خطة عند الحاجة لملء شواغر حرجة على خط الإنتاج خلال 24-48 ساعة.",
+      enDesc: "Attach to any plan when critical production line vacancies must be filled in 24–48 hrs.",
+      featuresAr: [
+        "أولوية قصوى لظهور الإعلان للعمال القريبين",
+        "تنبيهات فورية للعمال المطابقين Verified",
+        "تحقق هاتفي سريع من الجاهزية الفورية",
+        "شارة «توظيف عاجل» لرفع معدل الاستجابة"
+      ],
+      featuresEn: [
+        "Top visibility to nearby matched workers",
+        "Instant alerts to verified matching workers",
+        "Rapid phone confirmation of immediate shift readiness",
+        "Urgent Hiring badge boosting response rate"
+      ]
+    }
+  ],
+
+  bmcBlocks: [
+    {
+      id: "kp",
+      gridClass: "bmc-block-kp",
+      arTitle: "الشركاء الرئيسيون (Key Partners)",
+      enTitle: "Key Partners",
+      arItems: [
+        "جمعيات المستثمرين وإدارات المناطق الصناعية",
+        "مراكز التدريب المهني والفني والمعاهد الصناعية",
+        "مزودو خدمات التحقق الرقمي من الهوية والبيانات",
+        "شركات ومكاتب الموارد البشرية الإقليمية"
+      ],
+      enItems: [
+        "Industrial zone authorities & investor associations",
+        "Vocational & technical training centers",
+        "Digital identity & data verification providers",
+        "Regional HR & industrial service partners"
+      ],
+      arDetail: "تعمل الشراكات مع المناطق الصناعية ومراكز التدريب على توريد عمالة فنية مؤهلة وبناء ثقة مباشرة مع أصحاب المصانع.",
+      enDetail: "Partnerships with industrial zone associations and training institutes ensure trusted B2B access and steady skilled worker supply."
+    },
+    {
+      id: "ka",
+      gridClass: "bmc-block-ka",
+      arTitle: "الأنشطة الرئيسية (Key Activities)",
+      enTitle: "Key Activities",
+      arItems: [
+        "تسجيل المصانع وتحديد الاحتياجات بدقة",
+        "استقبال طلبات التوظيف وتصنيفها",
+        "تشغيل خوارزمية المطابقة الذكية",
+        "التحقق من بيانات وهوية المتقدمين",
+        "متابعة عمليات التوظيف وضمان الجودة"
+      ],
+      enItems: [
+        "Factory onboarding & structured needs intake",
+        "Receiving & triaging hiring requests",
+        "Running multi-factor smart matching",
+        "Applicant ID & profile verification",
+        "Recruitment follow-up & quality assurance"
+      ],
+      arDetail: "تمثل هذه الأنشطة الخمسة العمود الفقري للتشغيل اليومي، وتتحول بالكامل إلى خطوات رقمية قابلة للقياس داخل بوابة المصانع.",
+      enDetail: "These 5 core activities drive daily operations and map directly to measurable workflows inside the Factory Portal."
+    },
+    {
+      id: "kr",
+      gridClass: "bmc-block-kr",
+      arTitle: "الموارد الرئيسية (Key Resources)",
+      enTitle: "Key Resources",
+      arItems: [
+        "المنصة الرقمية ومحرك المطابقة الجغرافي",
+        "قاعدة بيانات عمالة صناعية موثّقة ومصنفة",
+        "فريق التحقق وضمان جودة التوظيف",
+        "العلامة التجارية وشبكة العلاقات الصناعية"
+      ],
+      enItems: [
+        "Digital platform & geo-matching engine",
+        "Verified, skill-indexed industrial worker database",
+        "Verification & recruitment quality team",
+        "Brand trust & industrial zone network"
+      ],
+      arDetail: "الأصل الأعلى قيمة هو قاعدة بيانات العمال الموثّقين جغرافياً والتي تتزايد دقتها مع كل دورة تقييم جودة بعد التعيين.",
+      enDetail: "Our strongest moat is the verified, geo-indexed industrial worker pool enriched by post-hire quality feedback."
+    },
+    {
+      id: "vp",
+      gridClass: "bmc-block-vp",
+      arTitle: "القيمة المقدمة (Value Propositions)",
+      enTitle: "Value Propositions",
+      arItems: [
+        "توظيف سريع خلال ساعات دون تعطيل الإنتاج",
+        "خفض التكاليف والوقت مقارنة بالإعلانات والوسطاء",
+        "قرب جغرافي يقلل الغياب ودوران العمالة",
+        "دقة اختيار عبر ملفات موثّقة ومطابقة بالمهارة"
+      ],
+      enItems: [
+        "Fast hiring within hours without line downtime",
+        "Lower hiring cost & HR screening time",
+        "Geographic proximity reducing turnover",
+        "Verified candidates matched accurately by skill"
+      ],
+      arDetail: "للمصانع: استقرار تشغيل بأقل تكلفة ووقت. للعمال: وصول مجاني وعادل لفرص قريبة من السكن بدون سماسرة.",
+      enDetail: "For factories: reliable, fast staffing at lower cost. For workers: free access to nearby, verified jobs without brokers."
+    },
+    {
+      id: "cr",
+      gridClass: "bmc-block-cr",
+      arTitle: "علاقات العملاء (Customer Relationships)",
+      enTitle: "Customer Relationships",
+      arItems: [
+        "خدمة ذاتية رقمية مرنة عبر بوابة المصانع",
+        "متابعة استباقية لطلبات التوظيف العاجلة والجماعية",
+        "استبيانات جودة ما بعد التعيين وبناء الثقة",
+        "تحديثات فورية مجانية للعمال عبر الهاتف"
+      ],
+      enItems: [
+        "Self-serve digital workspace via Factory Portal",
+        "Dedicated follow-up for urgent & bulk requests",
+        "Post-hire quality tracking & retention checks",
+        "Instant free status updates for workers"
+      ],
+      arDetail: "نوازن بين الأتمتة الرقمية للمطابقة وبين المتابعة البشرية لضمان إغلاق الطلبات الحرجة والحفاظ على رضا المصانع.",
+      enDetail: "Combining automated matching with proactive human follow-up for urgent and bulk factory hiring."
+    },
+    {
+      id: "ch",
+      gridClass: "bmc-block-ch",
+      arTitle: "القنوات (Channels)",
+      enTitle: "Channels",
+      arItems: [
+        "منصة الويب وتطبيق الويب المتجاوب للمصانع والعمال",
+        "فريق مبيعات ميداني B2B داخل المناطق الصناعية",
+        "التنسيق مع جمعيات المصانع ومراكز التدريب",
+        "قنوات التواصل المباشر والواتساب للعمال"
+      ],
+      enItems: [
+        "Responsive B2B web platform & worker onboarding portal",
+        "Direct B2B field outreach inside industrial zones",
+        "Industrial associations & vocational centers",
+        "Direct mobile & messaging notifications for workers"
+      ],
+      arDetail: "الوصول للمصانع يتم عبر المبيعات المباشرة والشراكات الصناعية، بينما يصل العمال عبر تسجيل مجاني سريع عبر الهاتف.",
+      enDetail: "B2B acquisition combines zone-level outreach and associations, while workers onboard via mobile-friendly free registration."
+    },
+    {
+      id: "cs",
+      gridClass: "bmc-block-cs",
+      arTitle: "شرائح العملاء (Customer Segments)",
+      enTitle: "Customer Segments",
+      arItems: [
+        "المصانع الصغيرة والمتوسطة (SMEs) — العميل الدافع",
+        "المصانع المتوسطة ذات التوسعات الإنتاجية",
+        "إدارات الموارد البشرية وأصحاب المصانع",
+        "أصحاب المشروعات الصغيرة والورش",
+        "العمال والباحثون عن عمل (تسجيل مجاني بالكامل)"
+      ],
+      enItems: [
+        "Small & medium factories (SMEs) — primary payers",
+        "Medium plants undergoing expansion",
+        "HR departments & factory decision-makers",
+        "Small project & workshop owners",
+        "Workers & job seekers (100% free access)"
+      ],
+      arDetail: "نموذج سوق ثنائي الجانب في المرحلة الأولى: المصانع وأصحاب المشروعات يدفعون مقابل التوظيف الدقيق، والعمال ينضمون مجاناً.",
+      enDetail: "Two-sided industrial marketplace where factories pay in Phase 1 and workers register completely free."
+    },
+    {
+      id: "cst",
+      gridClass: "bmc-block-cst",
+      arTitle: "هيكل التكاليف (Cost Structure)",
+      enTitle: "Cost Structure",
+      arItems: [
+        "تطوير وصيانة المنصة الرقمية والبنية السحابية",
+        "تكلفة عمليات التحقق من الهوية والبيانات",
+        "فريق العمليات والمبيعات الميدانية للمصانع",
+        "التسويق واستقطاب العمالة في المناطق الصناعية"
+      ],
+      enItems: [
+        "Platform engineering, hosting & geo-matching infrastructure",
+        "Applicant ID & data verification operations",
+        "B2B sales & factory account management team",
+        "Targeted worker acquisition in industrial zones"
+      ],
+      arDetail: "هيكل تكاليف رشيق يركز على الكفاءة التشغيلية مع انخفاض تكلفة الاستحواذ المتكررة عند تجديد اشتراكات المصانع.",
+      enDetail: "Lean operational cost structure with improving unit economics as factories renew monthly and bulk plans."
+    },
+    {
+      id: "rev",
+      gridClass: "bmc-block-rev",
+      arTitle: "مصادر الإيرادات (Revenue Streams)",
+      enTitle: "Revenue Streams (Factories Only)",
+      arItems: [
+        "الاشتراك الشهري الأساسي للمصانع (B2B SaaS)",
+        "الدفع لكل إعلان توظيف لغير المشتركين",
+        "باقات التوظيف الجماعي حسب عدد العمال",
+        "خدمات إضافية: التوظيف العاجل وأولوية الظهور"
+      ],
+      enItems: [
+        "Monthly basic factory subscription",
+        "Pay-per-job post for non-subscribers",
+        "Bulk hiring packages scaled by worker count",
+        "Add-on urgent hiring & priority listing services"
+      ],
+      arDetail: "تنويع مصادر الدخل يتيح استيعاب المصنع الصغير ذي الطلب المتقطع والمصنع المتوسع ذي التعيين الجماعي دون فرض أي رسوم على العمال.",
+      enDetail: "Diversified B2B monetization serves both occasional single hires and high-volume plant expansions while keeping worker access free."
+    }
+  ],
+
+  initialFactory: {
+    nameAr: "مصنع النيل للصناعات الهندسية والتعبئة",
+    nameEn: "Nile Engineering & Packaging Industries",
+    zoneId: "10th_ramadan",
+    planAr: "الاشتراك الشهري الأساسي",
+    planEn: "Monthly Basic Subscription",
+    hrLeadAr: "أ. كريم عبد الرحمن — مدير الموارد البشرية",
+    hrLeadEn: "Karim Abdelrahman — HR Manager"
+  },
+
+  initialRequests: [
+    {
+      id: "REQ-1042",
+      roleId: "prod_operator",
+      titleAr: "مشغلي خطوط إنتاج وتعبئة آلية",
+      titleEn: "Automated Production & Packaging Operators",
+      zoneId: "10th_ramadan",
+      experienceId: "mid",
+      neededCount: 6,
+      shiftId: "morning",
+      urgency: "urgent",
+      status: "matching",
+      createdAt: "2026-12-15",
+      notesAr: "تشغيل خط تعبئة جديد — يفضل القرب من العاشر من رمضان أو العبور.",
+      notesEn: "New packaging line launch — proximity to 10th of Ramadan or Obour preferred."
+    },
+    {
+      id: "REQ-1039",
+      roleId: "forklift",
+      titleAr: "سائقي كلارك ومخازن مناولة",
+      titleEn: "Forklift & Warehouse Handling Operators",
+      zoneId: "10th_ramadan",
+      experienceId: "mid",
+      neededCount: 3,
+      shiftId: "rotating",
+      urgency: "normal",
+      status: "open",
+      createdAt: "2026-12-12",
+      notesAr: "يشترط إجادة التعامل مع الرافعات الكهربائية وتنظيم البالتات.",
+      notesEn: "Experience with electric forklifts and pallet racking required."
+    },
+    {
+      id: "REQ-1031",
+      roleId: "maintenance",
+      titleAr: "فني صيانة ميكانيكية وكهربائية",
+      titleEn: "Mechanical & Electrical Maintenance Tech",
+      zoneId: "6th_october",
+      experienceId: "senior",
+      neededCount: 2,
+      shiftId: "full_immediate",
+      urgency: "medium",
+      status: "completed",
+      createdAt: "2026-12-04",
+      notesAr: "صيانة وقائية لخطوط البلاستيك والحقن.",
+      notesEn: "Preventive maintenance for injection molding lines."
+    }
+  ],
+
+  initialWorkers: [
+    {
+      id: "W-201",
+      nameAr: "أحمد محمود الشريف",
+      nameEn: "Ahmed Mahmoud El-Sherif",
+      roleId: "prod_operator",
+      skillsAr: ["تشغيل خطوط تعبئة", "ضبط سرعة السيور", "فحص مبدئي"],
+      skillsEn: ["Line Operation", "Conveyor Calibration", "Basic QC"],
+      experienceYears: 4,
+      zoneId: "10th_ramadan",
+      distanceKm: 3.4,
+      shiftId: "morning",
+      availableNow: true,
+      verified: true,
+      phone: "0102 441 8891",
+      pipelineByReq: { "REQ-1042": "shortlisted" },
+      qualityRating: null
+    },
+    {
+      id: "W-202",
+      nameAr: "محمد سعيد عيسى",
+      nameEn: "Mohamed Saeed Eissa",
+      roleId: "prod_operator",
+      skillsAr: ["تعبئة وتغليف آلي", "سلامة مهنية", "تشغيل ماكينات PLC"],
+      skillsEn: ["Auto Packaging", "OSHA Safety", "PLC Line Basics"],
+      experienceYears: 5,
+      zoneId: "10th_ramadan",
+      distanceKm: 5.1,
+      shiftId: "morning",
+      availableNow: true,
+      verified: true,
+      phone: "0111 739 2045",
+      pipelineByReq: { "REQ-1042": "interview" },
+      qualityRating: 5
+    },
+    {
+      id: "W-203",
+      nameAr: "إسلام حسن بركات",
+      nameEn: "Eslam Hassan Barakat",
+      roleId: "prod_operator",
+      skillsAr: ["تشغيل ماكينات لحام حراري", "تجهيز خامات", "تعبئة"],
+      skillsEn: ["Heat Sealing", "Material Prep", "Packaging"],
+      experienceYears: 2,
+      zoneId: "obour",
+      distanceKm: 14.8,
+      shiftId: "morning",
+      availableNow: true,
+      verified: true,
+      phone: "0122 590 1134",
+      pipelineByReq: { "REQ-1042": "new" },
+      qualityRating: null
+    },
+    {
+      id: "W-204",
+      nameAr: "خالد فتحي الدسوقي",
+      nameEn: "Khaled Fathy El-Desouky",
+      roleId: "forklift",
+      skillsAr: ["رخصة كلارك كهرباء", "جرد مخازن", "تحميل وتعتيق"],
+      skillsEn: ["Electric Forklift License", "Inventory", "Loading"],
+      experienceYears: 4,
+      zoneId: "10th_ramadan",
+      distanceKm: 4.2,
+      shiftId: "rotating",
+      availableNow: true,
+      verified: true,
+      phone: "0106 812 4409",
+      pipelineByReq: { "REQ-1039": "shortlisted" },
+      qualityRating: null
+    },
+    {
+      id: "W-205",
+      nameAr: "طارق نبيل جاد",
+      nameEn: "Tarek Nabil Gad",
+      roleId: "maintenance",
+      skillsAr: ["صيانة محركات 3 فاز", "لوحات تحكم", "صيانة وقائية"],
+      skillsEn: ["3-Phase Motors", "Control Panels", "Preventive Maint."],
+      experienceYears: 7,
+      zoneId: "6th_october",
+      distanceKm: 6.5,
+      shiftId: "full_immediate",
+      availableNow: true,
+      verified: true,
+      phone: "0109 304 7721",
+      pipelineByReq: { "REQ-1031": "hired" },
+      qualityRating: 5
+    },
+    {
+      id: "W-206",
+      nameAr: "ياسر عبد الحميد قاسم",
+      nameEn: "Yasser Abdelhamid Kassem",
+      roleId: "packaging",
+      skillsAr: ["فرز وتغليف نهائي", "ترتيب بالتات", "ملصقات باركود"],
+      skillsEn: ["Final Packing", "Palletizing", "Barcode Labeling"],
+      experienceYears: 3,
+      zoneId: "10th_ramadan",
+      distanceKm: 2.8,
+      shiftId: "morning",
+      availableNow: true,
+      verified: true,
+      phone: "0155 412 9083",
+      pipelineByReq: { "REQ-1042": "hired" },
+      qualityRating: 5
+    },
+    {
+      id: "W-207",
+      nameAr: "مصطفى رضا علام",
+      nameEn: "Mostafa Reda Allam",
+      roleId: "qc_tech",
+      skillsAr: ["قياس جودة أبعاد", "تقارير عيوب", "عينات عشوائية"],
+      skillsEn: ["Dimensional QC", "Defect Logging", "AQL Sampling"],
+      experienceYears: 4,
+      zoneId: "badr",
+      distanceKm: 18.2,
+      shiftId: "morning",
+      availableNow: true,
+      verified: true,
+      phone: "0101 998 3412",
+      pipelineByReq: {},
+      qualityRating: null
+    },
+    {
+      id: "W-208",
+      nameAr: "عمرو عادل سليمان",
+      nameEn: "Amr Adel Soliman",
+      roleId: "prod_operator",
+      skillsAr: ["تشغيل خط غذائي", "تعقيم وتجهيز", "ورديات مرنة"],
+      skillsEn: ["Food Line Ops", "Sanitation", "Flexible Shifts"],
+      experienceYears: 3,
+      zoneId: "10th_ramadan",
+      distanceKm: 7.4,
+      shiftId: "rotating",
+      availableNow: true,
+      verified: true,
+      phone: "0114 662 1904",
+      pipelineByReq: { "REQ-1042": "hired" },
+      qualityRating: 4
+    },
+    {
+      id: "W-209",
+      nameAr: "محمود صبري طه",
+      nameEn: "Mahmoud Sabry Taha",
+      roleId: "welder",
+      skillsAr: ["لحام CO2 وأرجون", "قراءة رسومات هندسية", "خراطة"],
+      skillsEn: ["MIG/TIG Welding", "Blueprint Reading", "Lathe"],
+      experienceYears: 6,
+      zoneId: "sadat",
+      distanceKm: 9.0,
+      shiftId: "full_immediate",
+      availableNow: true,
+      verified: true,
+      phone: "0128 331 5570",
+      pipelineByReq: {},
+      qualityRating: null
+    },
+    {
+      id: "W-210",
+      nameAr: "كريم أشرف منصور",
+      nameEn: "Kareem Ashraf Mansour",
+      roleId: "prod_operator",
+      skillsAr: ["تعبئة كرتون", "تشغيل ماكينة شرينك", "تجهيز شحن"],
+      skillsEn: ["Carton Packing", "Shrink Wrap Machine", "Dispatch"],
+      experienceYears: 1,
+      zoneId: "10th_ramadan",
+      distanceKm: 4.9,
+      shiftId: "evening",
+      availableNow: true,
+      verified: false,
+      phone: "0100 541 2298",
+      pipelineByReq: { "REQ-1042": "new" },
+      qualityRating: null
+    },
+    {
+      id: "W-211",
+      nameAr: "حسام الدين فاروق",
+      nameEn: "Hossam Eldin Farouk",
+      roleId: "forklift",
+      skillsAr: ["رافعة شوكية 5 طن", "تنظيم أرفف عالية", "صيانة يومية"],
+      skillsEn: ["5-Ton Forklift", "High-Bay Racking", "Daily Inspection"],
+      experienceYears: 6,
+      zoneId: "obour",
+      distanceKm: 13.5,
+      shiftId: "rotating",
+      availableNow: true,
+      verified: true,
+      phone: "0112 874 6630",
+      pipelineByReq: { "REQ-1039": "interview" },
+      qualityRating: null
+    },
+    {
+      id: "W-212",
+      nameAr: "رمضان عبد التواب",
+      nameEn: "Ramadan Abdeltawab",
+      roleId: "maintenance",
+      skillsAr: ["نيوماتيك وهيدروليك", "صيانة خطوط تعبئة", "تبديل رولمان بلي"],
+      skillsEn: ["Pneumatics & Hydraulics", "Packaging Line Maint.", "Bearings"],
+      experienceYears: 5,
+      zoneId: "10th_ramadan",
+      distanceKm: 6.2,
+      shiftId: "full_immediate",
+      availableNow: true,
+      verified: true,
+      phone: "0103 219 8845",
+      pipelineByReq: { "REQ-1031": "hired" },
+      qualityRating: 5
+    }
+  ]
+};

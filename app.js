@@ -1,0 +1,717 @@
+/* ==========================================================================
+   Main Application Controller & Event Delegation
+   ========================================================================== */
+window.FA = window.FA || {};
+
+(function () {
+  var store = window.FA.store;
+
+  function toast(message) {
+    var root = document.getElementById("toast-root");
+    if (!root) return;
+    var el = document.createElement("div");
+    el.className = "toast";
+    el.textContent = message;
+    root.appendChild(el);
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 3600);
+  }
+
+  function isEn() { return store.getState().lang === "en"; }
+
+  var rendering = false;
+  var pendingRender = false;
+
+  function renderApp() {
+    if (rendering) { pendingRender = true; return; }
+    rendering = true;
+    try { renderViews(); } finally { rendering = false; }
+    if (pendingRender) {
+      pendingRender = false;
+      setTimeout(renderApp, 0);
+    }
+  }
+
+  function renderViews() {
+    var state = store.getState();
+    document.documentElement.lang = state.lang;
+    document.documentElement.dir = state.lang === "en" ? "ltr" : "rtl";
+
+    var activeEl = document.activeElement;
+    var activeId = activeEl && activeEl.id ? activeEl.id : null;
+    var selStart = activeEl && typeof activeEl.selectionStart === "number" ? activeEl.selectionStart : null;
+
+    window.FA.renderNavbar();
+    window.FA.renderFooter();
+
+    var main = document.getElementById("main-content");
+    if (!main) return;
+
+    switch (state.view) {
+      case "landing": main.innerHTML = window.FA.renderLandingView(); break;
+      case "about": main.innerHTML = window.FA.renderAboutView(); break;
+      case "bmc": main.innerHTML = window.FA.renderBmcSection(true); break;
+      case "factory": main.innerHTML = window.FA.renderFactoryPortal(); break;
+      case "worker": main.innerHTML = window.FA.renderWorkerFlow(); break;
+      case "jobs": main.innerHTML = window.FA.renderJobsView(); break;
+      case "governorates": main.innerHTML = window.FA.renderGovernoratesView(); break;
+      case "idverify": main.innerHTML = window.FA.renderIdVerifyView(); break;
+      case "training": main.innerHTML = window.FA.renderTrainingView(); break;
+      case "support": main.innerHTML = window.FA.renderSupportView(); break;
+      case "accessibility": main.innerHTML = window.FA.renderAccessibilityView(); break;
+      case "exchange": main.innerHTML = window.FA.renderExchangeView(); break;
+      case "startups": main.innerHTML = window.FA.renderStartupsView(); break;
+      default: main.innerHTML = window.FA.renderLandingView();
+    }
+
+    if (activeId) {
+      var restored = document.getElementById(activeId);
+      if (restored && restored.focus) {
+        restored.focus();
+        if (selStart !== null && restored.setSelectionRange && restored.type === "text") {
+          try { restored.setSelectionRange(selStart, selStart); } catch (e) {}
+        }
+      }
+    }
+  }
+
+  /* ------------------------- click delegation ------------------------- */
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+
+    if (t.closest("#mobile-menu-btn")) {
+      var drawer = document.getElementById("mobile-drawer");
+      if (drawer) drawer.classList.toggle("open");
+      return;
+    }
+
+    if (t.closest("#nav-drop-btn")) {
+      var panel = document.getElementById("nav-drop-panel");
+      var btn = document.getElementById("nav-drop-btn");
+      if (panel) {
+        var open = panel.classList.toggle("open");
+        btn.setAttribute("aria-expanded", open ? "true" : "false");
+      }
+      return;
+    }
+    var dropPanel = document.getElementById("nav-drop-panel");
+    if (dropPanel && dropPanel.classList.contains("open") && !t.closest("#nav-drop")) {
+      dropPanel.classList.remove("open");
+    }
+
+    var navBtn = t.closest("[data-nav]");
+    if (navBtn) {
+      store.setView(navBtn.getAttribute("data-nav"));
+      var d = document.getElementById("mobile-drawer");
+      if (d) d.classList.remove("open");
+      return;
+    }
+
+    if (t.closest('[data-action="go-landing"]')) { store.setView("landing"); return; }
+
+    if (t.closest('[data-action="go-my-work"]')) {
+      store.setJobsTab("work");
+      store.setView("jobs");
+      return;
+    }
+
+    if (t.closest('[data-action="go-factory-followup"]')) {
+      store.setFactoryTab("followup");
+      store.setView("factory");
+      return;
+    }
+
+    if (t.closest('[data-action="toggle-lang"]')) {
+      store.setLanguage(store.getState().lang === "ar" ? "en" : "ar");
+      return;
+    }
+
+    if (t.closest('[data-action="scroll-start"]')) {
+      if (store.getState().view !== "landing") {
+        store.setView("landing", "start-here");
+      } else {
+        var sh = document.getElementById("start-here");
+        if (sh) sh.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      var md0 = document.getElementById("mobile-drawer");
+      if (md0) md0.classList.remove("open");
+      return;
+    }
+
+    if (t.closest('[data-action="start-factory"]')) {
+      store.setFactoryTab("profile");
+      store.setView("factory");
+      return;
+    }
+
+    if (t.closest('[data-action="quick-post-request"]')) {
+      store.setFactoryTab("post");
+      store.setView("factory");
+      return;
+    }
+
+    if (t.closest('[data-action="scroll-bmc"]')) {
+      if (store.getState().view !== "landing") store.setView("landing", "bmc-section");
+      else {
+        var bmc = document.getElementById("bmc-section");
+        if (bmc) bmc.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      return;
+    }
+
+    var planBtn = t.closest('[data-action="select-plan"]');
+    if (planBtn) {
+      store.setFactoryTab("post");
+      store.setView("factory");
+      toast(isEn() ? "Plan selected — complete the factory file, then publish." : "تم اختيار الباقة — أكمل ملف المصنع ثم انشر الطلب.");
+      return;
+    }
+
+    var howBtn = t.closest("[data-how-step]");
+    if (howBtn) { store.setHowStep(Number(howBtn.getAttribute("data-how-step"))); return; }
+
+    var bmcModeBtn = t.closest("[data-bmc-mode]");
+    if (bmcModeBtn) { store.setBmcMode(bmcModeBtn.getAttribute("data-bmc-mode")); return; }
+
+    var bmcBlockBtn = t.closest("[data-bmc-id]");
+    if (bmcBlockBtn) { store.selectBmcBlock(bmcBlockBtn.getAttribute("data-bmc-id")); return; }
+
+    var portalTab = t.closest("[data-portal-tab]");
+    if (portalTab) { store.setFactoryTab(portalTab.getAttribute("data-portal-tab")); return; }
+
+    var jobsTab = t.closest("[data-jobs-tab]");
+    if (jobsTab) { store.setJobsTab(jobsTab.getAttribute("data-jobs-tab")); return; }
+
+    var selReq = t.closest("[data-select-req]");
+    if (selReq) { store.selectRequest(selReq.getAttribute("data-select-req")); toast(isEn() ? "Pipeline loaded." : "تم عرض مسار التوظيف للطلب."); return; }
+
+    if (t.closest('[data-action="reset-filters"]')) { store.resetFilters(); return; }
+    if (t.closest('[data-action="reset-job-filters"]')) { store.resetJobFilters(); return; }
+
+    var govPick = t.closest("[data-gov-pick]");
+    if (govPick) {
+      store.updateJobFilters({ govId: govPick.getAttribute("data-gov-pick") });
+      store.setView("jobs");
+      return;
+    }
+
+    var verifyBtn = t.closest('[data-action="verify-worker"]');
+    if (verifyBtn) { store.verifyWorker(verifyBtn.getAttribute("data-worker-id")); toast(isEn() ? "Worker ID verified." : "تم التحقق من هوية العامل."); return; }
+
+    var pipeBtn = t.closest("[data-pipeline-action]");
+    if (pipeBtn) {
+      var stage = pipeBtn.getAttribute("data-pipeline-action");
+      store.updateCandidatePipeline(pipeBtn.getAttribute("data-worker-id"), store.getState().selectedRequestId, stage);
+      var mAr = stage === "contacted" ? "تم تسجيل التواصل مع المرشح." : stage === "attended" ? "تم تسجيل حضور المقابلة." : "تم تأكيد التعيين.";
+      var mEn = stage === "contacted" ? "Contact recorded." : stage === "attended" ? "Interview attendance recorded." : "Hired.";
+      toast(isEn() ? mEn : mAr);
+      return;
+    }
+
+    var rateBtn = t.closest("[data-rate-worker]");
+    if (rateBtn) {
+      store.setCandidateRating(rateBtn.getAttribute("data-rate-worker"), Number(rateBtn.getAttribute("data-rating")));
+      toast(isEn() ? "Quality rating saved." : "تم حفظ تقييم الجودة.");
+      return;
+    }
+
+    /* ---------------- post-placement follow-up ---------------- */
+    var fuGoto = t.closest("[data-fu-goto]");
+    if (fuGoto) {
+      var gotoId = fuGoto.getAttribute("data-fu-goto");
+      store.setFactoryTab("followup");
+      store.openFollowUp(gotoId);
+      setTimeout(function () {
+        var el = document.getElementById("fu-" + gotoId);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 80);
+      return;
+    }
+
+    var fuOpenRate = t.closest("[data-fu-open-rate]");
+    if (fuOpenRate) {
+      store.setFollowUpUI({
+        openRate: fuOpenRate.getAttribute("data-fu-open-rate"),
+        openReport: null,
+        side: fuOpenRate.getAttribute("data-fu-side") || "factory"
+      });
+      return;
+    }
+
+    var fuOpenReport = t.closest("[data-fu-open-report]");
+    if (fuOpenReport) {
+      store.setFollowUpUI({
+        openReport: fuOpenReport.getAttribute("data-fu-open-report"),
+        openRate: null,
+        side: fuOpenReport.getAttribute("data-fu-side") || "factory"
+      });
+      return;
+    }
+
+    var fuRate = t.closest("[data-fu-rate]");
+    if (fuRate) {
+      store.setRateDraft(
+        fuRate.getAttribute("data-fu-rate"),
+        fuRate.getAttribute("data-fu-dim"),
+        fuRate.getAttribute("data-fu-value")
+      );
+      return;
+    }
+
+    var fuSave = t.closest("[data-fu-save-rate]");
+    if (fuSave) {
+      var saveId = fuSave.getAttribute("data-fu-save-rate");
+      var saveSide = fuSave.getAttribute("data-fu-side") || "factory";
+      var rateDraft = (store.getState().followUpUI.rateDraft || {})[saveId] || {};
+      var rated = store.setPlacementRating(saveId, saveSide, rateDraft);
+      toast(rated
+        ? (isEn() ? "Rating saved — it feeds the score on the other side." : "التقييم اتحفظ — وبيتحسب في درجة الطرف التاني.")
+        : (isEn() ? "Give all four marks first." : "اختار الأربع علامات الأول."));
+      return;
+    }
+
+    if (t.closest("[data-fu-cancel]")) {
+      store.setFollowUpUI({ openRate: null, openReport: null });
+      return;
+    }
+
+    var fuAction = t.closest("[data-fu-platform]");
+    if (fuAction) {
+      var actionId = fuAction.getAttribute("data-fu-platform");
+      var actionReport = fuAction.getAttribute("data-fu-report-id");
+      var applied = store.applyPlatformAction(actionReport, actionId);
+      var act = window.FA.follow.actionById(actionId);
+      if (applied && act) {
+        toast((isEn() ? "The platform acted: " : "المنصة نفّذت إجراء: ") + (isEn() ? act.en : act.ar));
+      }
+      return;
+    }
+
+    /* worker flow */
+    var wNext = t.closest("[data-worker-next]");
+    if (wNext) {
+      var ok = store.setWorkerStep(Number(wNext.getAttribute("data-worker-next")));
+      if (ok === false) {
+        var errs = store.getState().workerOnboarding.errors || [];
+        toast(isEn() ? "Complete the required fields (" + errs.length + " missing)." : "أكمل الحقول الإلزامية (" + errs.length + " حقل ناقص).");
+      }
+      return;
+    }
+
+    if (t.closest('[data-action="submit-worker"]')) {
+      var w = store.submitWorkerProfile();
+      toast(w ? (isEn() ? "Profile saved and matched." : "تم حفظ الملف وتشغيل المطابقة.") : (isEn() ? "Fix the highlighted fields first." : "يرجى تصحيح الحقول المحددة أولاً."));
+      return;
+    }
+
+    if (t.closest('[data-action="reset-worker-flow"]')) { store.resetWorkerOnboarding(); return; }
+    if (t.closest('[data-action="reset-demo"]')) { store.resetDemoData(); toast(isEn() ? "Sample data restored." : "تمت استعادة البيانات التجريبية."); return; }
+
+    var avail = t.closest('[data-action="set-availability"]');
+    if (avail) {
+      var id = avail.getAttribute("data-value");
+      store.updateWorkerDraft({ availability: id, availableNow: id === "immediate" });
+      return;
+    }
+
+    var reasonBtn = t.closest('[data-action="set-need-reason"]');
+    if (reasonBtn) {
+      store.getState().needReasonDraft = reasonBtn.getAttribute("data-value");
+      document.querySelectorAll('[data-action="set-need-reason"]').forEach(function (b) {
+        b.classList.toggle("active", b === reasonBtn);
+      });
+      var hidden = document.getElementById("req-reason");
+      if (hidden) hidden.value = reasonBtn.getAttribute("data-value");
+      return;
+    }
+
+    if (t.closest('[data-action="send-otp"]')) {
+      var scope = t.closest('[data-action="send-otp"]').getAttribute("data-otp-scope");
+      var code = String(Math.floor(100000 + Math.random() * 900000));
+      var st = store.getState();
+      if (scope === "worker") {
+        st.workerOnboarding.otpCode = code;
+        store.updateWorkerDraft({ phoneOtpSent: true, phoneOtp: "" });
+      } else {
+        st.factoryOtpCode = code;
+        store.updateFactory({ officerOtpSent: true, officerOtp: "" });
+      }
+      toast(isEn() ? "Simulated OTP sent. Demo code: " + code : "تم إرسال رمز محاكاة. الرمز التجريبي: " + code);
+      return;
+    }
+
+    if (t.closest('[data-action="verify-otp"]')) {
+      var sc = t.closest('[data-action="verify-otp"]').getAttribute("data-otp-scope");
+      var stt = store.getState();
+      if (sc === "worker") {
+        var dr = stt.workerOnboarding.draft;
+        if (String(dr.phoneOtp) === String(stt.workerOnboarding.otpCode) && dr.phoneOtp) {
+          store.updateWorkerDraft({ phoneVerified: true });
+          toast(isEn() ? "Mobile verified (simulated)." : "تم تأكيد رقم الموبايل (محاكاة).");
+        } else toast(isEn() ? "Wrong code — use the demo code shown." : "الرمز غير صحيح — استخدم الرمز التجريبي الظاهر.");
+      } else {
+        if (String(stt.factoryProfile.officerOtp) === String(stt.factoryOtpCode) && stt.factoryProfile.officerOtp) {
+          store.updateFactory({ officerVerified: true });
+          toast(isEn() ? "Officer mobile verified (simulated)." : "تم تأكيد جوال المسؤول (محاكاة).");
+        } else toast(isEn() ? "Wrong code — use the demo code shown." : "الرمز غير صحيح — استخدم الرمز التجريبي الظاهر.");
+      }
+      return;
+    }
+
+    if (t.closest('[data-action="capture-gps"]')) {
+      var gscope = t.closest('[data-action="capture-gps"]').getAttribute("data-gps-scope");
+      var base = { "10th_ramadan": [30.2955, 31.7456], "6th_october": [29.9361, 30.9156], "sadat": [30.3652, 30.5276], "borg_elarab": [30.8896, 29.5521], "obour": [30.2127, 31.4678], "badr": [30.1374, 31.7156] };
+      var st2 = store.getState();
+      var zoneId = gscope === "worker" ? st2.workerOnboarding.draft.zoneId : st2.factoryProfile.zoneId;
+      var b = base[zoneId] || [30.0444, 31.2357];
+      var lat = b[0] + (Math.random() - 0.5) * 0.02;
+      var lng = b[1] + (Math.random() - 0.5) * 0.02;
+      if (gscope === "worker") store.updateWorkerDraft({ gpsCaptured: true, gpsLat: lat, gpsLng: lng });
+      else store.updateFactory({ gpsCaptured: true, gpsLat: lat, gpsLng: lng });
+      toast(isEn() ? "GPS pinned (simulated)." : "تم تثبيت الموقع (محاكاة).");
+      return;
+    }
+
+    if (t.closest('[data-action="pass-skill-test"]')) {
+      var boxes = document.querySelectorAll("[data-skill-task]");
+      var allChecked = boxes.length > 0;
+      boxes.forEach(function (b) { if (!b.checked) allChecked = false; });
+      if (!allChecked) { toast(isEn() ? "Tick every task you can do alone." : "أقر بكل المهام التي تجيدها بمفردك."); return; }
+      store.updateWorkerDraft({ skillTestPassed: true });
+      return;
+    }
+
+    if (t.closest('[data-action="run-id-check"]')) {
+      var dd = store.getState().workerOnboarding.draft;
+      if (!dd.idFront || !dd.idBack || !dd.selfie) { toast(isEn() ? "Upload the two ID sides and a selfie first." : "ارفع وجه وظهر البطاقة وصورة سيلفي أولاً."); return; }
+      if (!/^[0-9]{14}$/.test(dd.nationalId || "")) { toast(isEn() ? "Enter the 14-digit national ID." : "أدخل الرقم القومي 14 رقماً."); return; }
+      store.updateWorkerDraft({ idChecked: true, liveness: true });
+      toast(isEn() ? "ID and face match passed (simulated)." : "تم التحقق من الهوية ومطابقة الوجه (محاكاة).");
+      return;
+    }
+
+    if (t.closest('[data-action="run-registry-check"]')) {
+      var fp = store.getState().factoryProfile;
+      if (!fp.registryNo || !fp.registryFile || !fp.taxFile) { toast(isEn() ? "Enter the registry number and attach both files." : "أدخل رقم السجل وأرفق الملفين."); return; }
+      store.updateFactory({ registryChecked: true });
+      toast(isEn() ? "Registry & activity matched (simulated)." : "تم مطابقة السجل والنشاط (محاكاة).");
+      return;
+    }
+
+    var approveBtn = t.closest('[data-action="approve-request"]');
+    if (approveBtn) {
+      store.setRequestStatus(approveBtn.getAttribute("data-request-id"), "matching");
+      toast(isEn() ? "Request approved and published to workers (simulated review)." : "تم اعتماد الطلب ونشره للعمال (مراجعة محاكاة).");
+      return;
+    }
+
+    if (t.closest('[data-action="pay-subscription"]')) {
+      store.updateFactory({ subscribed: true });
+      toast(isEn() ? "Package activated (simulated payment)." : "تم تفعيل الباقة (محاكاة دفع).");
+      return;
+    }
+
+    var clearBtn = t.closest("[data-upload-clear]");
+    if (clearBtn) {
+      var name = clearBtn.getAttribute("data-upload-clear");
+      if (name === "photos") store.updateFactory({ photos: [] });
+      else if (["logo", "registryFile", "taxFile", "authorizationLetter"].indexOf(name) !== -1) {
+        var patch = {}; patch[name] = null; store.updateFactory(patch);
+      } else {
+        var p2 = {}; p2[name] = null; store.updateWorkerDraft(p2);
+      }
+      return;
+    }
+
+    var applyBtn = t.closest("[data-apply-job]");
+    if (applyBtn) {
+      var d3 = store.getState().workerOnboarding.draft;
+      if (!d3.nameAr || !d3.phoneVerified) {
+        toast(isEn() ? "Register your profile first (name + verified mobile)." : "سجّل ملفك أولاً (الاسم + رقم موبايل موثق).");
+        store.setView("worker");
+        return;
+      }
+      var app = store.applyToJob(applyBtn.getAttribute("data-apply-job"));
+      toast(app ? (isEn() ? "Application sent to the factory." : "تم إرسال الطلب إلى المصنع.") : (isEn() ? "Already applied." : "تم التقديم مسبقاً."));
+      return;
+    }
+
+    var enrollBtn = t.closest("[data-enroll]");
+    if (enrollBtn) { store.enrollTraining(enrollBtn.getAttribute("data-enroll")); toast(isEn() ? "Enrolled in the program." : "تم الالتحاق بالبرنامج."); return; }
+
+    var compBtn = t.closest("[data-complete-training]");
+    if (compBtn) {
+      var cert = store.completeTraining(compBtn.getAttribute("data-complete-training"));
+      toast(cert ? (isEn() ? "Certificate issued (demo): " + cert.certificateCode : "تم إصدار الشهادة (تجريبي): " + cert.certificateCode) : "");
+      return;
+    }
+
+    var resolveBtn = t.closest("[data-resolve-ticket]");
+    if (resolveBtn) { store.resolveTicket(resolveBtn.getAttribute("data-resolve-ticket")); return; }
+
+    var exReq = t.closest("[data-exchange-request]");
+    if (exReq) {
+      var listing = store.getState().exchangeListings.find(function (l) { return l.id === exReq.getAttribute("data-exchange-request"); });
+      store.requestExchange({
+        listingId: listing.id,
+        factoryName: isEn() ? listing.factoryEn : listing.factoryAr,
+        contact: store.getState().factoryProfile.officerName || "—",
+        needed: listing.surplus,
+        note: ""
+      });
+      toast(isEn() ? "Request sent to the offering plant." : "تم إرسال الطلب إلى المصنع المعروض.");
+      return;
+    }
+  });
+
+  /* ------------------------- input / change ------------------------- */
+  document.addEventListener("input", function (e) {
+    var t = e.target;
+
+    if (t.id === "bulk-slider") { store.setBulkWorkersCount(t.value); return; }
+    if (t.id === "filter-search") { store.updateFilters({ search: t.value }); return; }
+    if (t.id === "job-search") { store.updateJobFilters({ search: t.value }); return; }
+
+    var wField = t.getAttribute("data-worker-field");
+    if (wField) {
+      var patch = {};
+      if (t.type === "checkbox") patch[wField] = t.checked;
+      else if (t.type === "range" || t.type === "number") {
+        var num = t.value === "" ? "" : Number(t.value);
+        patch[wField] = num;
+        if (wField === "experienceYears") patch.lastFactory = store.getState().workerOnboarding.draft.lastFactory || "";
+        var label = t.closest(".form-group") && t.closest(".form-group").querySelector("label strong");
+        if (label) label.textContent = t.value;
+      } else patch[wField] = t.value;
+      if (t.type === "checkbox") store.updateWorkerDraft(patch);
+      else {
+        /* keep typing smooth: write straight into the draft, no re-render */
+        var d = store.getState().workerOnboarding.draft;
+        Object.assign(d, patch);
+        store.getState().workerOnboarding.errors = [];
+      }
+      return;
+    }
+
+    var fField = t.getAttribute("data-factory-field");
+    if (fField) {
+      var fpatch = {};
+      if (t.type === "checkbox") fpatch[fField] = t.checked;
+      else if (t.type === "number") fpatch[fField] = Number(t.value) || 0;
+      else fpatch[fField] = t.value;
+      if (t.type === "checkbox") store.updateFactory(fpatch);
+      else Object.assign(store.getState().factoryProfile, fpatch);
+      return;
+    }
+
+    var otpField = t.getAttribute("data-otp-field");
+    if (otpField) {
+      var scopeBox = t.closest(".otp-box");
+      var isFactory = scopeBox && scopeBox.closest(".card") && document.querySelector('[data-portal-tab="profile"].active');
+      if (isFactory) store.getState().factoryProfile[otpField] = t.value;
+      else store.getState().workerOnboarding.draft[otpField] = t.value;
+      return;
+    }
+  });
+
+  document.addEventListener("change", function (e) {
+    var t = e.target;
+
+    if (t.id === "fu-worker-switch") { store.setActiveWorker(t.value); return; }
+
+    if (t.id === "active-request-select") { store.selectRequest(t.value); return; }
+    if (t.id === "filter-zone") { store.updateFilters({ zoneId: t.value }); return; }
+    if (t.id === "filter-distance") { store.updateFilters({ maxDistanceKm: t.value }); return; }
+    if (t.id === "filter-sort") { store.updateFilters({ sortBy: t.value }); return; }
+    if (t.id === "filter-verified") { store.updateFilters({ verifiedOnly: t.checked }); return; }
+    if (t.id === "job-gov") { store.updateJobFilters({ govId: t.value }); return; }
+    if (t.id === "job-role") { store.updateJobFilters({ roleId: t.value }); return; }
+    if (t.id === "job-shift") { store.updateJobFilters({ shiftId: t.value }); return; }
+    if (t.id === "job-salary") { store.updateJobFilters({ minSalary: t.value }); return; }
+
+    var up = t.getAttribute("data-upload");
+    if (up && t.files && t.files[0]) {
+      var file = t.files[0];
+      var kind = file.type.indexOf("video") === 0 ? "video" : file.type === "application/pdf" ? "pdf" : "image";
+      var val = { name: file.name, sizeKb: Math.round(file.size / 1024), kind: kind, previewUrl: kind === "image" ? URL.createObjectURL(file) : null };
+      if (up === "photos") store.updateFactory({ photos: [val] });
+      else if (["logo", "registryFile", "taxFile", "authorizationLetter"].indexOf(up) !== -1) {
+        var fp = {}; fp[up] = val; store.updateFactory(fp);
+      } else {
+        var wp = {}; wp[up] = val; store.updateWorkerDraft(wp);
+      }
+      return;
+    }
+
+    var wField = t.getAttribute("data-worker-field");
+    if (wField) {
+      var val = t.type === "checkbox" ? t.checked : (t.type === "number" ? Number(t.value) : t.value);
+      if (t.type === "checkbox" || t.tagName === "SELECT") {
+        var patch = {}; patch[wField] = val; store.updateWorkerDraft(patch);
+      } else {
+        store.getState().workerOnboarding.draft[wField] = val;
+        store.save();
+      }
+      return;
+    }
+
+    var fField = t.getAttribute("data-factory-field");
+    if (fField) {
+      var fval = t.type === "checkbox" ? t.checked : (t.type === "number" ? Number(t.value) || 0 : t.value);
+      if (t.type === "checkbox" || t.tagName === "SELECT") {
+        var fp2 = {}; fp2[fField] = fval; store.updateFactory(fp2);
+      } else {
+        store.getState().factoryProfile[fField] = fval;
+        store.save();
+      }
+      return;
+    }
+
+    if (t.id === "req-count") updateSanity(t.value);
+  });
+
+  function updateSanity(count) {
+    var box = document.querySelector(".sanity-box");
+    if (!box) return;
+    var p = store.getState().factoryProfile;
+    var s = store.sanityCheck(p, count);
+    var en = isEn();
+    box.classList.toggle("warn", s.status === "review");
+    box.innerHTML = '<strong>' + (en ? "Headcount sanity check" : "فحص نسبة التناسب بين حجم المصنع والعدد المطلوب") + ' ' + window.FA.vfy.simBadge(en, en ? "Auto check" : "فحص آلي") + '</strong>' +
+      '<p>' + (en ? "Current workers: " : "عدد العمال الحالي: ") + (p.currentWorkers || 0) +
+      (en ? " — requested now: " : " — المطلوب في هذا الطلب: ") + (count || 0) +
+      (en ? " — ratio " : " — النسبة ") + (s.ratio === 99 ? "—" : s.ratio.toFixed(1) + "×") + '</p>' +
+      '<p class="muted-sm">' + (s.status === "review"
+        ? (en ? "This request exceeds the plant-size ratio and will be held for review before publishing."
+              : "هذا الطلب يتجاوز نسبة التناسب مع حجم المصنع، وسيُعلَّق للمراجعة قبل النشر.")
+        : (en ? "Within the normal ratio — the request can be published."
+              : "داخل النسبة الطبيعية — يمكن نشر الطلب.")) + '</p>';
+  }
+
+  /* ------------------------- submits ------------------------- */
+  document.addEventListener("submit", function (e) {
+    var form = e.target;
+    e.preventDefault();
+    var en = isEn();
+
+    var fuReport = form.getAttribute("data-fu-report");
+    if (fuReport) {
+      var ffd = new FormData(form);
+      var fuReason = ffd.get("reason");
+      var fuDetail = String(ffd.get("detail") || "").trim();
+      if (!fuReason || !fuDetail) {
+        toast(en ? "Choose the reason and write what happened." : "اختار السبب واكتب اللي حصل.");
+        return;
+      }
+      store.setFollowUpUI({ openReport: null });
+      var sent = store.openFollowUpReport({
+        placementId: fuReport,
+        by: form.getAttribute("data-fu-side") || "factory",
+        reasonId: fuReason,
+        detail: fuDetail
+      });
+      toast(sent
+        ? (en ? "Report " + sent.id + " is with the platform. The platform acts on it." : "البلاغ " + sent.id + " عند المنصة، وهي اللي هتتحرك.")
+        : (en ? "Could not send the report." : "البلاغ مابعتش."));
+      return;
+    }
+
+    if (form.id === "post-request-form") {
+      var fd = new FormData(form);
+      var state = store.getState();
+      var missing = [];
+      ["title", "roleId", "neededCount", "skills", "needReason", "salary", "hours", "shiftId", "startDate", "receiver", "interviewAddress", "govId", "zoneId"].forEach(function (k) {
+        var val = fd.get(k);
+        if (!val || String(val).trim() === "") missing.push(k);
+      });
+      if (missing.length) {
+        state.factoryErrors = missing.map(function (k) { return { field: k, msg: en ? "Required field: " + k : "حقل إلزامي: " + k }; });
+        toast(en ? "Fill all required fields (" + missing.length + ")." : "أكمل كل الحقول الإلزامية (" + missing.length + ").");
+        store.setFactoryTab("post");
+        return;
+      }
+      var notReady = store.validateFactory(state.factoryProfile);
+      if (notReady.length) {
+        state.factoryErrorsShown = true;
+        toast(en ? "Complete the factory file and verification first (" + notReady.length + " items)." : "أكمل ملف المصنع والتحقق أولاً (" + notReady.length + " بنود).");
+        store.setFactoryTab("profile");
+        return;
+      }
+      state.factoryErrors = [];
+      var req = store.createHiringRequest({
+        roleId: fd.get("roleId"),
+        neededCount: fd.get("neededCount"),
+        experienceId: fd.get("experienceId"),
+        shiftId: fd.get("shiftId"),
+        zoneId: fd.get("zoneId"),
+        govId: fd.get("govId"),
+        urgency: "normal",
+        titleAr: fd.get("title"),
+        titleEn: fd.get("title"),
+        notesAr: fd.get("notes"),
+        needReason: fd.get("needReason"),
+        skills: fd.get("skills"),
+        salary: fd.get("salary"),
+        salaryType: fd.get("salaryType"),
+        hours: fd.get("hours"),
+        transport: !!fd.get("transport"),
+        insurance: !!fd.get("insurance"),
+        startDate: fd.get("startDate"),
+        interviewAddress: fd.get("interviewAddress"),
+        receiver: fd.get("receiver")
+      });
+      if (req.status === "held") {
+        toast(en ? "Request " + req.id + " held for review: headcount is out of proportion to plant size." : "الطلب " + req.id + " معلّق للمراجعة: العدد المطلوب غير متناسب مع حجم المصنع.");
+      } else {
+        toast(en ? "Request " + req.id + " published — matching now." : "تم نشر الطلب " + req.id + " — جاري المطابقة.");
+      }
+      return;
+    }
+
+    if (form.id === "support-form") {
+      var sfd = new FormData(form);
+      if (!sfd.get("name") || !sfd.get("phone") || !sfd.get("subject") || !sfd.get("body")) {
+        toast(en ? "Fill the required ticket fields." : "أكمل حقول التذكرة الإلزامية.");
+        return;
+      }
+      if (!/^01[0125][0-9]{8}$/.test(String(sfd.get("phone")).replace(/\s/g, ""))) {
+        toast(en ? "Enter a valid Egyptian mobile." : "أدخل رقماً مصرياً صحيحاً.");
+        return;
+      }
+      var tk = store.createTicket({
+        category: sfd.get("category"), name: sfd.get("name"), phone: sfd.get("phone"),
+        subject: sfd.get("subject"), body: sfd.get("body")
+      });
+      toast(en ? "Ticket " + tk.id + " created." : "تم إنشاء التذكرة " + tk.id + ".");
+      return;
+    }
+
+    if (form.id === "exchange-form") {
+      var efd = new FormData(form);
+      if (!efd.get("surplus") || !efd.get("period")) { toast(en ? "Fill the required fields." : "أكمل الحقول الإلزامية."); return; }
+      store.addExchangeListing({
+        factoryAr: store.getState().factoryProfile.nameAr,
+        zoneId: efd.get("zoneId"),
+        roleId: efd.get("roleId"),
+        surplus: efd.get("surplus"),
+        period: efd.get("period"),
+        note: efd.get("note") || ""
+      });
+      toast(en ? "Surplus listing published." : "تم نشر عرض الفائض.");
+      return;
+    }
+
+    if (form.id === "startup-form") {
+      var tfd = new FormData(form);
+      if (!tfd.get("name") || !tfd.get("owner") || !tfd.get("scope")) { toast(en ? "Fill the required fields." : "أكمل الحقول الإلزامية."); return; }
+      var st = store.applyStartup({
+        name: tfd.get("name"), owner: tfd.get("owner"), govId: tfd.get("govId"), scope: tfd.get("scope"),
+        idProof: !!tfd.get("idProof"), locationProof: !!tfd.get("locationProof")
+      });
+      toast(st.status === "review" ? (en ? "Submitted for review." : "تم الإرسال للمراجعة.") : (en ? "Saved — attach identity and location proof." : "تم الحفظ — أرفق إثبات الهوية والموقع."));
+      return;
+    }
+  });
+
+  store.subscribe(renderApp);
+  renderApp();
+})();
