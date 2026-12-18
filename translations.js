@@ -75,7 +75,7 @@ window.FA.translations = {
     portalTabPipeline: "مسار التوظيف والتقارير",
 
     workerTitle: "تسجيل وتوثيق ملف العامل (مجاناً)",
-    workerSub: "أكمل بيانات الهوية والموقع والمهارة والتوقعات في 5 خطوات، ليتم ترشيحك لأقرب مصنع يناسب مهارتك بدون بحث عشوائي."
+    workerSub: "املا صفحة واحدة: اسمك، مكانك، صنعتك، والراتب اللي بتتمناه — ورقم تليفونك آخر حاجة. وبعدها نرشحك لأقرب مصنع يناسب مهارتك بدون بحث عشوائي."
   },
   en: {
     brandName: "Forsatak Aqrab",
@@ -148,7 +148,7 @@ window.FA.translations = {
     portalTabPipeline: "Hiring Pipeline & Reports",
 
     workerTitle: "Free Worker Onboarding & Verification",
-    workerSub: "Complete identity, location, trade and expectations in 5 steps to get matched directly with nearby factories."
+    workerSub: "One single page: your name, where you live, your trade and the pay you want — the mobile number is the last step. Then we match you directly with nearby factories."
   }
 };
 
