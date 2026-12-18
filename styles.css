@@ -2363,3 +2363,117 @@ button {
   min-height: 44px;
   border-style: dashed;
 }
+
+/* ==========================================================================
+   Worker registration — one continuous page (no wizard, no step buttons).
+   Bigger type and taller controls: a packing worker may read slowly.
+   ========================================================================== */
+.wf-page { padding: 22px 22px 26px; }
+.wf-sec { padding-bottom: 20px; margin-bottom: 20px; border-bottom: 1px dashed var(--border-color); }
+.wf-page .wf-sec:last-of-type { border-bottom: 0; margin-bottom: 0; padding-bottom: 0; }
+.wf-sec-head { display: flex; align-items: center; gap: 10px; }
+.wf-sec-num {
+  width: 30px; height: 30px; border-radius: 50%; background: var(--teal-600); color: #fff;
+  font-weight: 800; font-size: 0.95rem; display: grid; place-items: center; flex: none;
+}
+.wf-sec-title { margin: 0; font-size: 1.15rem; font-weight: 800; color: var(--navy-900); }
+.wf-sec-lead { margin: 6px 0 14px; font-size: 0.92rem; color: var(--text-muted); line-height: 1.75; }
+.wf-page .form-label { font-size: 1rem; }
+.wf-page .form-control { font-size: 1.05rem; padding: 13px 15px; min-height: 50px; }
+.wf-page .form-hint { font-size: 0.85rem; line-height: 1.6; }
+.wf-phone-block {
+  margin-top: 4px; padding: 16px; border-radius: var(--radius-md);
+  border: 1px solid rgba(13, 148, 136, 0.35); background: var(--teal-50);
+}
+.wf-phone-block .form-label { font-size: 1.05rem; }
+.wf-phone-block .form-control { font-size: 1.15rem; }
+.wf-phone-block .otp-input { font-size: 1.1rem; }
+/* On a phone the form is the whole page: the preview card would otherwise sit
+   below the mobile-number block, and the number has to be the last thing. */
+@media (max-width: 1100px) {
+  .worker-layout .profile-preview { display: none; }
+}
+@media (max-width: 600px) {
+  .wf-page { padding: 16px 14px 20px; }
+  .wf-page .form-control { font-size: 1.05rem; min-height: 52px; }
+  .wf-sec-title { font-size: 1.05rem; }
+}
+
+/* ==========================================================================
+   Brand presence: a bigger, clearer logo
+   ========================================================================== */
+:root { --header-height: 112px; }
+.brand-logo { height: 100px; filter: drop-shadow(0 2px 6px rgba(15, 42, 54, 0.14)); }
+.navbar-inner { height: auto; min-height: 100px; }
+.site-header { min-height: 112px; }
+.footer-logo-plate img { height: 112px; }
+.brand-lockup { transition: transform 0.2s ease; }
+.brand-lockup:hover { transform: scale(1.02); }
+@media (max-width: 1240px) {
+  :root { --header-height: 84px; }
+  .brand-logo-mark { height: 64px; }
+  .navbar-inner { min-height: 72px; }
+  .site-header { min-height: 84px; }
+}
+@media (max-width: 760px) {
+  :root { --header-height: 76px; }
+  .brand-logo-mark { height: 56px; }
+  .navbar-inner { min-height: 64px; }
+  .site-header { min-height: 76px; }
+  .footer-logo-plate img { height: 92px; }
+}
+
+/* ==========================================================================
+   Motion: screen transitions, scroll reveal, hover and tap feedback
+   ========================================================================== */
+@keyframes faFadeUp { from { opacity: 0; transform: translate3d(0, 18px, 0); } to { opacity: 1; transform: none; } }
+@keyframes faToastIn { from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes faFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes faPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(13, 148, 136, 0.35); } 50% { box-shadow: 0 0 0 8px rgba(13, 148, 136, 0); } }
+
+#main-content.view-enter > section { animation: faFadeUp 0.42s cubic-bezier(0.22, 0.7, 0.3, 1) both; }
+
+.fa-pre { opacity: 0; transform: translate3d(0, 18px, 0); }
+.fa-pre.is-in { animation: faFadeUp 0.55s cubic-bezier(0.22, 0.7, 0.3, 1) both; animation-delay: var(--fa-delay, 0ms); }
+
+/* buttons lift on hover and press down on tap */
+.btn { transition: transform 0.16s ease, box-shadow 0.22s ease, background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease; }
+.btn:hover { transform: translateY(-1px); }
+.btn:active { transform: translateY(1px) scale(0.985); }
+.btn-primary:hover { box-shadow: 0 12px 26px -10px rgba(13, 148, 136, 0.65); }
+.btn-amber:hover { box-shadow: 0 12px 26px -10px rgba(217, 119, 6, 0.6); }
+.btn-navy:hover { box-shadow: 0 12px 26px -10px rgba(15, 42, 54, 0.55); }
+.btn:focus-visible { outline: 2px solid var(--teal-600); outline-offset: 2px; }
+
+/* cards that can be clicked or scanned */
+.card { transition: box-shadow 0.25s ease, transform 0.25s ease, border-color 0.25s ease; }
+.job-card, .candidate-card, .gov-tile, .pricing-card, .process-step, .portal-start-step { transition: transform 0.2s ease, box-shadow 0.25s ease, border-color 0.2s ease, background-color 0.2s ease; }
+.job-card:hover, .candidate-card:hover, .gov-tile:hover, .pricing-card:hover, .process-step:hover, .portal-start-step:hover { transform: translateY(-3px); }
+.card-hover:hover { transform: translateY(-3px); }
+
+/* navigation and pills answer the finger */
+.nav-tab, .portal-tab-btn, .lang-toggle, .drawer-link, .nav-drop-link { transition: background-color 0.2s ease, color 0.2s ease, transform 0.16s ease; }
+.nav-tab:active, .portal-tab-btn:active, .choice-pill:active, .gov-tile:active { transform: scale(0.97); }
+.choice-pill { transition: transform 0.16s ease, border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease; }
+.choice-pill.active { transform: translateY(-1px); }
+
+/* inputs feel alive */
+.form-control { transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease; }
+
+/* toasts slide in instead of appearing */
+.toast { animation: faToastIn 0.28s cubic-bezier(0.22, 0.7, 0.3, 1) both; }
+
+/* a soft float on the hero badge and a pulse on the main call to action */
+.hero-badge { animation: faFloat 5.5s ease-in-out infinite; }
+.free-workers-callout .btn-primary { animation: faPulse 3.6s ease-in-out infinite; }
+
+/* the worker's phone block is the finish line: it gets a quiet highlight */
+.wf-phone-block { animation: faFadeUp 0.5s cubic-bezier(0.22, 0.7, 0.3, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  #main-content.view-enter > section,
+  .fa-pre.is-in, .toast, .hero-badge, .free-workers-callout .btn-primary, .wf-phone-block { animation: none !important; }
+  .fa-pre { opacity: 1; transform: none; }
+  .btn:hover, .job-card:hover, .candidate-card:hover, .gov-tile:hover, .pricing-card:hover,
+  .process-step:hover, .portal-start-step:hover, .card-hover:hover { transform: none; }
+}
