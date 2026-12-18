@@ -20,6 +20,10 @@ window.FA.renderLandingView = function () {
     '<section class="hero-section hero-plain">' +
       '<div class="hero-grid-pattern"></div>' +
       '<div class="container hero-stack">' +
+        '<div class="btn-row" style="justify-content:center;margin-bottom:22px;">' +
+          '<button type="button" class="btn btn-outline-light" data-nav="jobs">' + (isEn ? "All open jobs" : "كل الوظائف المتاحة") + '</button>' +
+          '<button type="button" class="btn btn-outline-light" data-nav="governorates">' + (isEn ? "Jobs by markaz" : "الوظائف حسب المركز") + '</button>' +
+        '</div>' +
         '<span class="hero-pill"><span class="pulse-dot"></span>' +
           (isEn ? "Sohag first · factories and workers in the same governorate · free for workers" : "سوهاج الأول • مصانع وعمال في نفس المحافظة • مجاني للعمال") +
         '</span>' +
@@ -120,13 +124,9 @@ window.FA.renderLandingView = function () {
                 '<div><span>' + (isEn ? "Area" : "المنطقة") + '</span><strong>' + store.getZoneLabel(j.zoneId) + '</strong></div>' +
                 '<div><span>' + (isEn ? "Openings" : "عدد المطلوب") + '</span><strong>' + j.count + '</strong></div>' +
               '</div>' +
-              '<button type="button" class="btn btn-primary btn-block" data-nav="jobs">' + (isEn ? "See this job" : "شوف الوظيفة دي") + '</button>' +
+              '<button type="button" class="btn btn-primary btn-block" data-nav="jobs">' + (isEn ? "See this job" : "شوف الوظيفة") + '</button>' +
             '</article>';
           }).join("") +
-        '</div>' +
-        '<div class="btn-row" style="justify-content:center;margin-top:22px;">' +
-          '<button type="button" class="btn btn-outline" data-nav="jobs">' + (isEn ? "All open jobs" : "كل الوظائف المتاحة") + '</button>' +
-          '<button type="button" class="btn btn-outline" data-nav="governorates">' + (isEn ? "Jobs by markaz" : "الوظائف حسب المركز") + '</button>' +
         '</div>' +
       '</div>' +
     '</section>';
