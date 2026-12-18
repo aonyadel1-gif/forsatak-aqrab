@@ -2353,3 +2353,13 @@ button {
   .fu-promise { flex-direction: column; gap: 10px; padding: 16px; }
   .fu-report-head { flex-direction: column; }
 }
+
+/* Sohag-only scope: the governorate is fixed, shown as a read-only field */
+.form-control-static {
+  background: #f1f5f9;
+  color: #475569;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  border-style: dashed;
+}

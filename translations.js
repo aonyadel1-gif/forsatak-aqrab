@@ -30,7 +30,7 @@ window.FA.translations = {
     stat3Lbl: "تحقق من الهوية والبيانات",
 
     previewTitle: "محرك المطابقة الذكية — بث حي",
-    previewZone: "المنطقة الصناعية: العاشر من رمضان",
+    previewZone: "المركز: سوهاج — المنطقة الصناعية",
     previewReqLabel: "طلب نشط: 6 مشغلي خطوط إنتاج (تعبئة آلية) — وردية صباحية",
     previewVerified: "موثّق الهوية",
     previewMatchSuffix: "تطابق",
@@ -103,7 +103,7 @@ window.FA.translations = {
     stat3Lbl: "ID & Profile Verification",
 
     previewTitle: "Smart Matching Engine — Live Preview",
-    previewZone: "Industrial Zone: 10th of Ramadan",
+    previewZone: "Markaz: Sohag — industrial zone",
     previewReqLabel: "Active Request: 6 Production Line Operators — Morning Shift",
     previewVerified: "ID Verified",
     previewMatchSuffix: "Match",
@@ -131,7 +131,7 @@ window.FA.translations = {
     priceTitle: "Flexible B2B Plans Paid Exclusively by Factories",
     priceSub: "100% free registration and opportunity access for workers and job seekers.",
     workerFreeNoteTitle: "100% Free Registration & Matching for Workers",
-    workerFreeNoteSub: "Only factories and small project owners pay in Phase 1, maximizing verified worker supply across industrial zones.",
+    workerFreeNoteSub: "Only factories and small project owners pay in Phase 1, keeping verified worker supply growing across Sohag.",
     workerFreeBtn: "Register as a Worker",
 
     bmcEyebrow: "Business model — for partners",
