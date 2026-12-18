@@ -133,7 +133,7 @@ window.FA.renderWorkerFlow = function () {
       fg(isEn ? "Military service" : "الموقف من التجنيد", true,
         '<select id="w-military" class="form-control" data-worker-field="military">' +
           '<option value="">' + (isEn ? "Pick one" : "اختار") + '</option>' +
-          spec.militaryStatuses.map(function (m) {
+          spec.militaryStatuses.filter(function (m) { return m.id !== "not_applicable"; }).map(function (m) {
             return '<option value="' + m.id + '" ' + (d.military === m.id ? "selected" : "") + '>' + (isEn ? m.en : m.ar) + '</option>';
           }).join("") +
         '</select>', "military",

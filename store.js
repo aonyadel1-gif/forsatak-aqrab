@@ -27,7 +27,7 @@ window.FA = window.FA || {};
       roleId: "prod_operator", experienceYears: 3, lastFactory: "",
       /* 4 previous work (optional) */
       prevWorkPlaces: "", prevFields: [{ roleId: "", duration: "" }],
-      leaveReason: "salary", skillsInput: "", referenceName: "", referencePhone: "",
+      leaveReason: "", skillsInput: "", referenceName: "", referencePhone: "",
       certificate: null, skillVideo: null, skillTestPassed: false,
       /* 4 expectations */
       expectedSalary: "", acceptShifts: true, healthNotes: "",
@@ -285,7 +285,7 @@ window.FA = window.FA || {};
     if (age !== null && age > 65) errs.push({ field: "birthDate", msg: isEn ? "The maximum age accepted is 65." : "أكبر سن مقبول 65 سنة." });
 
     var gender = fromCard ? fromCard.gender : d.gender;
-    if (gender === "male" && age !== null && age >= 18 && !d.military) {
+    if (gender === "male" && age !== null && age >= 18 && (!d.military || d.military === "not_applicable")) {
       errs.push({ field: "military", msg: isEn ? "Pick your military service status." : "اختار موقفك من التجنيد." });
     }
 
