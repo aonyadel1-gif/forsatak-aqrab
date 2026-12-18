@@ -722,6 +722,12 @@ window.FA = window.FA || {};
       return workerObj;
     },
     startWorkerTrial: function () {
+      /* an ID that is not already in the sample list, so the trial always passes */
+      var trialNid = "29905120101234";
+      for (var n = 200; n < 999; n++) {
+        var cand = "29905120101" + n;
+        if (!state.workers.some(function (w) { return String(w.nationalId || "") === cand; })) { trialNid = cand; break; }
+      }
       var sample = {
         trial: true,
         nameAr: "عامل تجريبي من سوهاج",
@@ -729,7 +735,7 @@ window.FA = window.FA || {};
         phone: "01000000000",
         phoneOtpSent: true,
         phoneVerified: true,
-        nationalId: "29905120101234",
+        nationalId: trialNid,
         idFront: TRIAL_CARD,
         idBack: TRIAL_CARD,
         idChecked: true,
