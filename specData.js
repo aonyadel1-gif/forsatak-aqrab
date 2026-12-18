@@ -73,9 +73,8 @@ window.FA.spec = {
       { id: "w_liveness", ar: "مطابقة السيلفي مع صورة البطاقة (Liveness)", en: "Selfie-to-ID face match (Liveness)", method: "ai" },
       { id: "w_age", ar: "التحقق من السن القانوني للعمل", en: "Legal working age check", method: "auto" },
       { id: "w_gps", ar: "تثبيت العنوان عبر GPS", en: "Residential address GPS capture", method: "gps" },
-      { id: "w_skill", ar: "اختبار مهارة سريع أو إقرار المهام", en: "Quick skill test or task checklist", method: "auto" },
-      { id: "w_ref", ar: "اتصال بالمرجع الوظيفي السابق", en: "Previous employer reference call", method: "call" },
-      { id: "w_cert", ar: "مراجعة شهادة الخبرة / فيديو المهارة", en: "Certificate / skill video review", method: "manual" }
+      { id: "w_skill", ar: "إقرار مهام الصنعة اللي يعرف يعملها لوحده", en: "Self-declared trade task checklist", method: "auto" },
+      { id: "w_military", ar: "الموقف من التجنيد (للذكور ١٨ سنة أو أكتر)", en: "Military service status (males 18+)", method: "auto" }
     ],
     factory: [
       { id: "f_registry", ar: "مطابقة السجل التجاري والبطاقة الضريبية", en: "Commercial registry & tax card match", method: "api" },
@@ -110,8 +109,8 @@ window.FA.spec = {
     {
       arTitle: "إثبات المصداقية العملية",
       enTitle: "Practical credibility proof",
-      workerAr: "مرجع وظيفي سابق، شهادة خبرة أو فيديو قصير للمهارة",
-      workerEn: "Previous job reference, experience certificate or short skill video",
+      workerAr: "إقرار مهام الصنعة، سبب ترك آخر شغل، وبيانات التوافر",
+      workerEn: "Trade task checklist, reason for leaving the last job, availability",
       factoryAr: "صور فعلية للمصنع، سبب الحاجة للعمال، ودفع باقة الاشتراك",
       factoryEn: "Actual plant photos, hiring reason, and paid ad package"
     },

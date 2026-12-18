@@ -140,7 +140,7 @@ window.FA.renderLandingView = function () {
   ] : [
     { icon: "shield", title: "هوية العامل", text: "بنشوف بطاقة الرقم القومي (وش وضهر) وصورة شخصية، ونتأكد إن الرقم مسجّل مرة واحدة بس." },
     { icon: "pin", title: "العامل ساكن فين", text: "المركز بتاعه جوه سوهاج وأقرب منطقة صناعية وتثبيت على الخريطة، عشان المصنع يتأكد إن العامل قريب فعلاً." },
-    { icon: "userCheck", title: "خبرة العامل", text: "سنين الخبرة وآخر مصنع اشتغل فيه، وشهادة خبرة أو فيديو قصير وهو بيشتغل." },
+    { icon: "userCheck", title: "خبرة العامل", text: "سنين الخبرة وآخر مصنع اشتغل فيه، والمجالات اللي اشتغل فيها وقد إيه في كل واحد." },
     { icon: "factory", title: "المصنع نفسه", text: "السجل التجاري والبطاقة الضريبية وعنوان المصنع، بتتراجع قبل ما الطلب يظهر للعمال." }
   ];
 
@@ -247,7 +247,7 @@ window.FA.renderLandingView = function () {
                : "للعامل: أيوه، التسجيل مجاني والتقديم مجاني ومفيش أي عمولة على المرتب. للمصنع: فيه باقات مدفوعة، أقل واحدة ٤٥٠ جنيه للإعلان الواحد.") +
         faqItem(isEn, isEn ? "What papers do I need?" : "محتاج أوراق إيه؟",
           isEn ? "Worker: the national ID card (front and back) and one personal photo. An experience certificate or a short work video helps you get picked faster. Factory: commercial registry, tax card and the factory address."
-               : "العامل: بطاقة الرقم القومي (وش وضهر) وصورة شخصية. ولو عندك شهادة خبرة أو فيديو قصير وانت بتشتغل، ده بيخلي المصنع يختارك أسرع. المصنع: السجل التجاري والبطاقة الضريبية وعنوان المصنع.") +
+               : "العامل: بطاقة الرقم القومي (وش وضهر) وصورة شخصية، وإقرار إنه بيعرف يعمل مهام صنعته. المصنع: السجل التجاري والبطاقة الضريبية وتاريخ سريانهم وعنوان المصنع.") +
         faqItem(isEn, isEn ? "How do I know the other side is real?" : "إزاي أعرف إن الطرف التاني حقيقي؟",
           isEn ? "We check the factory's registry and address, and the worker's ID and phone number. Whoever finishes the checks gets a green “Verified” badge, and every post shows it."
                : "إحنا بنراجع سجل المصنع وعنوانه، وبنراجع هوية العامل ورقم تليفونه. اللي يخلّص الفحص بياخد شارة «موثّق» الخضراء، وبتظهر على كل إعلان.") +

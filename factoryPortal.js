@@ -368,7 +368,28 @@ function renderMatchingTab(state, activeReq, isEn) {
                   ? '<span class="meta-chip">🏭 ' + (isEn ? "Worked before: " : "اشتغل قبل كدا: ") + String(w.prevWorkPlaces).replace(/[<>&"]/g, "") + '</span>'
                   : '') +
                 '<span class="meta-chip">🕒 ' + store.getShiftLabel(w.shiftId) + '</span>' +
-                (w.availableNow ? '<span class="badge badge-teal">' + (isEn ? "Available Now" : "متاح فوراً") + '</span>' : '') +
+                (w.availableNow && store.availabilityFresh(w)
+                  ? '<span class="badge badge-teal">' + (isEn ? "Available Now" : "متاح فوراً") + '</span>'
+                  : '') +
+                (!store.availabilityFresh(w)
+                  ? '<span class="badge badge-amber">' + (isEn ? "Availability needs confirming" : "التوافر محتاج تأكيد") +
+                    ' — ' + store.availabilityAge(w) + (isEn ? " days" : " يوم") + '</span>'
+                  : '') +
+                (w.military && w.military !== "not_applicable" && w.military !== ""
+                  ? '<span class="meta-chip">🎖 ' + (isEn ? "Military: " : "التجنيد: ") + store.getMilitaryLabel(w.military) + '</span>'
+                  : '') +
+                (w.idBack && w.liveness
+                  ? '<span class="meta-chip">🪪 ' + (isEn ? "Card 2 sides + photo" : "بطاقة وجهين + صورة") + '</span>'
+                  : '') +
+                (w.skillTestPassed
+                  ? '<span class="meta-chip">✅ ' + (isEn ? "Trade tasks confirmed" : "مهام الصنعة مقرة") + '</span>'
+                  : '') +
+                (w.leaveReason
+                  ? '<span class="meta-chip">↩ ' + (isEn ? "Left last job: " : "سبب ترك آخر شغل: ") + store.getLeaveReasonLabel(w.leaveReason) + '</span>'
+                  : '') +
+                (w.healthNotes
+                  ? '<span class="meta-chip">🩺 ' + (isEn ? "Health note: " : "ملاحظة صحية: ") + String(w.healthNotes).replace(/[<>&"]/g, "") + '</span>'
+                  : '') +
               '</div>' +
 
               '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +

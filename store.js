@@ -14,14 +14,15 @@ window.FA = window.FA || {};
       phone: "", phoneOtp: "", phoneOtpSent: false, phoneVerified: false,
       nationalId: "", idFront: null, idBack: null, idChecked: false,
       selfie: null, liveness: false,
-      birthDate: "", gender: "male", military: "not_applicable",
+      birthDate: "", gender: "male", military: "",
       education: "read_write",
+      skillTasksConfirmed: [],
       /* read from the ID card */
       cardAddress: "", sameAsCard: "yes", idOcr: { status: "idle" },
       /* 2 location & availability */
       govId: "sohag", zoneId: "sohag_city", city: "", landmark: "",
       gpsLat: null, gpsLng: null, gpsCaptured: false,
-      availability: "immediate",
+      availability: "immediate", availabilityUpdatedAt: "",
       /* 3 trade */
       roleId: "prod_operator", experienceYears: 3, lastFactory: "",
       /* 4 previous work (optional) */
@@ -52,8 +53,9 @@ window.FA = window.FA || {};
       activityAr: "", currentWorkers: 40,
       address: "", gpsLat: null, gpsLng: null, gpsCaptured: false,
       officerName: "", officerTitle: "", officerPhone: "", officerEmail: "",
-      officerOtpSent: false, officerOtp: "", officerVerified: false,
+      officerOtpSent: false, officerOtp: "", officerVerified: false, officerVerifiedAt: "",
       authorizationLetter: null,
+      registryExpiry: "", taxExpiry: "",
       photos: [],
       subscribed: false, confirmedByPhone: false,
       verification: {}
@@ -113,6 +115,7 @@ window.FA = window.FA || {};
   }
 
   var state = loadState();
+  ensureAvailabilityStamps(state);
   ensurePlacements(state);
 
   function saveState() {
@@ -138,6 +141,8 @@ window.FA = window.FA || {};
   function getGovLabel(govId) { return pick(window.FA.spec.governorates, govId, state.lang); }
   function getAvailabilityLabel(id) { return pick(window.FA.spec.availabilityStatuses, id, state.lang); }
   function getNeedReasonLabel(id) { return pick(window.FA.spec.needReasons, id, state.lang); }
+  function getLeaveReasonLabel(id) { return pick(window.FA.spec.leaveReasons, id, state.lang); }
+  function getMilitaryLabel(id) { return pick(window.FA.spec.militaryStatuses, id, state.lang); }
 
   /* ---------------- validation ---------------- */
   function ageFrom(dateStr) {
@@ -149,6 +154,59 @@ window.FA = window.FA || {};
     var m = now.getMonth() - d.getMonth();
     if (m < 0 || (m === 0 && now.getDate() < d.getDate())) age--;
     return age;
+  }
+
+  /* The national ID carries the birth date and the gender inside its 14
+     digits, so they are derived from it instead of trusted from a typed box. */
+  function decodeNid(nid) {
+    var s = String(nid || "").replace(/\D/g, "");
+    if (!/^[23][0-9]{13}$/.test(s)) return null;
+    var century = s.charAt(0) === "2" ? 1900 : 2000;
+    var year = century + Number(s.substr(1, 2));
+    var month = Number(s.substr(3, 2));
+    var day = Number(s.substr(5, 2));
+    if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+    return {
+      birthDate: year + "-" + ("0" + month).slice(-2) + "-" + ("0" + day).slice(-2),
+      gender: Number(s.charAt(12)) % 2 === 1 ? "male" : "female"
+    };
+  }
+
+  /* One national ID, one profile: the same number cannot open a second file. */
+  function nidTaken(nid, exceptWorkerId) {
+    var s = String(nid || "").replace(/\D/g, "");
+    if (!s) return false;
+    return state.workers.some(function (w) {
+      return w.id !== exceptWorkerId && String(w.nationalId || "").replace(/\D/g, "") === s;
+    });
+  }
+
+  /* Availability goes stale on its own: the platform asks the worker to confirm,
+     and a profile nobody confirmed for two weeks stops showing as «متاح فوراً». */
+  var AVAILABILITY_MAX_DAYS = 14;
+  function availabilityAge(worker) {
+    var stamp = worker && worker.availabilityUpdatedAt;
+    if (!stamp) return null;
+    var t = typeof stamp === "number" ? stamp : Date.parse(stamp);
+    if (!t || isNaN(t)) return null;
+    return Math.max(0, Math.floor((Date.now() - t) / 86400000));
+  }
+  function availabilityFresh(worker) {
+    var days = availabilityAge(worker);
+    if (days === null) return true;
+    return days <= AVAILABILITY_MAX_DAYS;
+  }
+
+  /* Sample profiles get a confirmation date too, so the ageing is visible. */
+  function ensureAvailabilityStamps(st) {
+    (st.workers || []).forEach(function (w, i) {
+      if (!w.availabilityUpdatedAt) {
+        /* One sample profile is deliberately past its two weeks, so the
+           «needs confirming» state is visible in the demo instead of described. */
+        var daysAgo = i === 2 ? 21 : (i + 2);
+        w.availabilityUpdatedAt = new Date(Date.now() - daysAgo * 86400000).toISOString().slice(0, 10);
+      }
+    });
   }
 
   function validateWorkerStep(step, d) {
@@ -206,14 +264,37 @@ window.FA = window.FA || {};
   function validateWorkerForm(d) {
     var errs = [];
     var isEn = state.lang === "en";
+    var nid = String(d.nationalId || "").replace(/\D/g, "");
+    var fromCard = decodeNid(nid);
+
     var parts = (d.nameAr || "").trim().split(/\s+/).filter(Boolean);
-    if (parts.length < 2) errs.push({ field: "nameAr", msg: isEn ? "Write your name (first name and family name at least)." : "اكتب اسمك (الاسم الأول واسم العيلة على الأقل)." });
-    if (!/^[23][0-9]{13}$/.test(String(d.nationalId || "").replace(/\s/g, ""))) errs.push({ field: "nationalId", msg: isEn ? "The national ID number must be the 14 digits from the card." : "الرقم القومي لازم يكون الـ14 رقم اللي على البطاقة." });
-    if (!d.birthDate) errs.push({ field: "birthDate", msg: isEn ? "Write the date of birth." : "اكتب تاريخ الميلاد." });
+    if (parts.length < 4) errs.push({ field: "nameAr", msg: isEn ? "Write the full four-part name exactly as it is on the ID card." : "اكتب الاسم الرباعي كامل زي ما هو على البطاقة (٤ أجزاء)." });
+
+    if (!/^[23][0-9]{13}$/.test(nid)) errs.push({ field: "nationalId", msg: isEn ? "The national ID number must be the 14 digits from the card." : "الرقم القومي لازم يكون الـ14 رقم اللي على البطاقة." });
+    else if (nidTaken(nid)) errs.push({ field: "nationalId", msg: isEn ? "This national ID is already registered — one number, one profile." : "الرقم القومي ده مسجل بالفعل — الرقم الواحد بيفتح ملف واحد بس." });
+
+    if (!d.idFront) errs.push({ field: "idFront", msg: isEn ? "Photograph the side of the card with your picture." : "صوّر وش البطاقة اللي فيه صورتك." });
+    if (!d.idBack) errs.push({ field: "idBack", msg: isEn ? "Photograph the back of the card." : "صوّر ظهر البطاقة." });
+    if (!d.selfie) errs.push({ field: "selfie", msg: isEn ? "Take a recent photo of yourself." : "خد صورة شخصية حديثة لنفسك." });
+    else if (!d.liveness) errs.push({ field: "liveness", msg: isEn ? "Press «That is me» so the photo check runs (simulated)." : "اضغط «دي صورتي» عشان يشتغل التحقق من الصورة (محاكاة)." });
+
+    var birth = fromCard ? fromCard.birthDate : d.birthDate;
+    if (!birth) errs.push({ field: "birthDate", msg: isEn ? "The date of birth comes out of the ID number — check the number." : "تاريخ الميلاد بيتحسب من الرقم القومي — راجع الرقم." });
+    var age = ageFrom(birth);
+    if (age !== null && age < 15) errs.push({ field: "birthDate", msg: isEn ? "The minimum legal working age on the platform is 15." : "أقل سن قانوني للعمل على المنصة 15 سنة." });
+    if (age !== null && age > 65) errs.push({ field: "birthDate", msg: isEn ? "The maximum age accepted is 65." : "أكبر سن مقبول 65 سنة." });
+
+    var gender = fromCard ? fromCard.gender : d.gender;
+    if (gender === "male" && age !== null && age >= 18 && !d.military) {
+      errs.push({ field: "military", msg: isEn ? "Pick your military service status." : "اختار موقفك من التجنيد." });
+    }
+
     if (!d.zoneId) errs.push({ field: "zoneId", msg: isEn ? "Pick your markaz." : "اختار مركزك." });
     if (!String(d.city || "").trim()) errs.push({ field: "city", msg: isEn ? "Write the street, village or nearest landmark." : "اكتب الحي أو القرية أو أقرب علامة." });
     if (!d.roleId) errs.push({ field: "roleId", msg: isEn ? "Pick your trade." : "اختار صنعتك." });
     if (d.experienceYears === "" || d.experienceYears === null || isNaN(Number(d.experienceYears))) errs.push({ field: "experienceYears", msg: isEn ? "Pick how long you have worked." : "اختار شغلت قد إيه." });
+    if (Number(d.experienceYears) > 0 && !d.leaveReason) errs.push({ field: "leaveReason", msg: isEn ? "Pick why you left the last job." : "اختار سبب ترك آخر شغل." });
+    if (!d.skillTestPassed) errs.push({ field: "skillTestPassed", msg: isEn ? "Confirm the trade tasks you can do on your own." : "أقر بالمهام اللي بتعرف تعملها لوحدك في صنعتك." });
     if (!d.expectedSalary || Number(d.expectedSalary) <= 0) errs.push({ field: "expectedSalary", msg: isEn ? "Write the monthly pay you want." : "اكتب الراتب اللي عايزه في الشهر." });
     if (!d.shiftId) errs.push({ field: "shiftId", msg: isEn ? "Pick the shift you prefer." : "اختار الوردية اللي تحبها." });
     if (!d.availability) errs.push({ field: "availability", msg: isEn ? "Pick when you can start." : "اختار تقدر تبدأ امتى." });
@@ -231,9 +312,15 @@ window.FA = window.FA || {};
     if (!/^[0-9]{6,}$/.test(String(profile.registryNo || "").trim())) errs.push({ field: "registryNo", msg: isEn ? "Commercial registry number must be at least 6 digits." : "رقم السجل التجاري يجب أن يكون 6 أرقام على الأقل." });
     if (!profile.registryFile) errs.push({ field: "registryFile", msg: isEn ? "Attach the commercial registry file (image or PDF)." : "أرفق صورة أو PDF للسجل التجاري." });
     if (!profile.taxFile) errs.push({ field: "taxFile", msg: isEn ? "Attach the tax card file." : "أرفق صورة البطاقة الضريبية." });
+    var today = todayISO();
+    if (!profile.registryExpiry) errs.push({ field: "registryExpiry", msg: isEn ? "Write the commercial registry expiry date." : "اكتب تاريخ انتهاء السجل التجاري." });
+    else if (String(profile.registryExpiry) < today) errs.push({ field: "registryExpiry", msg: isEn ? "The commercial registry has expired — it must still be valid." : "السجل التجاري منتهي — لازم يكون ساري." });
+    if (!profile.taxExpiry) errs.push({ field: "taxExpiry", msg: isEn ? "Write the tax card expiry date." : "اكتب تاريخ انتهاء البطاقة الضريبية." });
+    else if (String(profile.taxExpiry) < today) errs.push({ field: "taxExpiry", msg: isEn ? "The tax card has expired — it must still be valid." : "البطاقة الضريبية منتهية — لازم تكون سارية." });
     need(profile.activityAr, "activityAr", "اكتب مجال الإنتاج الصناعي.", "Describe the industrial production field.");
     if (!profile.currentWorkers || Number(profile.currentWorkers) < 1) errs.push({ field: "currentWorkers", msg: isEn ? "Enter the current number of workers." : "أدخل عدد العمال الحالي بالمصنع." });
     need(profile.address, "address", "أدخل العنوان الفعلي للمصنع.", "Enter the factory's actual address.");
+    if (!(profile.photos || []).length) errs.push({ field: "photos", msg: isEn ? "Add at least one photo of the plant itself." : "ضيف صورة واحدة على الأقل للمصنع نفسه." });
     if (!profile.gpsCaptured) errs.push({ field: "gps", msg: isEn ? "Pin the factory location on the map (simulated)." : "ثبّت دبوس موقع المصنع على الخريطة (محاكاة)." });
     need(profile.officerName, "officerName", "أدخل اسم مسؤول التوظيف.", "Enter the HR officer's name.");
     need(profile.officerTitle, "officerTitle", "أدخل المسمى الوظيفي للمسؤول.", "Enter the officer's job title.");
@@ -331,7 +418,7 @@ window.FA = window.FA || {};
     var availScore = 0;
     if (worker.shiftId === request.shiftId || worker.shiftId === "full_immediate" || worker.shiftId === "rotating") availScore += 8;
     else availScore += 3;
-    if (worker.availableNow) availScore += 3;
+    if (worker.availableNow && availabilityFresh(worker)) availScore += 3;
     if (worker.verified) availScore += 4;
 
     var total = Math.min(99, Math.max(42, skillScore + proxScore + expScore + availScore));
@@ -481,12 +568,29 @@ window.FA = window.FA || {};
     getGovLabel: getGovLabel,
     getAvailabilityLabel: getAvailabilityLabel,
     getNeedReasonLabel: getNeedReasonLabel,
+    getLeaveReasonLabel: getLeaveReasonLabel,
+    getMilitaryLabel: getMilitaryLabel,
     calculateMatch: calculateMatch,
     distanceKmFor: distanceKmFor,
     formatDistance: formatDistance,
     scoreJob: scoreJob,
     validateWorkerStep: validateWorkerStep,
     validateWorkerForm: validateWorkerForm,
+    decodeNid: decodeNid,
+    nidTaken: nidTaken,
+    availabilityAge: availabilityAge,
+    availabilityFresh: availabilityFresh,
+    availabilityMaxDays: AVAILABILITY_MAX_DAYS,
+    confirmAvailability: function (workerId) {
+      var w = workerId
+        ? state.workers.find(function (x) { return x.id === workerId; })
+        : state.workers.find(function (x) { return x.id === state.activeWorkerId; });
+      if (!w) return null;
+      w.availabilityUpdatedAt = new Date().toISOString().slice(0, 10);
+      w.availableNow = w.availability === "immediate";
+      notify();
+      return w;
+    },
     validateFactory: validateFactory,
     sanityCheck: sanityCheck,
     ageFrom: ageFrom,
@@ -577,8 +681,19 @@ window.FA = window.FA || {};
         })(),
         shiftId: d.shiftId,
         availability: d.availability,
+        availabilityUpdatedAt: new Date().toISOString().slice(0, 10),
         availableNow: d.availability === "immediate",
         expectedSalary: Number(d.expectedSalary) || 0,
+        acceptShifts: d.acceptShifts !== false,
+        healthNotes: String(d.healthNotes || "").trim(),
+        military: d.military || "not_applicable",
+        leaveReason: d.leaveReason || "",
+        idBack: d.idBack || null,
+        selfie: d.selfie || null,
+        liveness: !!d.liveness,
+        idChecked: !!d.idChecked,
+        skillTestPassed: !!d.skillTestPassed,
+        skillTasksConfirmed: Array.isArray(d.skillTasksConfirmed) ? d.skillTasksConfirmed : [],
         nationalId: String(d.nationalId || "").replace(/\s/g, ""),
         birthDate: d.birthDate || "",
         gender: d.gender || "male",

@@ -102,6 +102,64 @@ window.FA.renderWorkerFlow = function () {
     '</section>';
   }
 
+  /* The photo on the card is checked against a fresh photo of the worker.
+     Real platforms call a liveness service; here it is a labelled simulation. */
+  function faceCheck() {
+    if (d.liveness) {
+      return '<div class="ocr-box ok" style="margin-top:12px;"><strong>' + (isEn ? "Your photo is checked against the card" : "صورتك اتطابقت مع البطاقة") + '</strong> ' +
+        v.simBadge(isEn, isEn ? "Simulated face match" : "محاكاة مطابقة الوجه") +
+        '<span class="ocr-note">' + (isEn
+          ? "The real platform calls a liveness service at this step. In this demo the match is simulated, and the factory still sees your photo."
+          : "المنصة الحقيقية بتستدعي خدمة فحص حياة (Liveness) في الخطوة دي. في العرض ده المطابقة محاكاة، والمصنع بيشوف صورتك برضه.") + '</span></div>';
+    }
+    return '<div class="ocr-box" style="margin-top:12px;">' +
+      '<button type="button" class="btn btn-primary btn-sm" data-action="run-id-check">' +
+        (isEn ? "That is me — check the photo" : "دي صورتي — اتأكد من الصورة") + '</button> ' +
+      v.simBadge(isEn, isEn ? "Simulated face match" : "محاكاة مطابقة الوجه") +
+      (v.hasError(errs, "liveness")
+        ? '<span class="ocr-note" style="color:#b91c1c;">' + (isEn ? "Upload the two card sides and your photo first." : "ارفع وش وظهر البطاقة وصورتك الأول.") + '</span>'
+        : '<span class="ocr-note">' + (isEn ? "The photo stays on your phone in this step." : "الصورة بتفضل على موبايلك في الخطوة دي.") + '</span>') +
+    '</div>';
+  }
+
+  /* Military status is asked only when the card itself says male, 18 or over. */
+  function militaryBlock() {
+    var fromCard = store.decodeNid(d.nationalId);
+    var birth = fromCard ? fromCard.birthDate : d.birthDate;
+    var age = store.ageFrom(birth);
+    var gender = fromCard ? fromCard.gender : d.gender;
+    if (gender === "female" || age === null || age < 18) return "";
+    return '<div style="margin-top:12px;">' +
+      fg(isEn ? "Military service" : "الموقف من التجنيد", true,
+        '<select id="w-military" class="form-control" data-worker-field="military">' +
+          '<option value="">' + (isEn ? "Pick one" : "اختار") + '</option>' +
+          spec.militaryStatuses.map(function (m) {
+            return '<option value="' + m.id + '" ' + (d.military === m.id ? "selected" : "") + '>' + (isEn ? m.en : m.ar) + '</option>';
+          }).join("") +
+        '</select>', "military",
+        isEn ? "It shows because the card says male and 18 or over." : "ظهر لأن البطاقة بتقول ذكر و١٨ سنة أو أكتر.") +
+    '</div>';
+  }
+
+  /* A short task list for his trade that he confirms himself. It is an
+     honest self-declaration, not a test, and it is labelled as one. */
+  function skillCheck() {
+    var tasks = (spec.skillTasks && spec.skillTasks[d.roleId]) || null;
+    var list = tasks ? (isEn ? tasks.en : tasks.ar) : [];
+    if (!list.length) list = [isEn ? "The main tasks of this trade" : "المهام الأساسية للصنعة دي"];
+    return '<div class="skill-check ' + (v.hasError(errs, "skillTestPassed") ? "has-error" : "") + '" style="margin-top:14px;">' +
+      '<div class="skill-head">' + (isEn ? "The tasks of your trade" : "مهام صنعتك") + ' ' +
+        v.simBadge(isEn, isEn ? "Your own declaration" : "إقرار منك") + '</div>' +
+      '<div class="skill-tasks">' + list.map(function (t) { return '<span class="skill-task">' + t + '</span>'; }).join("") + '</div>' +
+      '<label class="check-card" style="margin-top:10px;">' +
+        '<input type="checkbox" data-worker-field="skillTestPassed" ' + (d.skillTestPassed ? "checked" : "") + ' />' +
+        '<span><strong>' + (isEn ? "I can do these tasks on my own" : "أعرف أعمل المهام دي لوحدي") + '</strong>' +
+        '<span class="form-hint">' + (isEn ? "Your own declaration — the factory tests it in the interview." : "ده إقرار منك — المصنع بيختبرها في المقابلة.") + '</span></span>' +
+      '</label>' +
+      v.fieldError(errs, "skillTestPassed", isEn) +
+    '</div>';
+  }
+
   /* ======================= RESULT (after the code is confirmed) ======================= */
   if (submitted) {
     var matched = state.requests.map(function (req) {
@@ -128,6 +186,34 @@ window.FA.renderWorkerFlow = function () {
         done: !!d.city,
         sim: false,
         note: store.getZoneLabel(d.zoneId)
+      },
+      {
+        label: isEn ? "Legal age & ID number" : "السن القانوني والرقم القومي",
+        done: !!(d.nationalId && d.birthDate),
+        sim: false,
+        note: d.birthDate
+          ? (isEn ? "Born " + d.birthDate + " — the age comes out of the ID number." : "الميلاد " + d.birthDate + " — السن بيتحسب من الرقم القومي.")
+          : ""
+      },
+      {
+        label: isEn ? "Your photo matched to the card" : "مطابقة صورتك بالبطاقة",
+        done: !!d.liveness,
+        sim: true,
+        note: isEn ? "Face match is simulated here." : "مطابقة الوجه محاكاة هنا."
+      },
+      {
+        label: isEn ? "Trade tasks confirmed" : "إقرار مهام الصنعة",
+        done: !!d.skillTestPassed,
+        sim: false,
+        note: isEn ? "Your own declaration." : "إقرار منك إنت."
+      },
+      {
+        label: isEn ? "Availability" : "التوافر",
+        done: true,
+        sim: false,
+        note: store.getAvailabilityLabel(d.availability) + (isEn
+          ? " — we ask you to confirm every 14 days; if you do not answer it stops showing as available."
+          : " — بنفكرك تأكد كل ١٤ يوم، ولو مردتش بيتوقف يظهر إنك متاح.")
       }
     ];
 
@@ -144,6 +230,14 @@ window.FA.renderWorkerFlow = function () {
         }).join("") +
       '</div>' +
       window.FA.fu.promiseStrip(isEn) +
+      (!store.availabilityFresh(submitted)
+        ? '<div class="alert alert-warn"><div><strong>' + (isEn ? "Is your availability still right?" : "توافرك لسه زي ما هو؟") + '</strong><br />' +
+          (isEn
+            ? "It has been " + store.availabilityAge(submitted) + " days since you confirmed. Factories only see «available now» for 14 days, so confirm it again."
+            : "بقالك " + store.availabilityAge(submitted) + " يوم ما أكدتش. المصانع بتشوف «متاح فوراً» ١٤ يوم بس، فأكد تاني.") + '</div>' +
+          '<button type="button" class="btn btn-sm btn-primary" data-action="confirm-availability" data-worker-id="' + submitted.id + '">' +
+          (isEn ? "I am still available" : "أنا لسه متاح") + '</button></div>'
+        : "") +
       '<h3 class="step-title" style="font-size:1.05rem;margin-top:20px;">' + (isEn ? "Nearest factory requests that match you" : "أقرب طلبات مصانع مطابقة لملفك") + '</h3>' +
       '<div class="match-list">' +
         matched.map(function (it) {
@@ -167,19 +261,34 @@ window.FA.renderWorkerFlow = function () {
 
   /* 1 — the card first: it fills the name, the number, the address */
   var sec1 = sec("١", isEn ? "Your ID card" : "بطاقتك",
-    isEn ? "Photograph the side with your picture, and we read your name, your ID number and your address from it. You do not type them."
-         : "صوّر وش البطاقة اللي فيه صورتك، وإحنا بنقرا منه اسمك ورقمك القومي وعنوانك. مش محتاج تكتبهم.",
+    isEn ? "Photograph the two sides of the card and one photo of yourself, and we read your name, your ID number and your address from it. You do not type them."
+         : "صوّر وش البطاقة وظهرها وصورة لنفسك، وإحنا بنقرا منها اسمك ورقمك القومي وعنوانك. مش محتاج تكتبهم.",
     v.upload({
       isEn: isEn, id: "w-id-front", name: "idFront", value: d.idFront,
-      label: isEn ? "Photo of your ID card" : "صورة بطاقة الرقم القومي",
+      label: isEn ? "Your ID card — the front" : "بطاقة الرقم القومي — الوش",
       hint: isEn ? "The side with your picture. The reading happens on your phone." : "الوش اللي فيه صورتك. القراءة بتحصل على موبايلك.",
       accept: "image/*", errors: errs
     }) +
     cardPanel() +
+    '<div class="grid-2" style="gap:14px;margin-top:14px;">' +
+      v.upload({
+        isEn: isEn, id: "w-id-back", name: "idBack", value: d.idBack,
+        label: isEn ? "The back of the card" : "ظهر البطاقة",
+        hint: isEn ? "The side that carries the address." : "الوش اللي فيه العنوان.",
+        accept: "image/*", errors: errs
+      }) +
+      v.upload({
+        isEn: isEn, id: "w-selfie", name: "selfie", value: d.selfie,
+        label: isEn ? "A recent photo of you" : "صورة حديثة ليك",
+        hint: isEn ? "Good light, no filters." : "إضاءة كويسة ومن غير فلاتر.",
+        accept: "image/*", errors: errs
+      }) +
+    '</div>' +
+    faceCheck() +
     '<div style="margin-top:16px;">' +
-      fg(isEn ? "Your name" : "اسمك", true,
-        '<input id="w-name" type="text" class="form-control" data-worker-field="nameAr" value="' + esc(d.nameAr || "") + '" placeholder="' + (isEn ? "e.g. Sayed Abdelrahman" : "مثال: سيد عبد الرحمن") + '" />',
-        "nameAr", isEn ? "As written on the card. Fix it if the reading got it wrong." : "زي ما هو مكتوب في البطاقة. عدّله لو القراءة غلطت.") +
+      fg(isEn ? "Your four-part name" : "اسمك الرباعي", true,
+        '<input id="w-name" type="text" class="form-control" data-worker-field="nameAr" value="' + esc(d.nameAr || "") + '" placeholder="' + (isEn ? "e.g. Sayed Abdelrahman Mohamed Ali" : "مثال: سيد عبد الرحمن محمد علي") + '" />',
+        "nameAr", isEn ? "Four parts, as written on the card. Fix it if the reading got it wrong." : "أربع أجزاء، زي ما هو مكتوب في البطاقة. عدّله لو القراءة غلطت.") +
     '</div>' +
     '<div style="margin-top:12px;">' + idNumberBlock() + '</div>' +
     '<div class="grid-2" style="gap:14px;margin-top:12px;">' +
@@ -192,6 +301,7 @@ window.FA.renderWorkerFlow = function () {
         '<input id="w-birth" type="date" class="form-control" data-worker-field="birthDate" value="' + esc(d.birthDate || "") + '" />',
         "birthDate", isEn ? "Comes out of the ID number." : "بيتحسب من الرقم القومي.") +
     '</div>' +
+    militaryBlock() +
     '<div style="margin-top:12px;">' +
       fg(isEn ? "Education" : "الحالة التعليمية", false,
         '<select id="w-education" class="form-control" data-worker-field="education">' +
@@ -261,7 +371,16 @@ window.FA.renderWorkerFlow = function () {
             return '<option value="' + o.v + '" ' + (Number(d.experienceYears) === o.v ? "selected" : "") + '>' + (isEn ? o.en : o.ar) + '</option>';
           }).join("") +
         '</select>', "experienceYears") +
-    '</div>'
+    '</div>' +
+    (Number(d.experienceYears) > 0
+      ? '<div class="form-group" style="margin-top:14px;"><label class="form-label">' +
+          (isEn ? "Why did you leave the last job?" : "ليه سبت آخر شغل؟") + ' ' + v.reqMark(true, isEn) + '</label>' +
+          '<div class="choice-row">' + spec.leaveReasons.map(function (r) {
+            return '<button type="button" class="choice-pill ' + (d.leaveReason === r.id ? "active" : "") + '" data-action="set-leave-reason" data-value="' + r.id + '">' + (isEn ? r.en : r.ar) + '</button>';
+          }).join("") + '</div>' +
+          v.fieldError(errs, "leaveReason", isEn) + '</div>'
+      : "") +
+    skillCheck()
   );
 
   /* 4 — previous work (optional, kept light) */
@@ -336,6 +455,11 @@ window.FA.renderWorkerFlow = function () {
           }).join("") +
         '</div>', "availability") +
     '</div>' +
+    '<div style="margin-top:12px;">' +
+      fg(isEn ? "Anything about your health we should know?" : "في حاجة صحية تحب تقولها؟", false,
+        '<textarea class="form-control" rows="2" data-worker-field="healthNotes" placeholder="' + (isEn ? "Optional — e.g. back pain, needs a seated station" : "اختياري — مثال: ألم في الضهر، محتاج أقعد") + '">' + esc(d.healthNotes || "") + '</textarea>',
+        "healthNotes", isEn ? "Optional. It helps the factory put you on a suitable station." : "اختياري. بيساعد المصنع يحطك في محطة مناسبة.", isEn ? "(optional)" : "(اختياري)") +
+    '</div>' +
     '<label class="check-card ' + (v.hasError(errs, "declared") ? "has-error" : "") + '" style="margin-top:14px;">' +
       '<input type="checkbox" data-worker-field="declared" ' + (d.declared ? "checked" : "") + ' />' +
       '<span><strong>' + (isEn ? "Everything I wrote above is true" : "كل اللي كتبته فوق صح") + '</strong>' +
@@ -387,6 +511,9 @@ window.FA.renderWorkerFlow = function () {
           : '') +
         '<div>💵 ' + (d.expectedSalary ? Number(d.expectedSalary).toLocaleString("en-US") + (isEn ? " EGP expected" : " ج.م متوقع") : (isEn ? "Pay not set" : "الراتب غير محدد")) + '</div>' +
         '<div>🕒 ' + store.getShiftLabel(d.shiftId) + ' — ' + store.getAvailabilityLabel(d.availability) + '</div>' +
+        (d.idFront && d.idBack && d.selfie
+          ? '<div>✅ ' + (isEn ? "Card (both sides) + your photo" : "البطاقة (وشين) + صورتك") + '</div>'
+          : '') +
         '<div>📱 ' + (d.phone || "010x xxx xxxx") + '</div>' +
       '</div>' +
       '<div class="progress-block">' +

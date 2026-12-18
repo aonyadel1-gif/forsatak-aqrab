@@ -10,6 +10,43 @@ window.FA = window.FA || {};
     }).join("");
   }
 
+  function todayStr() { return new Date().toISOString().slice(0, 10); }
+
+  /* A registry or a tax card that has already expired cannot carry a hire. */
+  function expiryLine(value, ar, en, isEn) {
+    if (!value) return "";
+    var today = todayStr();
+    var expired = String(value) < today;
+    var soon = !expired && (Date.parse(value) - Date.parse(today)) / 86400000 <= 60;
+    return '<span class="badge ' + (expired ? "badge-rose" : soon ? "badge-amber" : "badge-emerald") + '" style="margin:6px 4px 0 0;">' +
+      (isEn ? en : ar) + ': ' + value +
+      (expired ? (isEn ? " — expired" : " — منتهي") : soon ? (isEn ? " — expires soon" : " — قرب ينتهي") : (isEn ? " — valid" : " — ساري")) +
+    '</span>';
+  }
+
+  /* Plant photos: more than one, because one photo proves nothing. */
+  function photosBlock(p, isEn, errs) {
+    var v = window.FA.vfy;
+    var photos = p.photos || [];
+    return '<div class="form-group ' + (v.hasError(errs, "photos") ? "has-error" : "") + '">' +
+      '<label class="form-label">' + (isEn ? "Plant photos (outside / production line)" : "صور للمصنع (من الخارج وخط الإنتاج)") + ' ' + v.reqMark(true, isEn) + '</label>' +
+      '<div class="photo-grid">' +
+        photos.map(function (ph, i) {
+          return '<div class="photo-cell">' +
+            (ph.previewUrl ? '<img src="' + ph.previewUrl + '" alt="" />' : '<span class="upload-file-icon">🖼</span>') +
+            '<button type="button" class="upload-clear" data-upload-remove="' + i + '">' + (isEn ? "remove" : "حذف") + '</button>' +
+          '</div>';
+        }).join("") +
+        '<label class="photo-add" for="f-photos">' +
+          '<input id="f-photos" type="file" class="upload-input" accept="image/*" multiple data-upload="photos" />' +
+          '<span>+</span><small>' + (isEn ? "Add a photo" : "ضيف صورة") + '</small>' +
+        '</label>' +
+      '</div>' +
+      '<span class="form-hint">' + (isEn ? "At least one photo of the plant itself — outside, gate, production line." : "صورة واحدة على الأقل للمصنع نفسه — من بره، البوابة، خط الإنتاج.") + '</span>' +
+      v.fieldError(errs, "photos", isEn) +
+    '</div>';
+  }
+
   window.FA.renderPostRequestTab = function (state, isEn) {
     var data = window.FA.data;
     var spec = window.FA.spec;
@@ -18,7 +55,6 @@ window.FA = window.FA || {};
     var errs = state.factoryErrors || [];
     var sanity = window.FA.store.sanityCheck(p, state.pendingCount || 4);
     var notReady = window.FA.store.validateFactory(p);
-
     function f(label, required, inner, field) {
       return '<div class="form-group ' + (v.hasError(errs, field) ? "has-error" : "") + '">' +
         '<label class="form-label">' + label + ' ' + v.reqMark(required, isEn) + '</label>' + inner +
@@ -124,6 +160,7 @@ window.FA = window.FA || {};
     /* Errors appear only after a first attempt to publish, so a new visitor is
        not greeted by a wall of red before typing anything. */
     var errs = state.factoryErrorsShown ? store.validateFactory(p) : [];
+    var today = todayStr();
 
     function f(label, required, inner, field) {
       return '<div class="form-group ' + (v.hasError(errs, field) ? "has-error" : "") + '">' +
@@ -133,7 +170,7 @@ window.FA = window.FA || {};
 
     var checklist = window.FA.spec.verification.factory.map(function (s) {
       var done =
-        s.id === "f_registry" ? p.registryChecked :
+        s.id === "f_registry" ? (p.registryChecked && !!p.registryExpiry && String(p.registryExpiry) >= today && !!p.taxExpiry && String(p.taxExpiry) >= today) :
         s.id === "f_activity" ? !!p.activityAr :
         s.id === "f_otp" ? p.officerVerified :
         s.id === "f_call" ? (!!p.authorizationLetter || p.confirmedByPhone) :
@@ -168,6 +205,13 @@ window.FA = window.FA || {};
             v.upload({ isEn: isEn, id: "f-registry", name: "registryFile", value: p.registryFile, label: isEn ? "Registry file" : "ملف السجل التجاري", hint: isEn ? "Image or PDF" : "صورة أو PDF", accept: "image/*,application/pdf", errors: errs }) +
             v.upload({ isEn: isEn, id: "f-tax", name: "taxFile", value: p.taxFile, label: isEn ? "Tax card file" : "ملف البطاقة الضريبية", hint: isEn ? "Image or PDF" : "صورة أو PDF", accept: "image/*,application/pdf", errors: errs }) +
           '</div>' +
+          '<div class="grid-2" style="gap:14px;margin-top:12px;">' +
+            f(isEn ? "Registry expiry date" : "تاريخ انتهاء السجل التجاري", true,
+              '<input type="date" class="form-control" data-factory-field="registryExpiry" value="' + (p.registryExpiry || "") + '" />', "registryExpiry") +
+            f(isEn ? "Tax card expiry date" : "تاريخ انتهاء البطاقة الضريبية", true,
+              '<input type="date" class="form-control" data-factory-field="taxExpiry" value="' + (p.taxExpiry || "") + '" />', "taxExpiry") +
+          '</div>' +
+          '<div style="margin-top:6px;">' + expiryLine(p.registryExpiry, "السجل", "Registry", isEn) + expiryLine(p.taxExpiry, "البطاقة الضريبية", "Tax card", isEn) + '</div>' +
           '<div class="btn-row" style="margin-top:12px;">' +
             '<button type="button" class="btn btn-outline btn-sm" data-action="run-registry-check">' + (isEn ? "Check registry & activity" : "فحص السجل والنشاط") + ' ' + v.simBadge(isEn) + '</button>' +
             (p.registryChecked ? '<span class="badge badge-emerald">' + (isEn ? "Matched (simulated)" : "مطابق (محاكاة)") + '</span>' : '') +
@@ -192,7 +236,7 @@ window.FA = window.FA || {};
             '<label class="form-label">' + (isEn ? "Map pin" : "تثبيت الدبوس على الخريطة") + ' ' + v.reqMark(true, isEn) + '</label>' +
             v.gpsBox({ isEn: isEn, draft: { gpsCaptured: p.gpsCaptured, gpsLat: p.gpsLat || 0, gpsLng: p.gpsLng || 0 }, scope: "factory" }) +
             v.fieldError(errs, "gps", isEn) + '</div>' +
-          v.upload({ isEn: isEn, id: "f-photos", name: "photos", value: (p.photos || [])[0], label: isEn ? "Plant photos (outside / production line)" : "صور للمصنع (من الخارج وخط الإنتاج)", hint: isEn ? "At least one photo" : "صورة واحدة على الأقل", accept: "image/*" }) +
+          photosBlock(p, isEn, errs) +
           '<div class="form-section-title">' + (isEn ? "5. HR officer" : "5. مسؤول التوظيف") + '</div>' +
           '<div class="grid-2" style="gap:14px;">' +
             f(isEn ? "Officer name" : "اسم المسؤول", true, '<input type="text" class="form-control" data-factory-field="officerName" value="' + (p.officerName || "") + '" />', "officerName") +
@@ -201,6 +245,10 @@ window.FA = window.FA || {};
             f(isEn ? "Official email" : "البريد الرسمي", true, '<input type="email" class="form-control" data-factory-field="officerEmail" value="' + (p.officerEmail || "") + '" />', "officerEmail") +
           '</div>' +
           '<div class="inline-verify">' + v.otpBox({ isEn: isEn, draft: p, scope: "factory", sentKey: "officerOtpSent", verifiedKey: "officerVerified", field: "officerOtp", code: state.factoryOtpCode || "123456" }) + '</div>' +
+          (p.officerVerified
+            ? '<div class="alert alert-ok" style="margin-top:10px;"><strong>' + (isEn ? "HR officer verified" : "مسؤول التوظيف موثق") + '</strong> ' + v.simBadge(isEn) +
+              '<br /><span class="muted-sm">' + (isEn ? "Mobile confirmed with a code" : "الجوال اتأكد بالكود") + ' — ' + (p.officerName || "—") + ' • ' + (p.officerTitle || "—") + ' • ' + (p.officerPhone || "—") + '</span></div>'
+            : '') +
           v.upload({ isEn: isEn, id: "f-auth", name: "authorizationLetter", value: p.authorizationLetter, label: isEn ? "Authorization letter (optional)" : "خطاب تفويض من المصنع (اختياري)", hint: isEn ? "Replaces the confirmation call" : "يُغني عن مكالمة التأكيد", accept: "image/*,application/pdf" }) +
           '<div class="form-section-title">' + (isEn ? "6. Financial link & publishing" : "6. الربط المالي والنشر") + '</div>' +
           '<div class="pay-box">' +

@@ -13,9 +13,7 @@ window.FA.renderIdVerifyView = function () {
   var wo = state.workerOnboarding;
   var d = wo.draft;
 
-  var steps = window.FA.spec.verification.worker.filter(function (s) {
-    return ["w_name", "w_otp", "w_nid", "w_liveness", "w_gps", "w_ref", "w_cert"].indexOf(s.id) !== -1;
-  });
+  var steps = window.FA.spec.verification.worker;
 
   return '<section class="section-sm"><div class="container">' +
     '<div class="page-head">' +
@@ -34,7 +32,8 @@ window.FA.renderIdVerifyView = function () {
         '<div class="grid-2" style="gap:12px;margin-top:12px;">' +
           v.upload({ isEn: isEn, id: "iv-selfie", name: "selfie", value: d.selfie, label: isEn ? "Selfie for face match" : "سيلفي لمطابقة الوجه", hint: isEn ? "No filters, good light" : "بدون فلاتر وإضاءة جيدة", accept: "image/*" }) +
           '<div class="form-group"><label class="form-label">' + (isEn ? "National ID number" : "الرقم القومي") + '</label>' +
-            '<input type="text" inputmode="numeric" maxlength="14" class="form-control ltr-input" data-worker-field="nationalId" value="' + (d.nationalId || "") + '" placeholder="14 ' + (isEn ? "digits" : "رقماً") + '" /></div>' +
+            '<div class="form-control form-control-static ltr-input" style="direction:ltr;text-align:left;">' + (d.nationalId || (isEn ? "read from the card" : "بيتقرأ من صورة البطاقة")) + '</div>' +
+            '<span class="form-hint">' + (isEn ? "It is read from the card photo in the registration page — not typed twice." : "بيتقرأ من صورة البطاقة في صفحة التسجيل — مش مكتوب تاني.") + '</span></div>' +
         '</div>' +
         '<div class="btn-row" style="margin-top:14px;">' +
           '<button type="button" class="btn btn-primary" data-action="run-id-check">' + (isEn ? "Run ID + face match" : "تشغيل التحقق من الهوية ومطابقة الوجه") + ' ' + v.simBadge(isEn) + '</button>' +
@@ -51,11 +50,12 @@ window.FA.renderIdVerifyView = function () {
             var done =
               s.id === "w_name" ? !!d.nameAr :
               s.id === "w_otp" ? d.phoneVerified :
-              s.id === "w_nid" ? d.idChecked :
-              s.id === "w_liveness" ? d.liveness :
+              s.id === "w_nid" ? !!(d.nationalId && d.idBack && d.idChecked) :
+              s.id === "w_liveness" ? !!d.liveness :
+              s.id === "w_age" ? !!d.birthDate :
               s.id === "w_gps" ? d.gpsCaptured :
-              s.id === "w_ref" ? !!d.referencePhone :
-              !!(d.certificate || d.skillVideo);
+              s.id === "w_military" ? !!d.military :
+              !!d.skillTestPassed;
             return v.stepRow({ isEn: isEn, label: isEn ? s.en : s.ar, done: done, sim: s.method !== "manual", note: done ? "" : (isEn ? "Pending" : "متبقٍ") });
           }).join("") +
         '</div>' +

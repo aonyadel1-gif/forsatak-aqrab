@@ -371,7 +371,26 @@ window.FA = window.FA || {};
     var avail = t.closest('[data-action="set-availability"]');
     if (avail) {
       var id = avail.getAttribute("data-value");
-      store.updateWorkerDraft({ availability: id, availableNow: id === "immediate" });
+      store.updateWorkerDraft({
+        availability: id,
+        availableNow: id === "immediate",
+        availabilityUpdatedAt: new Date().toISOString().slice(0, 10)
+      });
+      return;
+    }
+
+    var leaveBtn = t.closest('[data-action="set-leave-reason"]');
+    if (leaveBtn) {
+      store.updateWorkerDraft({ leaveReason: leaveBtn.getAttribute("data-value") });
+      return;
+    }
+
+    var confirmAvail = t.closest('[data-action="confirm-availability"]');
+    if (confirmAvail) {
+      var cw = store.confirmAvailability(confirmAvail.getAttribute("data-worker-id") || null);
+      toast(cw
+        ? (isEn() ? "Thanks — your availability is confirmed for the next 14 days." : "تمام — توافرك اتأكد لمدة ١٤ يوم.")
+        : (isEn() ? "No profile to confirm yet." : "مفيش ملف لتأكيد التوافر."));
       return;
     }
 
@@ -449,7 +468,7 @@ window.FA = window.FA || {};
 
     if (t.closest('[data-action="run-id-check"]')) {
       var dd = store.getState().workerOnboarding.draft;
-      if (!dd.idFront || !dd.idBack || !dd.selfie) { toast(isEn() ? "Upload the two ID sides and a selfie first." : "ارفع وجه وظهر البطاقة وصورة سيلفي أولاً."); return; }
+      if (!dd.idFront || !dd.idBack || !dd.selfie) { toast(isEn() ? "Upload the two sides of the card and your photo first." : "ارفع وش وظهر البطاقة وصورتك الأول."); return; }
       if (!/^[0-9]{14}$/.test(dd.nationalId || "")) { toast(isEn() ? "Enter the 14-digit national ID." : "أدخل الرقم القومي 14 رقماً."); return; }
       store.updateWorkerDraft({ idChecked: true, liveness: true });
       toast(isEn() ? "ID and face match passed (simulated)." : "تم التحقق من الهوية ومطابقة الوجه (محاكاة).");
@@ -474,6 +493,15 @@ window.FA = window.FA || {};
     if (t.closest('[data-action="pay-subscription"]')) {
       store.updateFactory({ subscribed: true });
       toast(isEn() ? "Package activated (simulated payment)." : "تم تفعيل الباقة (محاكاة دفع).");
+      return;
+    }
+
+    var removePhoto = t.closest("[data-upload-remove]");
+    if (removePhoto) {
+      var idx = Number(removePhoto.getAttribute("data-upload-remove"));
+      var photos = (store.getState().factoryProfile.photos || []).slice();
+      if (!isNaN(idx)) photos.splice(idx, 1);
+      store.updateFactory({ photos: photos });
       return;
     }
 
@@ -561,6 +589,10 @@ window.FA = window.FA || {};
         var label = t.closest(".form-group") && t.closest(".form-group").querySelector("label strong");
         if (label) label.textContent = t.value;
       } else patch[wField] = t.value;
+      if (t.type === "checkbox" && wField === "skillTestPassed" && t.checked) {
+        var sk = (window.FA.spec.skillTasks || {})[store.getState().workerOnboarding.draft.roleId];
+        patch.skillTasksConfirmed = sk ? (store.getState().lang === "en" ? sk.en : sk.ar) : [];
+      }
       if (t.type === "checkbox") store.updateWorkerDraft(patch);
       else {
         /* keep typing smooth: write straight into the draft, no re-render */
@@ -613,7 +645,15 @@ window.FA = window.FA || {};
       var kind = file.type.indexOf("video") === 0 ? "video" : file.type === "application/pdf" ? "pdf" : "image";
       var val = { name: file.name, sizeKb: Math.round(file.size / 1024), kind: kind, previewUrl: kind === "image" ? URL.createObjectURL(file) : null };
       if (up === "idFront") window.FA._idFile = file;
-      if (up === "photos") store.updateFactory({ photos: [val] });
+      if (up === "photos") {
+        var cur = (store.getState().factoryProfile.photos || []).slice();
+        Array.prototype.slice.call(t.files).forEach(function (f) {
+          var k = f.type === "application/pdf" ? "pdf" : "image";
+          cur.push({ name: f.name, sizeKb: Math.round(f.size / 1024), kind: k, previewUrl: k === "image" ? URL.createObjectURL(f) : null });
+        });
+        store.updateFactory({ photos: cur.slice(0, 8) });
+        return;
+      }
       else if (["logo", "registryFile", "taxFile", "authorizationLetter"].indexOf(up) !== -1) {
         var fp = {}; fp[up] = val; store.updateFactory(fp);
       } else {
