@@ -15,6 +15,9 @@ window.FA = window.FA || {};
       nationalId: "", idFront: null, idBack: null, idChecked: false,
       selfie: null, liveness: false,
       birthDate: "", gender: "male", military: "not_applicable",
+      education: "read_write",
+      /* read from the ID card */
+      cardAddress: "", sameAsCard: "yes", idOcr: { status: "idle" },
       /* 2 location & availability */
       govId: "sohag", zoneId: "sohag_city", city: "", landmark: "",
       gpsLat: null, gpsLng: null, gpsCaptured: false,
@@ -22,7 +25,7 @@ window.FA = window.FA || {};
       /* 3 trade */
       roleId: "prod_operator", experienceYears: 3, lastFactory: "",
       /* 4 previous work (optional) */
-      prevWorkPlaces: "", prevFields: [{ roleId: "", years: "", unit: "years" }],
+      prevWorkPlaces: "", prevFields: [{ roleId: "", duration: "" }],
       leaveReason: "salary", skillsInput: "", referenceName: "", referencePhone: "",
       certificate: null, skillVideo: null, skillTestPassed: false,
       /* 4 expectations */
@@ -205,6 +208,8 @@ window.FA = window.FA || {};
     var isEn = state.lang === "en";
     var parts = (d.nameAr || "").trim().split(/\s+/).filter(Boolean);
     if (parts.length < 2) errs.push({ field: "nameAr", msg: isEn ? "Write your name (first name and family name at least)." : "اكتب اسمك (الاسم الأول واسم العيلة على الأقل)." });
+    if (!/^[23][0-9]{13}$/.test(String(d.nationalId || "").replace(/\s/g, ""))) errs.push({ field: "nationalId", msg: isEn ? "The national ID number must be the 14 digits from the card." : "الرقم القومي لازم يكون الـ14 رقم اللي على البطاقة." });
+    if (!d.birthDate) errs.push({ field: "birthDate", msg: isEn ? "Write the date of birth." : "اكتب تاريخ الميلاد." });
     if (!d.zoneId) errs.push({ field: "zoneId", msg: isEn ? "Pick your markaz." : "اختار مركزك." });
     if (!String(d.city || "").trim()) errs.push({ field: "city", msg: isEn ? "Write the street, village or nearest landmark." : "اكتب الحي أو القرية أو أقرب علامة." });
     if (!d.roleId) errs.push({ field: "roleId", msg: isEn ? "Pick your trade." : "اختار صنعتك." });
@@ -521,7 +526,7 @@ window.FA = window.FA || {};
     addPrevField: function () {
       var d = state.workerOnboarding.draft;
       if (!Array.isArray(d.prevFields)) d.prevFields = [];
-      d.prevFields.push({ roleId: "", years: "", unit: "years" });
+      d.prevFields.push({ roleId: "", duration: "" });
       notify();
     },
     removePrevField: function (index) {
@@ -560,7 +565,7 @@ window.FA = window.FA || {};
         prevFields: (Array.isArray(d.prevFields) ? d.prevFields : [])
           .filter(function (r) { return !!(r && r.roleId); })
           .map(function (r) {
-            return { roleId: r.roleId, years: Number(r.years) || 0, unit: r.unit === "months" ? "months" : "years" };
+            return { roleId: r.roleId, duration: r.duration || "" };
           }),
         zoneId: d.zoneId,
         govId: d.govId,
@@ -574,9 +579,19 @@ window.FA = window.FA || {};
         availability: d.availability,
         availableNow: d.availability === "immediate",
         expectedSalary: Number(d.expectedSalary) || 0,
-        nationalId: d.nationalId,
+        nationalId: String(d.nationalId || "").replace(/\s/g, ""),
+        birthDate: d.birthDate || "",
+        gender: d.gender || "male",
+        education: d.education || "read_write",
+        cardAddress: d.cardAddress || "",
+        city: d.city || "",
+        sameAsCard: d.sameAsCard !== "no",
+        idPhoto: d.idFront || null,
+        ocr: d.idOcr && d.idOcr.status === "done"
+          ? { confidence: d.idOcr.confidence, readAt: d.idOcr.readAt }
+          : null,
         phone: d.phone,
-        verified: !!(d.nationalId && d.idChecked && d.liveness && d.phoneVerified),
+        verified: !!(String(d.nationalId || "").length === 14 && d.idFront && d.phoneVerified),
         pipelineByReq: {},
         qualityRating: null,
         certificate: d.certificate,
