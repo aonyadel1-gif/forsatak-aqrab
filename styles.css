@@ -2489,3 +2489,13 @@ button {
   .pw-row > select:first-child { grid-column: 1 / -1; }
   .pw-row > .pw-del { grid-column: 1 / -1; justify-self: start; }
 }
+
+/* ===== Reading the ID card (real OCR, honest about what it read) ===== */
+.ocr-box { margin-top: 12px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border-color); background: var(--slate-50); display: flex; flex-direction: column; gap: 6px; align-items: flex-start; font-size: 0.88rem; }
+.ocr-box.ok { border-color: rgba(13,148,136,0.35); background: var(--teal-50); }
+.ocr-box.warn { border-color: rgba(217,119,6,0.35); background: #fffbeb; }
+.ocr-box.reading { flex-direction: row; align-items: center; gap: 10px; font-weight: 700; }
+.ocr-note { color: var(--text-secondary); font-size: 0.82rem; line-height: 1.6; }
+.ocr-spin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--teal-200, #99f6e4); border-top-color: var(--teal-700, #0f766e); animation: ocrspin 0.8s linear infinite; display: inline-block; }
+@keyframes ocrspin { to { transform: rotate(360deg); } }
+.link-btn { background: none; border: 0; padding: 0; color: var(--teal-700); font: inherit; font-weight: 700; cursor: pointer; text-decoration: underline; }
