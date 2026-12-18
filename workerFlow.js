@@ -16,6 +16,57 @@ window.FA.renderWorkerFlow = function () {
   var d = wo.draft;
   var errs = wo.errors || [];
 
+  var ocr = d.idOcr || { status: "idle" };
+
+  function cardPanel() {
+    if (!d.idFront) {
+      return '<p class="form-hint">' + (isEn ? "Take a photo of the side with your picture, then press Read the card." : "صوّر وش البطاقة اللي فيه صورتك، وبعدها اضغط \u00abاقرا البطاقة\u00bb.") + '</p>';
+    }
+    if (ocr.status === "reading") {
+      return '<div class="ocr-box reading"><span class="ocr-spin"></span><span>' + (isEn ? "Reading the card… " : "بنقرا البطاقة… ") +
+        '<strong id="ocr-progress">' + (ocr.progress || 0) + '%</strong></span></div>';
+    }
+    if (ocr.status === "done") {
+      var read = [];
+      if (d.nationalId) read.push(isEn ? "ID number" : "الرقم القومي");
+      if (d.nameAr) read.push(isEn ? "name" : "الاسم");
+      if (d.cardAddress) read.push(isEn ? "address" : "العنوان");
+      var missing = [];
+      if (!d.nationalId) missing.push(isEn ? "the ID number" : "الرقم القومي");
+      if (!d.nameAr) missing.push(isEn ? "the name" : "الاسم");
+      return '<div class="ocr-box ok"><strong>' + (read.length ? (isEn ? "Read from the card: " : "اتقرأ من البطاقة: ") + read.join(" • ") : (isEn ? "Nothing clear in this photo" : "مفيش حاجة واضحة في الصورة")) + '</strong>' +
+        (missing.length ? '<span class="ocr-note">' + (isEn ? "Not clear in the photo: " : "مش واضح في الصورة: ") + missing.join(" • ") + (isEn ? " — write it below." : " — اكتبه تحت.") + '</span>' : "") +
+        '<span class="ocr-note">' + (isEn ? "A reading can be wrong — check the boxes below and fix anything that looks off." : "القراءة تقريبية وممكن تغلط — راجع الخانات اللي تحت وعدّل أي حاجة مش مظبوطة.") +
+        (ocr.confidence !== null && ocr.confidence !== undefined ? ' — ' + (isEn ? "OCR confidence " : "ثقة القراءة ") + ocr.confidence + '%' : "") + '</span>' +
+        '<button type="button" class="btn btn-ghost btn-sm" data-action="read-id-card">' + (isEn ? "Read it again" : "اقراها تاني") + '</button></div>';
+    }
+    if (ocr.status === "empty") {
+      return '<div class="ocr-box warn"><strong>' + (isEn ? "We could not read anything clear from this photo." : "مقدرناش نقرا حاجة واضحة من الصورة دي.") + '</strong>' +
+        '<span class="ocr-note">' + (isEn ? "That happens with a dark or blurry photo. Write your data by hand below — it works exactly the same." : "ده بيحصل لو الصورة غامقة أو مش واضحة. اكتب بياناتك بإيدك تحت — شغالة زيها زي غيرها.") + '</span>' +
+        '<button type="button" class="btn btn-outline btn-sm" data-action="read-id-card">' + (isEn ? "Try another photo" : "جرّب صورة تانية") + '</button></div>';
+    }
+    if (ocr.status === "error") {
+      return '<div class="ocr-box warn"><strong>' + (isEn ? "The card reader could not start (the internet may be down)." : "قارئ البطاقة مشتغلش (يمكن النت قطع).") + '</strong>' +
+        '<span class="ocr-note">' + (isEn ? "Write your data by hand below — nothing is lost." : "اكتب بياناتك بإيدك تحت — مفيش حاجة ضايعة.") + '</span>' +
+        '<button type="button" class="btn btn-outline btn-sm" data-action="read-id-card">' + (isEn ? "Try again" : "جرّب تاني") + '</button></div>';
+    }
+    return '<div class="ocr-box"><button type="button" class="btn btn-primary btn-sm" data-action="read-id-card">' +
+      (isEn ? "Read the card" : "اقرا البطاقة") + '</button> <span class="form-hint">' +
+      (isEn ? "The reading happens on your phone — the photo is not uploaded anywhere." : "القراءة بتحصل على موبايلك — الصورة مش بتترفع لأي سيرفر.") + '</span></div>';
+  }
+
+  function idNumberBlock() {
+    if (d.nationalId && ocr.status === "done" && !ocr.editId) {
+      return '<div class="form-group"><label class="form-label">' + (isEn ? "National ID number" : "الرقم القومي") + '</label>' +
+        '<div class="form-control form-control-static ltr-input" style="direction:ltr;text-align:left;">' + esc(d.nationalId) + '</div>' +
+        '<span class="form-hint">' + (isEn ? "Read from the card — not typed." : "اتقرأ من البطاقة — مش مكتوب بإيدك.") +
+        ' <button type="button" class="link-btn" data-action="edit-national-id">' + (isEn ? "Not right? Write it" : "مش صح؟ اكتبه") + '</button></span></div>';
+    }
+    return fg(isEn ? "National ID number" : "الرقم القومي", true,
+      '<input id="w-nid" type="text" inputmode="numeric" maxlength="14" class="form-control ltr-input" data-worker-field="nationalId" value="' + esc(d.nationalId || "") + '" placeholder="14 رقم" />',
+      "nationalId", isEn ? "14 digits. Birth date and gender come out of it." : "14 رقم. تاريخ الميلاد والنوع بيتحسبوا منه.");
+  }
+
   function esc(x) {
     return String(x === undefined || x === null ? "" : x)
       .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -114,19 +165,43 @@ window.FA.renderWorkerFlow = function () {
 
   /* ======================= THE FORM — one page, one scroll ======================= */
 
-  /* 1 — who he is */
-  var sec1 = sec("١", isEn ? "You" : "إنت مين",
-    isEn ? "Your name as it is on your ID card." : "اسمك زي ما هو مكتوب في بطاقتك.",
-    fg(isEn ? "Your name" : "اسمك", true,
-      '<input id="w-name" type="text" class="form-control" data-worker-field="nameAr" value="' + (d.nameAr || "") + '" placeholder="' + (isEn ? "e.g. Sayed Abdelrahman" : "مثال: سيد عبد الرحمن") + '" />',
-      "nameAr", isEn ? "First name and family name at least." : "الاسم الأول واسم العيلة على الأقل.") +
+  /* 1 — the card first: it fills the name, the number, the address */
+  var sec1 = sec("١", isEn ? "Your ID card" : "بطاقتك",
+    isEn ? "Photograph the side with your picture, and we read your name, your ID number and your address from it. You do not type them."
+         : "صوّر وش البطاقة اللي فيه صورتك، وإحنا بنقرا منه اسمك ورقمك القومي وعنوانك. مش محتاج تكتبهم.",
+    v.upload({
+      isEn: isEn, id: "w-id-front", name: "idFront", value: d.idFront,
+      label: isEn ? "Photo of your ID card" : "صورة بطاقة الرقم القومي",
+      hint: isEn ? "The side with your picture. The reading happens on your phone." : "الوش اللي فيه صورتك. القراءة بتحصل على موبايلك.",
+      accept: "image/*", errors: errs
+    }) +
+    cardPanel() +
+    '<div style="margin-top:16px;">' +
+      fg(isEn ? "Your name" : "اسمك", true,
+        '<input id="w-name" type="text" class="form-control" data-worker-field="nameAr" value="' + esc(d.nameAr || "") + '" placeholder="' + (isEn ? "e.g. Sayed Abdelrahman" : "مثال: سيد عبد الرحمن") + '" />',
+        "nameAr", isEn ? "As written on the card. Fix it if the reading got it wrong." : "زي ما هو مكتوب في البطاقة. عدّله لو القراءة غلطت.") +
+    '</div>' +
+    '<div style="margin-top:12px;">' + idNumberBlock() + '</div>' +
+    '<div class="grid-2" style="gap:14px;margin-top:12px;">' +
+      fg(isEn ? "Male or female" : "ذكر ولا أنثى", true,
+        '<select id="w-gender" class="form-control" data-worker-field="gender">' +
+          '<option value="male" ' + (d.gender !== "female" ? "selected" : "") + '>' + (isEn ? "Male" : "ذكر") + '</option>' +
+          '<option value="female" ' + (d.gender === "female" ? "selected" : "") + '>' + (isEn ? "Female" : "أنثى") + '</option>' +
+        '</select>', "gender") +
+      fg(isEn ? "Date of birth" : "تاريخ الميلاد", true,
+        '<input id="w-birth" type="date" class="form-control" data-worker-field="birthDate" value="' + esc(d.birthDate || "") + '" />',
+        "birthDate", isEn ? "Comes out of the ID number." : "بيتحسب من الرقم القومي.") +
+    '</div>' +
     '<div style="margin-top:12px;">' +
-      v.upload({
-        isEn: isEn, id: "w-id-front", name: "idFront", value: d.idFront,
-        label: isEn ? "Photo of your ID card" : "صورة بطاقتك",
-        hint: isEn ? "Not required now — it just makes the factory trust you faster" : "مش شرط دلوقتي — بس بتخلي المصنع يثق فيك أسرع",
-        accept: "image/*", errors: errs
-      }) +
+      fg(isEn ? "Education" : "الحالة التعليمية", false,
+        '<select id="w-education" class="form-control" data-worker-field="education">' +
+          '<option value="read_write" ' + (d.education === "read_write" ? "selected" : "") + '>' + (isEn ? "Reads and writes" : "يقرأ ويكتب") + '</option>' +
+          '<option value="primary" ' + (d.education === "primary" ? "selected" : "") + '>' + (isEn ? "Primary" : "ابتدائي") + '</option>' +
+          '<option value="prep" ' + (d.education === "prep" ? "selected" : "") + '>' + (isEn ? "Preparatory" : "إعدادي") + '</option>' +
+          '<option value="secondary" ' + (d.education === "secondary" ? "selected" : "") + '>' + (isEn ? "Secondary / diploma" : "ثانوي / دبلوم") + '</option>' +
+          '<option value="university" ' + (d.education === "university" ? "selected" : "") + '>' + (isEn ? "University" : "جامعي") + '</option>' +
+          '<option value="student" ' + (d.education === "student" ? "selected" : "") + '>' + (isEn ? "Still a student" : "طالب") + '</option>' +
+        '</select>', "education", isEn ? "One tap. It is not written on the card." : "ضغطة واحدة. الحالة التعليمية مش مكتوبة على البطاقة.") +
     '</div>'
   );
 
@@ -137,6 +212,15 @@ window.FA.renderWorkerFlow = function () {
       '<label class="form-label">' + (isEn ? "Governorate" : "المحافظة") + '</label>' +
       '<div class="form-control form-control-static">' + (isEn ? "Sohag — the platform works in Sohag governorate only, for now" : "سوهاج — المنصة شغالة في محافظة سوهاج بس دلوقتي") + '</div>' +
     '</div>' +
+    (d.cardAddress
+      ? '<div style="margin-top:12px;">' +
+          fg(isEn ? "Do you live at the address on the card?" : "ساكن في نفس عنوان البطاقة؟", true,
+            '<select id="w-same-addr" class="form-control" data-worker-field="sameAsCard">' +
+              '<option value="yes" ' + (d.sameAsCard !== "no" ? "selected" : "") + '>' + (isEn ? "Yes, same address" : "أيوة، نفس العنوان") + '</option>' +
+              '<option value="no" ' + (d.sameAsCard === "no" ? "selected" : "") + '>' + (isEn ? "No, I live somewhere else" : "لأ، ساكن في حتة تانية") + '</option>' +
+            '</select>', "sameAsCard", (isEn ? "Address on the card: " : "عنوان البطاقة: ") + esc(d.cardAddress)) +
+        '</div>'
+      : "") +
     '<div style="margin-top:12px;">' +
       fg(isEn ? "Your markaz" : "مركزك", true,
         '<select id="w-zone" class="form-control" data-worker-field="zoneId">' +
@@ -146,7 +230,7 @@ window.FA.renderWorkerFlow = function () {
     '<div style="margin-top:12px;">' +
       fg(isEn ? "Your street, village or nearest landmark" : "الحي أو القرية أو أقرب علامة", true,
         '<input id="w-city" type="text" class="form-control" data-worker-field="city" value="' + (d.city || "") + '" placeholder="' + (isEn ? "e.g. Akhmim — next to the general hospital" : "مثال: أخميم — جنب المستشفى العام") + '" />',
-        "city", isEn ? "Any words that help the factory find you." : "أي كلام يخلي المصنع يوصلك.") +
+        "city", isEn ? "Where you actually live now — not the card address if it differs." : "ساكن فين دلوقت فعلاً — مش عنوان البطاقة لو مختلف.") +
     '</div>' +
     '<div class="form-group" style="margin-top:12px;">' +
       '<label class="form-label">' + (isEn ? "Your location on the map " : "مكانك على الخريطة ") + v.reqMark(false, isEn) + '</label>' +
@@ -185,6 +269,13 @@ window.FA.renderWorkerFlow = function () {
     ? d.prevFields
     : [{ roleId: "", years: "", unit: "years" }];
 
+  var durationOptions = [
+    { v: "lt1", ar: "أقل من سنة", en: "Less than a year" },
+    { v: "1to3", ar: "من سنة لـ 3 سنين", en: "1 to 3 years" },
+    { v: "3to5", ar: "من 3 لـ 5 سنين", en: "3 to 5 years" },
+    { v: "gt5", ar: "أكتر من 5 سنين", en: "More than 5 years" }
+  ];
+
   function prevRow(row, i) {
     return '<div class="pw-row">' +
       '<select class="form-control" data-prev-index="' + i + '" data-prev-key="roleId" aria-label="' + (isEn ? "Field you worked in" : "المجال اللي اشتغلت فيه") + '">' +
@@ -193,10 +284,11 @@ window.FA.renderWorkerFlow = function () {
           return '<option value="' + r.id + '" ' + (row.roleId === r.id ? "selected" : "") + '>' + (isEn ? r.en : r.ar) + '</option>';
         }).join("") +
       '</select>' +
-      '<input type="number" min="0" max="50" step="1" inputmode="numeric" class="form-control" data-prev-index="' + i + '" data-prev-key="years" value="' + (row.years === "" || row.years === null || row.years === undefined ? "" : esc(row.years)) + '" placeholder="' + (isEn ? "How long" : "قد إيه") + '" aria-label="' + (isEn ? "How long you worked in it" : "قد إيه اشتغلت فيه") + '" />' +
-      '<select class="form-control" data-prev-index="' + i + '" data-prev-key="unit" aria-label="' + (isEn ? "Years or months" : "سنين ولا شهور") + '">' +
-        '<option value="years" ' + (row.unit !== "months" ? "selected" : "") + '>' + (isEn ? "years" : "سنين") + '</option>' +
-        '<option value="months" ' + (row.unit === "months" ? "selected" : "") + '>' + (isEn ? "months" : "شهور") + '</option>' +
+      '<select class="form-control" data-prev-index="' + i + '" data-prev-key="duration" aria-label="' + (isEn ? "How long" : "قد إيه اشتغلت فيه") + '">' +
+        '<option value="">' + (isEn ? "How long?" : "قد إيه؟") + '</option>' +
+        durationOptions.map(function (o) {
+          return '<option value="' + o.v + '" ' + (row.duration === o.v ? "selected" : "") + '>' + (isEn ? o.en : o.ar) + '</option>';
+        }).join("") +
       '</select>' +
       (prevList.length > 1
         ? '<button type="button" class="btn btn-ghost btn-sm pw-del" data-action="remove-prev-field" data-index="' + i + '">' + (isEn ? "Remove" : "امسح") + '</button>'
@@ -214,16 +306,24 @@ window.FA.renderWorkerFlow = function () {
       '<label class="form-label">' + (isEn ? "Fields you worked in, and for how long " : "المجالات اللي اشتغلت فيها، وقد إيه في كل واحد ") + '<span class="opt-mark">' + (isEn ? "(optional)" : "(اختياري)") + '</span></label>' +
       '<div class="pw-rows">' + prevList.map(prevRow).join("") + '</div>' +
       '<button type="button" class="btn btn-outline btn-sm pw-add" data-action="add-prev-field">+ ' + (isEn ? "Add another field" : "أضف مجال تاني") + '</button>' +
-      '<span class="form-hint">' + (isEn ? "Pick the field and how long you did it. A rough number is fine." : "اختار المجال وقد إيه اشتغلت فيه. رقم تقريبي كفاية.") + '</span>' +
+      '<span class="form-hint">' + (isEn ? "Pick the field and how long you did it — two taps, no typing." : "اختار المجال وقد إيه اشتغلت فيه — ضغطتين، من غير كتابة.") + '</span>' +
     '</div>'
   );
 
   /* 4 — pay, shift, availability, declaration */
   var sec5 = sec("٥", isEn ? "Pay and work" : "الفلوس والشغل",
     isEn ? "The pay you want decides which requests reach you." : "الراتب اللي بتكتبه هو اللي بيحدد الطلبات اللي توصلك.",
-    fg(isEn ? "How much do you want to earn a month? (EGP)" : "عايز تكسب كام في الشهر؟ (جنيه)", true,
-      '<input id="w-salary" type="number" min="3000" max="40000" step="100" class="form-control" data-worker-field="expectedSalary" value="' + (d.expectedSalary || "") + '" placeholder="7500" />',
-      "expectedSalary", isEn ? "A rough number is fine — you can change it later." : "رقم تقريبي كفاية — وينفع تغيّره بعدين.") +
+    fg(isEn ? "How much do you want to earn a month?" : "عايز تكسب كام في الشهر؟", true,
+      '<select id="w-salary" class="form-control" data-worker-field="expectedSalary">' +
+        '<option value="">' + (isEn ? "Pick a range" : "اختار رينج") + '</option>' +
+        [4000, 6000, 8000, 10000, 13000].map(function (v) {
+          var label = v === 13000
+            ? (isEn ? "More than 12,000 EGP" : "أكتر من 12 ألف جنيه")
+            : (isEn ? v.toLocaleString("en-US") + " to " + (v + 1999).toLocaleString("en-US") + " EGP"
+                    : v.toLocaleString("en-US") + " لـ " + (v + 1999).toLocaleString("en-US") + " جنيه");
+          return '<option value="' + v + '" ' + (String(d.expectedSalary) === String(v) ? "selected" : "") + '>' + label + '</option>';
+        }).join("") +
+      '</select>', "expectedSalary", isEn ? "One tap. You can change it later." : "ضغطة واحدة — وينفع تغيّره بعدين.") +
     '<div class="grid-2" style="gap:14px;margin-top:12px;">' +
       fg(isEn ? "When do you prefer to work?" : "بتحب تشتغل امتى؟", true,
         '<select id="w-shift" class="form-control" data-worker-field="shiftId">' +
