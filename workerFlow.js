@@ -164,7 +164,7 @@ window.FA.renderWorkerFlow = function () {
     return '<section class="section-sm"><div class="container">' +
       '<div class="success-head">' +
         '<span class="icon-circle good" style="width:38px;height:38px;">' + window.FA.icons.check + '</span>' +
-        '<div><h2 class="step-title" style="margin:0;">' + (isEn ? "Your profile is registered" : "ملفك اتسجل") + '</h2>' +
+        '<div><h2 class="step-title" style="margin:0;">' + (isTrial ? (isEn ? "These are your matches — trial only" : "دي المصانع المناسبة ليك — تجربة بس") : (isEn ? "Your profile is registered" : "ملفك اتسجل")) + '</h2>' +
         '<p style="margin:0;color:var(--text-secondary);font-size:0.9rem;">' +
           (isEn ? "That is everything. We match you with the factories nearest to you." : "خلصنا. هنرشحك لأقرب المصانع اللي محتاجة صنعتك.") + '</p></div>' +
       '</div>' +
