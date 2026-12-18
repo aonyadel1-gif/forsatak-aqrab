@@ -96,22 +96,21 @@ window.FA.renderWorkerFlow = function () {
     body =
       '<h2 class="step-title">' + (isEn ? "Step 2: where you live and when you can start" : "الخطوة 2: ساكن فين وإمتى تقدر تبدأ") + '</h2>' +
       '<p class="step-lead">' + (isEn
-        ? "Your governorate and your map pin are what make the nearest factories appear first for you."
-        : "المحافظة وتثبيت موقعك على الخريطة هما اللي بيخلّوا أقرب المصانع تظهر لك الأول.") + '</p>' +
+        ? "You are in Sohag: pick your markaz and pin your location on the map, and the nearest factories appear first for you."
+        : "إنت في سوهاج: اختار مركزك وثبّت موقعك على الخريطة، وأقرب المصانع هتظهر لك الأول.") + '</p>' +
       errSummary() +
       '<div class="grid-2" style="gap:14px;">' +
-        fg(isEn ? "Governorate" : "المحافظة", true,
-          '<select id="w-gov" class="form-control" data-worker-field="govId">' +
-            spec.governorates.map(function (g) { return '<option value="' + g.id + '" ' + (d.govId === g.id ? "selected" : "") + '>' + (isEn ? g.en : g.ar) + '</option>'; }).join("") +
-          '</select>', "govId") +
-        fg(isEn ? "Nearest industrial zone" : "أقرب منطقة صناعية", true,
+        '<div class="form-group"><label class="form-label">' + (isEn ? "Governorate" : "المحافظة") + '</label>' +
+          '<div class="form-control form-control-static">' + (isEn ? "Sohag — the platform works in Sohag governorate only, for now" : "سوهاج — المنصة شغالة في محافظة سوهاج بس دلوقتي") + '</div>' +
+        '</div>' +
+        fg(isEn ? "Your markaz" : "المركز اللي ساكن فيه", true,
           '<select id="w-zone" class="form-control" data-worker-field="zoneId">' +
-            data.zones.map(function (z) { return '<option value="' + z.id + '" ' + (d.zoneId === z.id ? "selected" : "") + '>' + (isEn ? z.en : z.ar) + '</option>'; }).join("") +
+            data.markaz.map(function (z) { return '<option value="' + z.id + '" ' + (d.zoneId === z.id ? "selected" : "") + '>' + (isEn ? z.en : z.ar) + '</option>'; }).join("") +
           '</select>', "zoneId") +
       '</div>' +
       '<div class="grid-2" style="gap:14px;margin-top:12px;">' +
         fg(isEn ? "City / district" : "المدينة / الحي", true,
-          '<input id="w-city" type="text" class="form-control" data-worker-field="city" value="' + (d.city || "") + '" placeholder="' + (isEn ? "e.g. 10th of Ramadan — District 4" : "مثال: العاشر من رمضان — الحي الرابع") + '" />',
+          '<input id="w-city" type="text" class="form-control" data-worker-field="city" value="' + (d.city || "") + '" placeholder="' + (isEn ? "e.g. Akhmim — next to the general hospital" : "مثال: أخميم — بجوار المستشفى العام") + '" />',
           "city") +
         fg(isEn ? "Nearest landmark / detailed address" : "أقرب معلم أو عنوان تفصيلي", true,
           '<input id="w-landmark" type="text" class="form-control" data-worker-field="landmark" value="' + (d.landmark || "") + '" placeholder="' + (isEn ? "e.g. Next to Al-Rahma mosque" : "مثال: بجوار مسجد الرحمة") + '" />',
@@ -123,7 +122,7 @@ window.FA.renderWorkerFlow = function () {
         v.fieldError(errs, "gps", isEn) +
       '</div>' +
       '<div class="form-group" style="margin-top:12px;">' +
-        '<label class="form-label" for="w-dist">' + (isEn ? "Distance from your home to that zone (km): " : "المسافة بين سكنك والمنطقة الصناعية (كم): ") + '<strong>' + d.distanceKm + '</strong></label>' +
+        '<label class="form-label" for="w-dist">' + (isEn ? "Distance from your home to the industrial zone (km): " : "المسافة بين سكنك والمنطقة الصناعية (كم): ") + '<strong>' + d.distanceKm + '</strong></label>' +
         '<input id="w-dist" type="range" min="1" max="30" step="0.5" data-worker-field="distanceKm" value="' + d.distanceKm + '" class="range-input" />' +
       '</div>' +
       fg(isEn ? "Availability status" : "حالة التوافر للعمل", true,

@@ -230,9 +230,9 @@ window.FA.renderExchangeView = function () {
       '<div class="grid-2" style="gap:12px;margin-top:12px;">' +
         '<div class="form-group"><label class="form-label" for="ex-count">' + (isEn ? "Workers available" : "عدد العمال المتاحين") + ' <span class="req-mark">*</span></label>' +
           '<input id="ex-count" name="surplus" type="number" min="1" max="200" class="form-control" required /></div>' +
-        '<div class="form-group"><label class="form-label" for="ex-zone">' + (isEn ? "Industrial zone" : "المنطقة الصناعية") + ' <span class="req-mark">*</span></label>' +
+        '<div class="form-group"><label class="form-label" for="ex-zone">' + (isEn ? "Markaz" : "المركز") + ' <span class="req-mark">*</span></label>' +
           '<select id="ex-zone" name="zoneId" class="form-control" required>' +
-            data.zones.map(function (z) { return '<option value="' + z.id + '">' + (isEn ? z.en : z.ar) + '</option>'; }).join("") +
+            data.markaz.map(function (z) { return '<option value="' + z.id + '">' + (isEn ? z.en : z.ar) + '</option>'; }).join("") +
           '</select></div>' +
       '</div>' +
       '<div class="form-group" style="margin-top:12px;"><label class="form-label" for="ex-period">' + (isEn ? "Availability period" : "مدة الإتاحة") + ' <span class="req-mark">*</span></label>' +
@@ -274,7 +274,7 @@ window.FA.renderStartupsView = function () {
     return '<article class="card ex-card">' +
       '<div class="train-head"><span class="badge badge-navy">' + (isEn ? s.enTitle : s.arTitle) + '</span>' +
         (s.idVerified && s.locationVerified ? '<span class="badge badge-emerald">' + (isEn ? "Fully verified" : "موثق بالكامل") + '</span>' : '<span class="badge badge-amber">' + (isEn ? "Incomplete proof" : "إثبات ناقص") + '</span>') + '</div>' +
-      '<div class="muted-sm">' + (isEn ? s.ownerEn : s.ownerAr) + ' • ' + store.getGovLabel(s.govId) + '</div>' +
+      '<div class="muted-sm">' + (isEn ? s.ownerEn : s.ownerAr) + ' • ' + store.getZoneLabel(s.zoneId) + '</div>' +
       '<p class="muted-sm" style="margin-top:8px;">' + (isEn ? s.enScope : s.arScope) + '</p>' +
       '<div class="meta-chips">' +
         '<span class="meta-chip">' + (s.idVerified ? "✓" : "✕") + ' ' + (isEn ? "ID proof" : "إثبات الهوية") + '</span>' +
@@ -295,9 +295,9 @@ window.FA.renderStartupsView = function () {
           '<input id="st-name" name="name" type="text" class="form-control" required /></div>' +
         '<div class="form-group"><label class="form-label" for="st-owner">' + (isEn ? "Owner name" : "اسم صاحب المشروع") + ' <span class="req-mark">*</span></label>' +
           '<input id="st-owner" name="owner" type="text" class="form-control" required /></div>' +
-        '<div class="form-group"><label class="form-label" for="st-gov">' + (isEn ? "Governorate" : "المحافظة") + ' <span class="req-mark">*</span></label>' +
-          '<select id="st-gov" name="govId" class="form-control" required>' +
-            spec.governorates.map(function (g) { return '<option value="' + g.id + '">' + (isEn ? g.en : g.ar) + '</option>'; }).join("") +
+        '<div class="form-group"><label class="form-label" for="st-zone">' + (isEn ? "Markaz (Sohag)" : "المركز (سوهاج)") + ' <span class="req-mark">*</span></label>' +
+          '<select id="st-zone" name="zoneId" class="form-control" required>' +
+            window.FA.data.markaz.map(function (g) { return '<option value="' + g.id + '">' + (isEn ? g.en : g.ar) + '</option>'; }).join("") +
           '</select></div>' +
         '<div class="form-group"><label class="form-label" for="st-scope">' + (isEn ? "Activity & team size" : "النشاط وحجم الفريق") + ' <span class="req-mark">*</span></label>' +
           '<input id="st-scope" name="scope" type="text" class="form-control" required /></div>' +
@@ -311,7 +311,7 @@ window.FA.renderStartupsView = function () {
   var apps = state.startupApplications.length
     ? '<div class="card" style="margin-top:18px;"><h2 class="card-title">' + (isEn ? "My submissions" : "طلباتي") + '</h2><div class="apps-list">' +
       state.startupApplications.map(function (s) {
-        return '<div class="app-row"><div><strong>' + s.name + '</strong><span class="muted-sm">' + s.id + ' • ' + store.getGovLabel(s.govId) + '</span></div>' +
+        return '<div class="app-row"><div><strong>' + s.name + '</strong><span class="muted-sm">' + s.id + ' • ' + store.getZoneLabel(s.zoneId) + '</span></div>' +
           '<span class="badge ' + (s.status === "review" ? "badge-teal" : "badge-amber") + '">' +
           (s.status === "review" ? (isEn ? "Under review" : "قيد المراجعة") : (isEn ? "Proof incomplete" : "الإثبات ناقص")) + '</span></div>';
       }).join("") + '</div></div>'

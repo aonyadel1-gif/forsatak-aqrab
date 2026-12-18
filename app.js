@@ -187,9 +187,9 @@ window.FA = window.FA || {};
     if (t.closest('[data-action="reset-filters"]')) { store.resetFilters(); return; }
     if (t.closest('[data-action="reset-job-filters"]')) { store.resetJobFilters(); return; }
 
-    var govPick = t.closest("[data-gov-pick]");
-    if (govPick) {
-      store.updateJobFilters({ govId: govPick.getAttribute("data-gov-pick") });
+    var markazPick = t.closest("[data-markaz-pick]");
+    if (markazPick) {
+      store.updateJobFilters({ zoneId: markazPick.getAttribute("data-markaz-pick") });
       store.setView("jobs");
       return;
     }
@@ -359,7 +359,7 @@ window.FA = window.FA || {};
 
     if (t.closest('[data-action="capture-gps"]')) {
       var gscope = t.closest('[data-action="capture-gps"]').getAttribute("data-gps-scope");
-      var base = { "10th_ramadan": [30.2955, 31.7456], "6th_october": [29.9361, 30.9156], "sadat": [30.3652, 30.5276], "borg_elarab": [30.8896, 29.5521], "obour": [30.2127, 31.4678], "badr": [30.1374, 31.7156] };
+      var base = { "sohag_city": [30.2955, 31.7456], "akhmim": [29.9361, 30.9156], "el_maragha": [30.3652, 30.5276], "juhayna": [30.8896, 29.5521], "tahta": [30.2127, 31.4678], "girga": [30.1374, 31.7156] };
       var st2 = store.getState();
       var zoneId = gscope === "worker" ? st2.workerOnboarding.draft.zoneId : st2.factoryProfile.zoneId;
       var b = base[zoneId] || [30.0444, 31.2357];
@@ -523,7 +523,7 @@ window.FA = window.FA || {};
     if (t.id === "filter-distance") { store.updateFilters({ maxDistanceKm: t.value }); return; }
     if (t.id === "filter-sort") { store.updateFilters({ sortBy: t.value }); return; }
     if (t.id === "filter-verified") { store.updateFilters({ verifiedOnly: t.checked }); return; }
-    if (t.id === "job-gov") { store.updateJobFilters({ govId: t.value }); return; }
+    if (t.id === "job-zone") { store.updateJobFilters({ zoneId: t.value }); return; }
     if (t.id === "job-role") { store.updateJobFilters({ roleId: t.value }); return; }
     if (t.id === "job-shift") { store.updateJobFilters({ shiftId: t.value }); return; }
     if (t.id === "job-salary") { store.updateJobFilters({ minSalary: t.value }); return; }
@@ -704,7 +704,7 @@ window.FA = window.FA || {};
       var tfd = new FormData(form);
       if (!tfd.get("name") || !tfd.get("owner") || !tfd.get("scope")) { toast(en ? "Fill the required fields." : "أكمل الحقول الإلزامية."); return; }
       var st = store.applyStartup({
-        name: tfd.get("name"), owner: tfd.get("owner"), govId: tfd.get("govId"), scope: tfd.get("scope"),
+        name: tfd.get("name"), owner: tfd.get("owner"), zoneId: tfd.get("zoneId"), scope: tfd.get("scope"),
         idProof: !!tfd.get("idProof"), locationProof: !!tfd.get("locationProof")
       });
       toast(st.status === "review" ? (en ? "Submitted for review." : "تم الإرسال للمراجعة.") : (en ? "Saved — attach identity and location proof." : "تم الحفظ — أرفق إثبات الهوية والموقع."));

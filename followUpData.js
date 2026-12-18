@@ -163,7 +163,7 @@ window.FA.follow = {
     var seeds = {
       "W-205|REQ-1031": {
         id: "PLC-3001", workerId: "W-205", requestId: "REQ-1031",
-        roleId: "maintenance", zoneId: "6th_october", startDate: "2026-10-20", status: "active",
+        roleId: "maintenance", zoneId: "akhmim", startDate: "2026-10-20", status: "active",
         factoryRating: { commitment: 5, care: 5, skill: 5, attendance: 5, at: "2026-12-01" },
         workerRating: { pay: 4, safety: 4, treatment: 5, agreement: 4, at: "2026-12-02" },
         reports: [{
@@ -182,7 +182,7 @@ window.FA.follow = {
       },
       "W-206|REQ-1042": {
         id: "PLC-3002", workerId: "W-206", requestId: "REQ-1042",
-        roleId: "packaging", zoneId: "10th_ramadan", startDate: "2026-11-25", status: "active",
+        roleId: "packaging", zoneId: "sohag_city", startDate: "2026-11-25", status: "active",
         factoryRating: { commitment: 3, care: 2, skill: 4, attendance: 3, at: "2026-12-10" },
         workerRating: { pay: 4, safety: 3, treatment: 4, agreement: 3, at: "2026-12-11" },
         reports: [{
@@ -195,7 +195,7 @@ window.FA.follow = {
       },
       "W-208|REQ-1042": {
         id: "PLC-3003", workerId: "W-208", requestId: "REQ-1042",
-        roleId: "prod_operator", zoneId: "10th_ramadan", startDate: "2026-12-01", status: "replacing",
+        roleId: "prod_operator", zoneId: "sohag_city", startDate: "2026-12-01", status: "replacing",
         factoryRating: { commitment: 2, care: 2, skill: 3, attendance: 2, at: "2026-12-14" },
         workerRating: { pay: 3, safety: 3, treatment: 4, agreement: 3, at: "2026-12-15" },
         reports: [{
@@ -208,7 +208,7 @@ window.FA.follow = {
       },
       "W-212|REQ-1031": {
         id: "PLC-3004", workerId: "W-212", requestId: "REQ-1031",
-        roleId: "maintenance", zoneId: "10th_ramadan", startDate: "2026-12-05", status: "active",
+        roleId: "maintenance", zoneId: "sohag_city", startDate: "2026-12-05", status: "active",
         factoryRating: { commitment: 4, care: 4, skill: 5, attendance: 4, at: "2026-12-16" },
         workerRating: null,
         reports: [{

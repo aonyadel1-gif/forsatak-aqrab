@@ -75,12 +75,12 @@ window.FA = window.FA || {};
           f(isEn ? "Expected start date" : "تاريخ استلام العمل المتوقع", true, '<input id="req-start" name="startDate" type="date" class="form-control" required />', "startDate") +
           f(isEn ? "Receiving person at interview" : "مسؤول الاستقبال في المقابلة", true, '<input id="req-receiver" name="receiver" type="text" class="form-control" required placeholder="' + (isEn ? "Name & title" : "الاسم والمسمى") + '" />', "receiver") +
         '</div>' +
-        f(isEn ? "Interview address" : "عنوان المقابلة", true, '<input id="req-address" name="interviewAddress" type="text" class="form-control" required placeholder="' + (isEn ? "Industrial zone, block, gate" : "المنطقة الصناعية، البلوك، البوابة") + '" />', "interviewAddress") +
+        f(isEn ? "Interview address" : "عنوان المقابلة", true, '<input id="req-address" name="interviewAddress" type="text" class="form-control" required placeholder="' + (isEn ? "e.g. Sohag industrial zone — plot 14, gate 2" : "مثال: المنطقة الصناعية بسوهاج — قطعة 14، بوابة 2") + '" />', "interviewAddress") +
         '<div class="grid-2" style="gap:14px;margin-top:14px;">' +
-          f(isEn ? "Governorate" : "المحافظة", true, '<select id="req-gov" name="govId" class="form-control" required>' +
-            spec.governorates.map(function (g) { return '<option value="' + g.id + '" ' + (p.govId === g.id ? "selected" : "") + '>' + (isEn ? g.en : g.ar) + '</option>'; }).join("") + '</select>', "govId") +
-          f(isEn ? "Industrial zone" : "المنطقة الصناعية", true, '<select id="req-zone" name="zoneId" class="form-control" required>' +
-            data.zones.map(function (z) { return '<option value="' + z.id + '" ' + (p.zoneId === z.id ? "selected" : "") + '>' + (isEn ? z.en : z.ar) + '</option>'; }).join("") + '</select>', "zoneId") +
+          '<div class="form-group"><label class="form-label">' + (isEn ? "Governorate" : "المحافظة") + '</label>' +
+            '<input type="hidden" name="govId" value="sohag" /><div class="form-control form-control-static">' + (isEn ? "Sohag — only governorate in this phase" : "سوهاج — المحافظة الوحيدة في المرحلة دي") + '</div></div>' +
+          f(isEn ? "Markaz" : "المركز", true, '<select id="req-zone" name="zoneId" class="form-control" required>' +
+            data.markaz.map(function (z) { return '<option value="' + z.id + '" ' + (p.zoneId === z.id ? "selected" : "") + '>' + (isEn ? z.en : z.ar) + '</option>'; }).join("") + '</select>', "zoneId") +
         '</div>' +
         '<div class="form-group" style="margin-top:14px;"><label class="form-label" for="req-notes">' + (isEn ? "Extra notes" : "ملاحظات إضافية") + ' ' + v.reqMark(false, isEn) + '</label>' +
           '<textarea id="req-notes" name="notes" rows="3" class="form-control" placeholder="' + (isEn ? "Machine types, safety rules, canteen..." : "نوع الماكينات، اشتراطات السلامة، كانتين...") + '"></textarea></div>' +
@@ -181,13 +181,13 @@ window.FA = window.FA || {};
           '</div>' +
           '<div class="form-section-title">' + (isEn ? "4. Actual address & map pin" : "4. العنوان الفعلي ودبوس الخريطة") + '</div>' +
           '<div class="grid-2" style="gap:14px;">' +
-            f(isEn ? "Governorate" : "المحافظة", true, '<select class="form-control" data-factory-field="govId">' +
-              window.FA.spec.governorates.map(function (g) { return '<option value="' + g.id + '" ' + (p.govId === g.id ? "selected" : "") + '>' + (isEn ? g.en : g.ar) + '</option>'; }).join("") + '</select>', "govId") +
-            f(isEn ? "Industrial zone" : "المنطقة الصناعية", true, '<select class="form-control" data-factory-field="zoneId">' +
-              window.FA.data.zones.map(function (z) { return '<option value="' + z.id + '" ' + (p.zoneId === z.id ? "selected" : "") + '>' + (isEn ? z.en : z.ar) + '</option>'; }).join("") + '</select>', "zoneId") +
+            '<div class="form-group"><label class="form-label">' + (isEn ? "Governorate" : "المحافظة") + '</label>' +
+              '<input type="hidden" data-factory-field="govId" value="sohag" /><div class="form-control form-control-static">' + (isEn ? "Sohag — only governorate in this phase" : "سوهاج — المحافظة الوحيدة في المرحلة دي") + '</div></div>' +
+            f(isEn ? "Markaz" : "المركز", true, '<select class="form-control" data-factory-field="zoneId">' +
+              window.FA.data.markaz.map(function (z) { return '<option value="' + z.id + '" ' + (p.zoneId === z.id ? "selected" : "") + '>' + (isEn ? z.en : z.ar) + '</option>'; }).join("") + '</select>', "zoneId") +
           '</div>' +
           f(isEn ? "Full address (zone, street, plot)" : "العنوان بالكامل (منطقة، شارع، قطعة)", true,
-            '<input type="text" class="form-control" data-factory-field="address" value="' + (p.address || "") + '" placeholder="' + (isEn ? "e.g. Industrial A1, plot 14" : "مثال: المنطقة الصناعية A1 — قطعة 14") + '" />', "address") +
+            '<input type="text" class="form-control" data-factory-field="address" value="' + (p.address || "") + '" placeholder="' + (isEn ? "e.g. Sohag industrial zone — plot 14" : "مثال: المنطقة الصناعية بسوهاج — قطعة 14") + '" />', "address") +
           '<div class="form-group ' + (v.hasError(errs, "gps") ? "has-error" : "") + '" style="margin-top:12px;">' +
             '<label class="form-label">' + (isEn ? "Map pin" : "تثبيت الدبوس على الخريطة") + ' ' + v.reqMark(true, isEn) + '</label>' +
             v.gpsBox({ isEn: isEn, draft: { gpsCaptured: p.gpsCaptured, gpsLat: p.gpsLat || 0, gpsLng: p.gpsLng || 0 }, scope: "factory" }) +

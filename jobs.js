@@ -13,7 +13,7 @@ window.FA.renderJobsView = function () {
   var profileReady = !!(d.nameAr && d.phoneVerified);
 
   var list = state.jobPosts.filter(function (j) {
-    if (f.govId !== "all" && j.govId !== f.govId) return false;
+    if (f.zoneId !== "all" && j.zoneId !== f.zoneId) return false;
     if (f.roleId !== "all" && j.roleId !== f.roleId) return false;
     if (f.shiftId !== "all" && j.shiftId !== f.shiftId) return false;
     if (f.minSalary !== "all" && Number(j.salary) < Number(f.minSalary)) return false;
@@ -65,9 +65,9 @@ window.FA.renderJobsView = function () {
     '<div class="filters-bar job-filters">' +
       '<div class="form-group"><label class="form-label" for="job-search">' + (isEn ? "Search" : "بحث") + '</label>' +
         '<input id="job-search" type="text" class="form-control" value="' + (f.search || "") + '" placeholder="' + (isEn ? "Factory, skill, trade" : "مصنع، مهارة، تخصص") + '" /></div>' +
-      '<div class="form-group"><label class="form-label" for="job-gov">' + (isEn ? "Governorate" : "المحافظة") + '</label>' +
-        '<select id="job-gov" class="form-control"><option value="all">' + (isEn ? "All governorates" : "كل المحافظات") + '</option>' +
-          spec.governorates.map(function (g) { return '<option value="' + g.id + '" ' + (f.govId === g.id ? "selected" : "") + '>' + (isEn ? g.en : g.ar) + '</option>'; }).join("") +
+      '<div class="form-group"><label class="form-label" for="job-zone">' + (isEn ? "Markaz" : "المركز") + '</label>' +
+        '<select id="job-zone" class="form-control"><option value="all">' + (isEn ? "All markaz in Sohag" : "كل مراكز سوهاج") + '</option>' +
+          window.FA.data.markaz.map(function (g) { return '<option value="' + g.id + '" ' + (f.zoneId === g.id ? "selected" : "") + '>' + (isEn ? g.en : g.ar) + '</option>'; }).join("") +
         '</select></div>' +
       '<div class="form-group"><label class="form-label" for="job-role">' + (isEn ? "Trade" : "التخصص") + '</label>' +
         '<select id="job-role" class="form-control"><option value="all">' + (isEn ? "All trades" : "كل التخصصات") + '</option>' +
@@ -112,7 +112,7 @@ window.FA.renderJobsView = function () {
         (it.score !== null ? '<span class="match-ring small"><strong>' + it.score + '%</strong><span>' + (isEn ? "match" : "تطابق") + '</span></span>' : '') +
       '</div>' +
       '<div class="meta-chips">' +
-        '<span class="meta-chip">📍 ' + store.getGovLabel(j.govId) + ' — ' + store.getZoneLabel(j.zoneId) + '</span>' +
+        '<span class="meta-chip">📍 ' + store.getZoneLabel(j.zoneId) + ' — ' + store.getGovLabel(j.govId) + '</span>' +
         '<span class="meta-chip">🕒 ' + store.getShiftLabel(j.shiftId) + '</span>' +
         '<span class="meta-chip">👥 ' + j.count + ' ' + (isEn ? "workers" : "عمال") + '</span>' +
       '</div>' +
@@ -214,35 +214,35 @@ function pageShell(isEn, inner) {
 
 window.FA.renderGovernoratesView = function () {
   var state = window.FA.store.getState();
-  var spec = window.FA.spec;
   var store = window.FA.store;
   var isEn = state.lang === "en";
+  var markaz = window.FA.data.markaz;
 
   var counts = {};
-  state.jobPosts.forEach(function (j) { counts[j.govId] = (counts[j.govId] || 0) + Number(j.count); });
+  state.jobPosts.forEach(function (j) { counts[j.zoneId] = (counts[j.zoneId] || 0) + Number(j.count); });
 
-  var active = spec.governorates.filter(function (g) { return counts[g.id]; });
-  var rest = spec.governorates.filter(function (g) { return !counts[g.id]; });
-
-  function tile(g) {
-    var n = counts[g.id] || 0;
-    return '<button type="button" class="gov-tile ' + (n ? "has-jobs" : "") + '" data-gov-pick="' + g.id + '">' +
-      '<span class="gov-name">' + (isEn ? g.en : g.ar) + '</span>' +
+  function tile(m) {
+    var n = counts[m.id] || 0;
+    return '<button type="button" class="gov-tile ' + (n ? "has-jobs" : "") + '" data-markaz-pick="' + m.id + '">' +
+      '<span class="gov-name">' + (isEn ? m.en : m.ar) + '</span>' +
       '<span class="gov-count">' + (n ? n + (isEn ? " openings" : " فرصة") : (isEn ? "no posts yet" : "لا إعلانات")) + '</span>' +
     '</button>';
   }
 
+  var withJobs = markaz.filter(function (m) { return counts[m.id]; });
+  var rest = markaz.filter(function (m) { return !counts[m.id]; });
+
   return '<section class="section-sm"><div class="container">' +
     '<div class="page-head">' +
-      '<h1 class="page-title">' + (isEn ? "Coverage by governorate" : "التغطية الجغرافية حسب المحافظات") + '</h1>' +
+      '<h1 class="page-title">' + (isEn ? "Coverage inside Sohag" : "التغطية جوه محافظة سوهاج") + '</h1>' +
       '<p class="page-sub">' + (isEn
-        ? "Pick your governorate when you register, or when you post a job — every post and every worker carries one."
-        : "تحدد المحافظة عند تسجيل العامل أو نشر الإعلان، وكل إعلان وكل عامل مرتبط بمحافظة.") + '</p>' +
+        ? "The platform works in Sohag governorate only for now. Every post and every worker carries the markaz they belong to, and matching prefers the same markaz."
+        : "المنصة شغالة في محافظة سوهاج بس دلوقتي. كل إعلان وكل عامل متسجل بالمركز بتاعه، والمطابقة بتفضّل نفس المركز.") + '</p>' +
     '</div>' +
-    '<div class="card"><h2 class="card-title">' + (isEn ? "Governorates with open posts" : "محافظات بها وظائف متاحة") + '</h2>' +
-      '<div class="gov-grid">' + active.map(tile).join("") + '</div></div>' +
-    '<div class="card" style="margin-top:18px;"><h2 class="card-title">' + (isEn ? "Rest of the country" : "باقي المحافظات") + '</h2>' +
-      '<p class="muted-sm">' + (isEn ? "Coverage opens as factories and workers register there." : "تُفتح التغطية تدريجياً مع تسجيل المصانع والعمال في كل محافظة.") + '</p>' +
+    '<div class="card"><h2 class="card-title">' + (isEn ? "Markaz with open posts" : "مراكز فيها وظائف متاحة") + '</h2>' +
+      '<div class="gov-grid">' + withJobs.map(tile).join("") + '</div></div>' +
+    '<div class="card" style="margin-top:18px;"><h2 class="card-title">' + (isEn ? "Rest of Sohag" : "باقي مراكز سوهاج") + '</h2>' +
+      '<p class="muted-sm">' + (isEn ? "Coverage opens inside the governorate as factories and workers register in each markaz." : "التغطية بتتفتح جوه المحافظة مع تسجيل المصانع والعمال في كل مركز.") + '</p>' +
       '<div class="gov-grid">' + rest.map(tile).join("") + '</div></div>' +
   '</div></section>';
 };

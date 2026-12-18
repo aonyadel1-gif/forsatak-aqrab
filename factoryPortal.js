@@ -282,10 +282,10 @@ function renderMatchingTab(state, activeReq, isEn) {
         '<input id="filter-search" type="text" class="form-control" value="' + (f.search || "") + '" placeholder="' + (isEn ? "e.g. packaging, forklift, PLC..." : "مثال: تعبئة، كلارك، صيانة...") + '" />' +
       '</div>' +
       '<div class="form-group">' +
-        '<label class="form-label" for="filter-zone">' + (isEn ? "Industrial Zone" : "المنطقة الصناعية") + '</label>' +
+        '<label class="form-label" for="filter-zone">' + (isEn ? "Markaz" : "المركز") + '</label>' +
         '<select id="filter-zone" class="form-control">' +
-          '<option value="all">' + (isEn ? "All Zones" : "كل المناطق") + '</option>' +
-          data.zones.map(function (z) {
+          '<option value="all">' + (isEn ? "All markaz" : "كل المراكز") + '</option>' +
+          data.markaz.map(function (z) {
             return '<option value="' + z.id + '" ' + (f.zoneId === z.id ? "selected" : "") + '>' + (isEn ? z.en : z.ar) + '</option>';
           }).join("") +
         '</select>' +
@@ -443,9 +443,9 @@ function renderPostRequestTab(state, isEn) {
             '</select>' +
           '</div>' +
           '<div class="form-group">' +
-            '<label class="form-label" for="req-zone">' + (isEn ? "Industrial Zone / Location" : "المنطقة الصناعية / موقع المصنع") + '</label>' +
+            '<label class="form-label" for="req-zone">' + (isEn ? "Markaz / plant location" : "المركز / موقع المصنع") + '</label>' +
             '<select id="req-zone" name="zoneId" class="form-control" required>' +
-              data.zones.map(function (z) { return '<option value="' + z.id + '">' + (isEn ? z.en : z.ar) + '</option>'; }).join("") +
+              data.markaz.map(function (z) { return '<option value="' + z.id + '">' + (isEn ? z.en : z.ar) + '</option>'; }).join("") +
             '</select>' +
           '</div>' +
           '<div class="form-group">' +
@@ -475,7 +475,7 @@ function renderPostRequestTab(state, isEn) {
         '<h3 style="color:#fff;margin-bottom:12px;">' + (isEn ? "4 Matching Weights Applied Automatically" : "معادلة المطابقة الذكية (4 معايير)") + '</h3>' +
         '<ul style="padding-inline-start:18px;color:#cbd5e1;display:flex;flex-direction:column;gap:10px;font-size:0.92rem;">' +
           '<li><strong style="color:#fff;">40% ' + (isEn ? "Skill & Trade Fit:" : "تطابق المهارة والتخصص:") + '</strong> ' + (isEn ? "Exact role and related industrial equipment experience." : "مطابقة التخصص الأساسي والخبرة على الماكينات المشابهة.") + '</li>' +
-          '<li><strong style="color:#fff;">25% ' + (isEn ? "Geographic Proximity:" : "القرب الجغرافي:") + '</strong> ' + (isEn ? "Same industrial zone and short commute distance (km)." : "الأولوية للعمال داخل نفس المنطقة الصناعية أو نطاق ≤ 10 كم.") + '</li>' +
+          '<li><strong style="color:#fff;">25% ' + (isEn ? "Geographic Proximity:" : "القرب الجغرافي:") + '</strong> ' + (isEn ? "Same industrial zone and short commute distance (km)." : "الأولوية للعمال داخل نفس المركز أو نطاق ≤ 10 كم.") + '</li>' +
           '<li><strong style="color:#fff;">20% ' + (isEn ? "Experience Level:" : "سنوات الخبرة:") + '</strong> ' + (isEn ? "Matching entry, mid-level, or senior technician years." : "تطابق سنوات الخبرة العملية مع متطلبات خط الإنتاج.") + '</li>' +
           '<li><strong style="color:#fff;">15% ' + (isEn ? "Availability & Verification:" : "التفرغ والتحقق:") + '</strong> ' + (isEn ? "Matching shift readiness and verified national ID status." : "التفرغ الفوري للوردية وامتلاك شارة التحقق من الهوية.") + '</li>' +
         '</ul>' +

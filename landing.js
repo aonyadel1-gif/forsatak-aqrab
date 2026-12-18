@@ -21,7 +21,7 @@ window.FA.renderLandingView = function () {
       '<div class="hero-grid-pattern"></div>' +
       '<div class="container hero-stack">' +
         '<span class="hero-pill"><span class="pulse-dot"></span>' +
-          (isEn ? "An Egyptian site connecting factories with workers · free for workers" : "موقع مصري بيربط المصانع بالعمال • مجاني للعمال") +
+          (isEn ? "Sohag first · factories and workers in the same governorate · free for workers" : "سوهاج الأول • مصانع وعمال في نفس المحافظة • مجاني للعمال") +
         '</span>' +
         '<h1 class="hero-title hero-title-plain">' +
           (isEn ? 'Your factory needs workers? Or you need a job near home?'
@@ -71,7 +71,7 @@ window.FA.renderLandingView = function () {
               '</div>' +
               '<ol class="mini-steps">' +
                 '<li><span class="mini-num">1</span><span>' + (isEn ? "Your name, mobile number and a photo of your ID card." : "اسمك ورقم تليفونك وصورة بطاقة الرقم القومي.") + '</span></li>' +
-                '<li><span class="mini-num">2</span><span>' + (isEn ? "Where you live and the nearest industrial zone." : "مكان سكنك وأقرب منطقة صناعية ليك.") + '</span></li>' +
+                '<li><span class="mini-num">2</span><span>' + (isEn ? "Where you live in Sohag and the nearest industrial zone." : "مكان سكنك في سوهاج وأقرب منطقة صناعية ليك.") + '</span></li>' +
                 '<li><span class="mini-num">3</span><span>' + (isEn ? "Your trade and experience, then apply to a job with one click." : "صنعتك وسنين خبرتك، وبعدها قدّم على أي وظيفة بضغطة واحدة.") + '</span></li>' +
               '</ol>' +
               '<button type="button" class="btn btn-amber btn-lg btn-block" data-nav="worker">' +
@@ -126,7 +126,7 @@ window.FA.renderLandingView = function () {
         '</div>' +
         '<div class="btn-row" style="justify-content:center;margin-top:22px;">' +
           '<button type="button" class="btn btn-outline" data-nav="jobs">' + (isEn ? "All open jobs" : "كل الوظائف المتاحة") + '</button>' +
-          '<button type="button" class="btn btn-outline" data-nav="governorates">' + (isEn ? "Jobs by governorate" : "الوظائف حسب المحافظة") + '</button>' +
+          '<button type="button" class="btn btn-outline" data-nav="governorates">' + (isEn ? "Jobs by markaz" : "الوظائف حسب المركز") + '</button>' +
         '</div>' +
       '</div>' +
     '</section>';
@@ -134,12 +134,12 @@ window.FA.renderLandingView = function () {
   /* ---------------- 3. what we check (trust, in plain words) ---------------- */
   var trustItems = isEn ? [
     { icon: "shield", title: "The worker's identity", text: "We look at the national ID card (front and back) and a personal photo, and make sure the ID number is registered only once." },
-    { icon: "pin", title: "Where the worker lives", text: "Governorate, nearest industrial zone and a map pin, so the factory knows the worker is really nearby." },
+    { icon: "pin", title: "Where the worker lives", text: "His markaz inside Sohag, the nearest industrial zone and a map pin, so the factory knows the worker is really nearby." },
     { icon: "userCheck", title: "The worker's experience", text: "Years of experience, the last factory, and a certificate or a short video of him doing the work." },
     { icon: "factory", title: "The factory itself", text: "Commercial registry, tax card and the factory address, checked before the request is shown to workers." }
   ] : [
     { icon: "shield", title: "هوية العامل", text: "بنشوف بطاقة الرقم القومي (وش وضهر) وصورة شخصية، ونتأكد إن الرقم مسجّل مرة واحدة بس." },
-    { icon: "pin", title: "العامل ساكن فين", text: "المحافظة وأقرب منطقة صناعية وتثبيت على الخريطة، عشان المصنع يتأكد إن العامل قريب فعلاً." },
+    { icon: "pin", title: "العامل ساكن فين", text: "المركز بتاعه جوه سوهاج وأقرب منطقة صناعية وتثبيت على الخريطة، عشان المصنع يتأكد إن العامل قريب فعلاً." },
     { icon: "userCheck", title: "خبرة العامل", text: "سنين الخبرة وآخر مصنع اشتغل فيه، وشهادة خبرة أو فيديو قصير وهو بيشتغل." },
     { icon: "factory", title: "المصنع نفسه", text: "السجل التجاري والبطاقة الضريبية وعنوان المصنع، بتتراجع قبل ما الطلب يظهر للعمال." }
   ];

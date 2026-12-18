@@ -4,7 +4,7 @@
 window.FA = window.FA || {};
 
 (function () {
-  var STORAGE_KEY = "forsatak_aqrab_state_v2";
+  var STORAGE_KEY = "forsatak_aqrab_state_v3";
   var listeners = [];
 
   function emptyWorkerDraft() {
@@ -16,7 +16,7 @@ window.FA = window.FA || {};
       selfie: null, liveness: false,
       birthDate: "", gender: "male", military: "not_applicable",
       /* 2 location & availability */
-      govId: "sharqia", zoneId: "10th_ramadan", city: "", landmark: "",
+      govId: "sohag", zoneId: "sohag_city", city: "", landmark: "",
       gpsLat: null, gpsLng: null, gpsCaptured: false,
       availability: "immediate",
       /* 3 trade */
@@ -33,10 +33,10 @@ window.FA = window.FA || {};
 
   function emptyFactoryProfile() {
     return {
-      nameAr: "مصنع النيل للصناعات الهندسية والتعبئة",
-      nameEn: "Nile Engineering & Packaging Industries",
-      zoneId: "10th_ramadan",
-      govId: "sharqia",
+      nameAr: "مصنع سوهاج للصناعات الهندسية والتعبئة",
+      nameEn: "Sohag Engineering & Packaging Industries",
+      zoneId: "sohag_city",
+      govId: "sohag",
       planAr: "الاشتراك الشهري الأساسي",
       planEn: "Monthly Basic Subscription",
       hrLeadAr: "أ. كريم عبد الرحمن — مدير الموارد البشرية",
@@ -77,7 +77,7 @@ window.FA = window.FA || {};
       startupApplications: [],
       selectedRequestId: window.FA.data.initialRequests[0].id,
       filters: { search: "", zoneId: "all", maxDistanceKm: "all", shiftId: "all", verifiedOnly: false, sortBy: "match" },
-      jobFilters: { govId: "all", roleId: "all", shiftId: "all", minSalary: "all", search: "" },
+      jobFilters: { zoneId: "all", roleId: "all", shiftId: "all", minSalary: "all", search: "" },
       workerOnboarding: { step: 1, errors: [], draft: emptyWorkerDraft(), submittedWorkerId: null, certificate: null },
       lastOtp: "",
       /* post-placement follow-up */
@@ -125,7 +125,7 @@ window.FA = window.FA || {};
     if (!item) return id;
     return lang === "en" ? item.en : item.ar;
   }
-  function getZoneLabel(zoneId) { return pick(window.FA.data.zones, zoneId, state.lang); }
+  function getZoneLabel(zoneId) { return pick(window.FA.data.markaz, zoneId, state.lang); }
   function getRoleLabel(roleId) {
     return pick(window.FA.data.roles.concat(window.FA.spec.extraRoles), roleId, state.lang);
   }
@@ -173,7 +173,7 @@ window.FA = window.FA || {};
       }
     }
     if (step === 2) {
-      req("govId", "اختر المحافظة.", "Select the governorate.");
+      req("zoneId", "اختر المركز.", "Select the markaz.");
       req("city", "أدخل المدينة أو الحي.", "Enter the city or district.");
       req("landmark", "أدخل أقرب معلم أو عنوان تفصيلي.", "Enter the nearest landmark or detailed address.");
       if (!d.gpsCaptured) errs.push({ field: "gps", msg: isEn ? "Capture your GPS location (simulated in this demo)." : "ثبّت موقعك عبر GPS (محاكاة في هذا العرض)." });
@@ -275,8 +275,8 @@ window.FA = window.FA || {};
     var s = 0;
     if (draft.roleId === job.roleId) s += 40;
     else if (["packaging", "prod_operator", "food_proc"].indexOf(draft.roleId) !== -1 && ["packaging", "prod_operator", "food_proc"].indexOf(job.roleId) !== -1) s += 22;
-    if (draft.govId === job.govId) s += 20;
-    else if (draft.zoneId === job.zoneId) s += 14;
+    if (draft.zoneId === job.zoneId) s += 20;
+    else if (draft.govId === job.govId) s += 14;
     if (Number(draft.experienceYears) >= 2) s += 20;
     else s += 10;
     if (draft.availability === "immediate") s += 12;
@@ -851,7 +851,8 @@ window.FA = window.FA || {};
         id: "STA-" + (200 + state.startupApplications.length + 1),
         name: payload.name,
         owner: payload.owner,
-        govId: payload.govId,
+        govId: "sohag",
+        zoneId: payload.zoneId,
         scope: payload.scope,
         idProof: !!payload.idProof,
         locationProof: !!payload.locationProof,
