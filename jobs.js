@@ -87,8 +87,8 @@ window.FA.renderJobsView = function () {
 
   var notice = profileReady ? "" :
     '<div class="alert alert-info"><span>' + (isEn
-      ? "Before you apply: register your profile first. It takes 5 short steps and about 5 minutes, and it is free."
-      : "قبل ما تقدّم: سجّل ملفك الأول. 5 خطوات قصيرة وحوالي 5 دقايق، ومجاني بالكامل.") + '</span>' +
+      ? "Before you apply: register your profile first. One short page, about 3 minutes, and it is free."
+      : "قبل ما تقدّم: سجّل ملفك الأول. صفحة واحدة وحوالي 3 دقايق، ومجاني بالكامل.") + '</span>' +
       '<button type="button" class="btn btn-sm btn-primary" data-nav="worker">' + (isEn ? "Register my profile" : "سجّل ملفي دلوقتي") + '</button></div>';
 
   /* One tap from anywhere in the worker's area to the job he is in now. */
