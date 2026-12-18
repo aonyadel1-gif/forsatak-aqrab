@@ -98,6 +98,8 @@ window.FA = window.FA || {};
       case "landing": main.innerHTML = window.FA.renderLandingView(); break;
       case "about": main.innerHTML = window.FA.renderAboutView(); break;
       case "trust": main.innerHTML = window.FA.renderTrustView(); break;
+      case "numbers": main.innerHTML = window.FA.renderNumbersView(); break;
+      case "admin": main.innerHTML = window.FA.renderAdminView(); break;
       case "bmc": main.innerHTML = window.FA.renderBmcSection(true); break;
       case "factory": main.innerHTML = window.FA.renderFactoryPortal(); break;
       case "worker": main.innerHTML = window.FA.renderWorkerFlow(); break;
@@ -348,10 +350,34 @@ window.FA = window.FA || {};
       return;
     }
 
+    if (t.closest('[data-action="start-worker-trial"]')) {
+      store.startWorkerTrial();
+      store.setView("worker");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+
+    if (t.closest('[data-action="exit-worker-trial"]')) {
+      store.exitWorkerTrial();
+      store.setView("landing");
+      return;
+    }
+
+    if (t.closest('[data-action="admin-lock"]')) {
+      store.setAdminOpen(false);
+      toast(isEn() ? "Closed." : "اتقفلت.");
+      return;
+    }
+
     if (t.closest('[data-action="submit-worker"]')) {
-      var w = store.submitWorkerProfile();
+      var trialNow = !!store.getState().workerOnboarding.draft.trial;
+      var w = store.submitWorkerProfile(trialNow);
       if (w) window.scrollTo({ top: 0, behavior: "smooth" });
-      toast(w ? (isEn() ? "Profile saved and matched." : "تم حفظ الملف وتشغيل المطابقة.") : (isEn() ? "Fix the highlighted fields first." : "يرجى تصحيح الحقول المحددة أولاً."));
+      toast(w
+        ? (trialNow
+            ? (isEn() ? "Trial: these matches are examples, nothing was saved." : "تجربة: المصانع دي أمثلة، ومفيش حاجة اتحفظت.")
+            : (isEn() ? "Profile saved and matched." : "تم حفظ الملف وتشغيل المطابقة."))
+        : (isEn() ? "Fix the highlighted fields first." : "يرجى تصحيح الحقول المحددة أولاً."));
       return;
     }
 
@@ -859,6 +885,16 @@ window.FA = window.FA || {};
       return;
     }
 
+    if (form.id === "admin-gate") {
+      var acode = String(new FormData(form).get("code") || "").trim();
+      if (acode === "2026") {
+        store.setAdminOpen(true);
+      } else {
+        toast(isEn() ? "Wrong code — the demo code is 2026." : "الكود غلط — كود العرض التجريبي 2026.");
+      }
+      return;
+    }
+
     if (form.id === "exchange-form") {
       var efd = new FormData(form);
       if (!efd.get("surplus") || !efd.get("period")) { toast(en ? "Fill the required fields." : "أكمل الحقول الإلزامية."); return; }
@@ -888,12 +924,18 @@ window.FA = window.FA || {};
 
   /* Deep links: #trust, #worker, #jobs … open that view straight away, so a
      link can be sent to someone instead of telling them where to click. */
-  var HASH_VIEWS = ["landing", "about", "trust", "bmc", "factory", "worker", "jobs",
+  var HASH_VIEWS = ["landing", "about", "trust", "bmc", "factory", "worker", "jobs", "numbers", "admin",
     "governorates", "idverify", "training", "support", "accessibility", "exchange", "startups"];
   var hashView = (location.hash || "").replace(/^#/, "");
   /* A cold visit starts on the home page: the last view is not carried over,
      and a #hash in the link still opens that page directly. */
-  store.setView(hashView && HASH_VIEWS.indexOf(hashView) > -1 ? hashView : "landing");
+  if (hashView === "trial") {
+    /* a link a judge can be sent: opens the four steps already filled */
+    store.startWorkerTrial();
+    store.setView("worker");
+  } else {
+    store.setView(hashView && HASH_VIEWS.indexOf(hashView) > -1 ? hashView : "landing");
+  }
   window.addEventListener("hashchange", function () {
     var v = (location.hash || "").replace(/^#/, "");
     if (v && HASH_VIEWS.indexOf(v) > -1) store.setView(v);

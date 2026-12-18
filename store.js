@@ -5,7 +5,7 @@ window.FA = window.FA || {};
 
 (function () {
   var STORAGE_KEY = "forsatak_aqrab_state_v3";
-  var listeners = [];
+  var TRIAL_CARD = "data:image/png;base64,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";  var listeners = [];
 
   function emptyWorkerDraft() {
     return {
@@ -32,6 +32,8 @@ window.FA = window.FA || {};
       /* 4 expectations */
       expectedSalary: "", acceptShifts: true, healthNotes: "",
       declared: false,
+      /* trial: the judge walk-through — prefilled, never saved */
+      trial: false,
       /* legacy fields used by matching */
       shiftId: "morning", availableNow: true
     };
@@ -87,6 +89,7 @@ window.FA = window.FA || {};
       jobFilters: { zoneId: "all", roleId: "all", shiftId: "all", minSalary: "all", search: "" },
       workerOnboarding: { step: 1, errors: [], draft: emptyWorkerDraft(), submittedWorkerId: null, certificate: null },
       lastOtp: "",
+      adminOpen: false,
       /* post-placement follow-up */
       placements: window.FA.follow.seedPlacements(),
       activeWorkerId: "W-206",
@@ -640,7 +643,7 @@ window.FA = window.FA || {};
       notify();
       return true;
     },
-    submitWorkerProfile: function () {
+    submitWorkerProfile: function (previewOnly) {
       var errs = validateWorkerForm(state.workerOnboarding.draft);
       if (errs.length) { state.workerOnboarding.errors = errs; notify(); return null; }
       var d = state.workerOnboarding.draft;
@@ -702,12 +705,67 @@ window.FA = window.FA || {};
         certificate: d.certificate,
         skillVideo: d.skillVideo
       };
+      if (previewOnly) {
+        /* the trial: show the matches, save nothing */
+        workerObj.id = "TRIAL";
+        state.workerOnboarding.trialPreview = workerObj;
+        state.workerOnboarding.submittedWorkerId = null;
+        state.workerOnboarding.errors = [];
+        notify();
+        return workerObj;
+      }
       state.workers.unshift(workerObj);
       state.workerOnboarding.submittedWorkerId = newId;
       state.activeWorkerId = newId;
       state.workerOnboarding.step = 5;
       notify();
       return workerObj;
+    },
+    startWorkerTrial: function () {
+      var sample = {
+        trial: true,
+        nameAr: "عامل تجريبي من سوهاج",
+        nameEn: "Demo worker from Sohag",
+        phone: "01000000000",
+        phoneOtpSent: true,
+        phoneVerified: true,
+        nationalId: "29905120101234",
+        idFront: TRIAL_CARD,
+        idBack: TRIAL_CARD,
+        idChecked: true,
+        selfie: null,
+        liveness: true,
+        cardAddress: "سوهاج — سوهاج (المدينة)",
+        sameAsCard: "yes",
+        govId: "sohag",
+        zoneId: "sohag_city",
+        city: "",
+        roleId: "prod_operator",
+        experienceYears: 3,
+        shiftId: "morning",
+        availability: "immediate",
+        availableNow: true,
+        declared: true,
+        idOcr: { status: "done", confidence: 92, readAt: new Date().toISOString().slice(0, 10) }
+      };
+      var d = emptyWorkerDraft();
+      Object.keys(sample).forEach(function (k) { d[k] = sample[k]; });
+      state.workerOnboarding = {
+        step: 1, errors: [], draft: d, submittedWorkerId: null,
+        trialPreview: null, certificate: null
+      };
+      notify();
+    },
+    exitWorkerTrial: function () {
+      state.workerOnboarding = {
+        step: 1, errors: [], draft: emptyWorkerDraft(), submittedWorkerId: null,
+        trialPreview: null, certificate: null
+      };
+      notify();
+    },
+    setAdminOpen: function (open) {
+      state.adminOpen = !!open;
+      notify();
     },
     resetWorkerOnboarding: function () {
       state.workerOnboarding = buildDefaultState().workerOnboarding;

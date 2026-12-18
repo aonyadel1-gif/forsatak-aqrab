@@ -58,6 +58,7 @@ window.FA.renderLandingView = function () {
           '<div class="hero-stat"><strong data-count="' + nums.workers + '">' + nums.workers + '</strong><span>' + (isEn ? "registered workers" : "عامل مسجّل") + '</span></div>' +
           '<div class="hero-stat"><strong data-count="' + nums.zones + '">' + nums.zones + '</strong><span>' + (isEn ? "industrial areas" : "منطقة صناعية") + '</span></div>' +
         '</div>' +
+        '<span class="stats-demo-tag">' + (isEn ? "demo figures — sample data, not a live count" : "أرقام تجريبية — بيانات أمثلة، مش إحصاء حقيقي") + '</span>' +
         '<div class="start-here" id="start-here">' +
           '<div class="start-here-head">' +
             '<h2>' + (isEn ? "Start here — pick who you are" : "ابدأ من هنا — اختار أنت مين") + '</h2>' +
@@ -111,6 +112,11 @@ window.FA.renderLandingView = function () {
             '</article>' +
 
           '</div>' +
+          '<div class="trial-row">' +
+            '<button type="button" class="btn btn-outline-light btn-sm" data-action="start-worker-trial">' +
+              (isEn ? "Try as a worker — no sign-up" : "جرّب كعامل من غير تسجيل") + '</button>' +
+            '<span class="muted-sm">' + (isEn ? "Sample data, nothing saved" : "بيانات أمثلة، ومفيش حاجة بتتحفظ") + '</span>' +
+          '</div>' +
           '<p class="start-here-foot">' +
             (isEn
               ? "No account and no password needed to look around: factory owner → the green button, looking for work → the orange one."
@@ -135,13 +141,16 @@ window.FA.renderLandingView = function () {
           '</div>' +
           '<button type="button" class="btn btn-outline btn-sm" data-nav="jobs">' + (isEn ? "All jobs" : "كل الوظائف") + '</button>' +
         '</div>' +
+        window.FA.demoNote(isEn, isEn
+          ? "Demo listings: the jobs and the “verified” badges below are examples built into the demo, not live vacancies."
+          : 'إعلانات تجريبية: الوظائف وشارات «موثّق» اللي تحت أمثلة جوه النسخة، مش وظائف حقيقية متاحة.') +
         '<div class="jobs-grid" data-stagger>' +
           jobs.map(function (j) {
             return '<article class="job-card job-card-simple" data-spot>' +
               '<div class="job-head">' +
                 '<div><h3 class="job-title">' + store.getRoleLabel(j.roleId) + '</h3>' +
                 '<div class="job-factory">' + (isEn ? j.factoryEn : j.factoryAr) + '</div></div>' +
-                (j.verified ? '<span class="badge badge-emerald">' + (isEn ? "Verified" : "موثّق") + '</span>' : '') +
+                (j.verified ? '<span class="badge badge-emerald">' + (isEn ? "Verified · sample" : "موثّق · مثال") + '</span>' : '') +
               '</div>' +
               '<div class="job-facts">' +
                 '<div><span>' + (isEn ? "Pay" : "الأجر") + '</span><strong>' + Number(j.salary).toLocaleString("en-US") +

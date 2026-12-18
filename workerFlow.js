@@ -88,7 +88,8 @@ window.FA.renderWorkerFlow = function () {
   var roles = data.roles.concat(spec.extraRoles);
   var submitted = wo.submittedWorkerId
     ? state.workers.find(function (w) { return w.id === wo.submittedWorkerId; })
-    : null;
+    : (wo.trialPreview || null);
+  var isTrial = !!(wo.draft && wo.draft.trial) || (submitted && submitted.id === "TRIAL");
 
   function fg(label, required, inner, field, hint, optText) {
     var mark = optText ? '<span class="opt-mark">' + optText + '</span>' : v.reqMark(required, isEn);
@@ -195,7 +196,9 @@ window.FA.renderWorkerFlow = function () {
         '<button type="button" class="btn btn-primary" data-nav="jobs">' + (isEn ? "Browse open jobs" : "تصفح الوظائف المتاحة") + '</button>' +
         '<button type="button" class="btn btn-outline" data-action="go-my-work">' + (isEn ? "My job & follow-up" : "شغلي ومتابعتي") + '</button>' +
         '<button type="button" class="btn btn-outline" data-nav="factory">' + (isEn ? "See yourself in the factory portal" : "شاهد ملفك في بوابة المصانع") + '</button>' +
-        '<button type="button" class="btn btn-ghost" data-action="reset-worker-flow">' + (isEn ? "Register another worker" : "تسجيل عامل آخر") + '</button>' +
+        (isTrial
+          ? '<button type="button" class="btn btn-ghost" data-action="exit-worker-trial">' + (isEn ? "End the trial" : "اخلص التجربة") + '</button>'
+          : '<button type="button" class="btn btn-ghost" data-action="reset-worker-flow">' + (isEn ? "Register another worker" : "تسجيل عامل آخر") + '</button>') +
       '</div>' +
     '</div></section>';
   }
@@ -206,6 +209,9 @@ window.FA.renderWorkerFlow = function () {
   var sec1 = sec("١", isEn ? "Your ID card" : "بطاقتك",
     isEn ? "Two photos of the card, front and back. We read your name, your ID number and your address from it, so you do not type them."
          : "صورتين للبطاقة، الوش والظهر. إحنا بنقرا منها اسمك ورقمك القومي وعنوانك، فمش محتاج تكتبهم.",
+    window.FA.demoNote(isEn, isEn
+      ? "Demo: nothing is uploaded to a server. The card photo stays on this phone, and every check step is simulated."
+      : 'نسخة تجريبية: مفيش حاجة بتترفع على سيرفر. صورة البطاقة بتفضل على الموبايل ده، وكل خطوة تحقق محاكاة.') +
     '<div class="grid-2" style="gap:14px;">' +
       v.upload({
         isEn: isEn, id: "w-id-front", name: "idFront", value: d.idFront,
@@ -309,7 +315,7 @@ window.FA.renderWorkerFlow = function () {
       '</div>' +
       (d.phoneVerified
         ? '<div class="step-actions" style="justify-content:flex-start;">' +
-            '<button type="button" class="btn btn-primary btn-lg" data-action="submit-worker">' + (isEn ? "Save my profile" : "سجّل ملفي") + '</button>' +
+            '<button type="button" class="btn btn-primary btn-lg" data-action="submit-worker">' + (isTrial ? (isEn ? "Show the matching factories (trial)" : "شوف المصانع المناسبة (تجربة)") : (isEn ? "Save my profile" : "سجّل ملفي")) + '</button>' +
           '</div>'
         : '<p class="form-hint" style="margin:8px 0 0;">' + (isEn ? "The moment the code is confirmed the profile is saved — no button after that." : "أول ما تأكد الكود، ملفك بيتسجل على طول — مفيش زرار بعد كده.") + '</p>') +
     '</div>'
@@ -361,6 +367,11 @@ window.FA.renderWorkerFlow = function () {
           ? "About 2 minutes. What you write reaches the factories near you in Sohag, and it costs you nothing."
           : "حوالي دقيقتين. اللي بتكتبه بيوصل للمصانع القريبة منك في سوهاج، ومجاني عليك.") + '</p>' +
       '</div>' +
+      (isTrial
+        ? window.FA.demoNote(isEn, isEn
+            ? "Trial run: the four steps are filled with sample data, and nothing is saved. Leave when you have seen the matches."
+            : 'تجربة: الخطوات الأربعة مليانة ببيانات أمثلة، ومفيش حاجة بتتحفظ. اخرج براحتك بعد ما تشوف المصانع.', "strong")
+        : "") +
       '<div class="worker-intro-side">' +
         '<span class="badge badge-teal">' + (isEn ? "Four steps" : "٤ خطوات") + '</span>' +
         '<strong>' + (isEn ? "The number is the last step" : "الرقم آخر خطوة") + '</strong>' +
