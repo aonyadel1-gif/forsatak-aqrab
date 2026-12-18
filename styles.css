@@ -2477,3 +2477,15 @@ button {
   .btn:hover, .job-card:hover, .candidate-card:hover, .gov-tile:hover, .pricing-card:hover,
   .process-step:hover, .portal-start-step:hover, .card-hover:hover { transform: none; }
 }
+
+/* ===== Previous-work block in the one-page worker form (optional, light) ===== */
+.pw-rows { display: flex; flex-direction: column; gap: 8px; }
+.pw-row { display: grid; grid-template-columns: 1.5fr 0.7fr 0.9fr auto; gap: 8px; align-items: center; }
+.pw-row .form-control { min-width: 0; }
+.pw-add { margin-top: 10px; }
+.pw-del { color: var(--text-secondary); }
+@media (max-width: 560px) {
+  .pw-row { grid-template-columns: 1fr 1fr; }
+  .pw-row > select:first-child { grid-column: 1 / -1; }
+  .pw-row > .pw-del { grid-column: 1 / -1; justify-self: start; }
+}

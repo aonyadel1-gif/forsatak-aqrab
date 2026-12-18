@@ -21,13 +21,15 @@ window.FA = window.FA || {};
       availability: "immediate",
       /* 3 trade */
       roleId: "prod_operator", experienceYears: 3, lastFactory: "",
+      /* 4 previous work (optional) */
+      prevWorkPlaces: "", prevFields: [{ roleId: "", years: "", unit: "years" }],
       leaveReason: "salary", skillsInput: "", referenceName: "", referencePhone: "",
       certificate: null, skillVideo: null, skillTestPassed: false,
       /* 4 expectations */
       expectedSalary: "", acceptShifts: true, healthNotes: "",
       declared: false,
       /* legacy fields used by matching */
-      distanceKm: 4.5, shiftId: "morning", availableNow: true
+      shiftId: "morning", availableNow: true
     };
   }
 
@@ -250,6 +252,46 @@ window.FA = window.FA || {};
   }
 
   /* ---------------- matching ---------------- */
+
+  /* ---- distance, worked out by the platform (never typed by a person) ---- */
+  var MARKAZ_COORDS = (window.FA && window.FA.data && window.FA.data.markazCoords) || {};
+  var INDUSTRIAL_ZONE = (window.FA && window.FA.data && window.FA.data.industrialZone) || [26.5760, 31.7180];
+
+  function haversineKm(a, b) {
+    var R = 6371, toRad = Math.PI / 180;
+    var dLat = (b[0] - a[0]) * toRad;
+    var dLng = (b[1] - a[1]) * toRad;
+    var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(a[0] * toRad) * Math.cos(b[0] * toRad) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    return Math.round(2 * R * Math.asin(Math.min(1, Math.sqrt(h))) * 10) / 10;
+  }
+
+  function pointFor(lat, lng, zoneId) {
+    if (typeof lat === "number" && typeof lng === "number" && !isNaN(lat) && !isNaN(lng)) return [lat, lng];
+    return MARKAZ_COORDS[zoneId] || null;
+  }
+
+  /* From the worker's pinned location (or his markaz centre) to the other end:
+     the request's own pinned factory if it has one, else the factory viewing,
+     else the industrial zone. Returns null when there is nothing to measure from. */
+  function distanceKmFor(worker, request) {
+    if (!worker) return null;
+    var a = pointFor(worker.gpsLat, worker.gpsLng, worker.zoneId);
+    if (!a) return null;
+    var b = null;
+    if (request) b = pointFor(request.gpsLat, request.gpsLng, request.zoneId);
+    if (!b && state.factoryProfile) b = pointFor(state.factoryProfile.gpsLat, state.factoryProfile.gpsLng, state.factoryProfile.zoneId);
+    if (!b) b = INDUSTRIAL_ZONE;
+    return haversineKm(a, b);
+  }
+
+  function formatDistance(worker, isEn, request) {
+    var km = distanceKmFor(worker, request);
+    if (km === null) return getZoneLabel(worker.zoneId);
+    if (km < 0.5) return isEn ? "Same markaz" : "نفس المركز";
+    return km.toLocaleString("en-US") + (isEn ? " km" : " كم");
+  }
+
   function calculateMatch(worker, request) {
     if (!request) return { score: worker.verified ? 84 : 68, skillFit: true, proximityFit: true };
     var relatedRoles = {
@@ -271,7 +313,8 @@ window.FA = window.FA || {};
     else if ((relatedRoles[request.roleId] || []).indexOf(worker.roleId) !== -1) skillScore = 26;
 
     var proxScore = 6;
-    var dist = Number(worker.distanceKm) || 10;
+    var dist = distanceKmFor(worker, request);
+    if (dist === null) dist = Number(worker.distanceKm) || 10;
     if (worker.zoneId === request.zoneId) proxScore = dist <= 5 ? 25 : dist <= 10 ? 22 : 18;
     else if (dist <= 15) proxScore = 14;
     else proxScore = 8;
@@ -434,6 +477,8 @@ window.FA = window.FA || {};
     getAvailabilityLabel: getAvailabilityLabel,
     getNeedReasonLabel: getNeedReasonLabel,
     calculateMatch: calculateMatch,
+    distanceKmFor: distanceKmFor,
+    formatDistance: formatDistance,
     scoreJob: scoreJob,
     validateWorkerStep: validateWorkerStep,
     validateWorkerForm: validateWorkerForm,
@@ -473,6 +518,18 @@ window.FA = window.FA || {};
       state.workerOnboarding.draft = Object.assign({}, state.workerOnboarding.draft, patch);
       notify();
     },
+    addPrevField: function () {
+      var d = state.workerOnboarding.draft;
+      if (!Array.isArray(d.prevFields)) d.prevFields = [];
+      d.prevFields.push({ roleId: "", years: "", unit: "years" });
+      notify();
+    },
+    removePrevField: function (index) {
+      var d = state.workerOnboarding.draft;
+      if (!Array.isArray(d.prevFields) || d.prevFields.length <= 1) return;
+      d.prevFields.splice(index, 1);
+      notify();
+    },
     setWorkerStep: function (step) {
       if (step > state.workerOnboarding.step) {
         var errs = validateWorkerStep(state.workerOnboarding.step, state.workerOnboarding.draft);
@@ -499,9 +556,20 @@ window.FA = window.FA || {};
         skillsAr: parsedSkills,
         skillsEn: parsedSkills,
         experienceYears: Number(d.experienceYears) || 0,
+        prevWorkPlaces: String(d.prevWorkPlaces || "").trim(),
+        prevFields: (Array.isArray(d.prevFields) ? d.prevFields : [])
+          .filter(function (r) { return !!(r && r.roleId); })
+          .map(function (r) {
+            return { roleId: r.roleId, years: Number(r.years) || 0, unit: r.unit === "months" ? "months" : "years" };
+          }),
         zoneId: d.zoneId,
         govId: d.govId,
-        distanceKm: Number(d.distanceKm) || 4.5,
+        gpsLat: typeof d.gpsLat === "number" ? d.gpsLat : null,
+        gpsLng: typeof d.gpsLng === "number" ? d.gpsLng : null,
+        distanceKm: (function () {
+          var p = pointFor(d.gpsLat, d.gpsLng, d.zoneId);
+          return p ? haversineKm(p, INDUSTRIAL_ZONE) : null;
+        })(),
         shiftId: d.shiftId,
         availability: d.availability,
         availableNow: d.availability === "immediate",

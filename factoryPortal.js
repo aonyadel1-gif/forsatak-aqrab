@@ -230,7 +230,10 @@ function renderMatchingTab(state, activeReq, isEn) {
     if (f.verifiedOnly && !w.verified) return false;
     if (f.zoneId !== "all" && w.zoneId !== f.zoneId) return false;
     if (f.shiftId !== "all" && w.shiftId !== f.shiftId) return false;
-    if (f.maxDistanceKm !== "all" && Number(w.distanceKm) > Number(f.maxDistanceKm)) return false;
+    if (f.maxDistanceKm !== "all") {
+      var wDist = store.distanceKmFor(w);
+      if (wDist !== null && wDist > Number(f.maxDistanceKm)) return false;
+    }
     if (f.search && f.search.trim()) {
       var q = f.search.trim().toLowerCase();
       var hay = [
@@ -247,7 +250,10 @@ function renderMatchingTab(state, activeReq, isEn) {
 
   // Sort
   filtered.sort(function (a, b) {
-    if (f.sortBy === "distance") return a.worker.distanceKm - b.worker.distanceKm;
+    if (f.sortBy === "distance") {
+      var da = store.distanceKmFor(a.worker), db = store.distanceKmFor(b.worker);
+      return (da === null ? 1e9 : da) - (db === null ? 1e9 : db);
+    }
     if (f.sortBy === "experience") return b.worker.experienceYears - a.worker.experienceYears;
     return b.match.score - a.match.score;
   });
@@ -330,6 +336,7 @@ function renderMatchingTab(state, activeReq, isEn) {
           var w = item.worker;
           var score = item.match.score;
           var stageMeta = getStageMeta(item.stage, isEn);
+          var wDist = store.distanceKmFor(w);
           var initials = (isEn ? w.nameEn : w.nameAr).split(" ").slice(0, 2).map(function (p) { return p[0]; }).join("");
           var skills = isEn ? w.skillsEn : w.skillsAr;
           return (
@@ -355,8 +362,11 @@ function renderMatchingTab(state, activeReq, isEn) {
               '</div>' +
 
               '<div class="meta-chips">' +
-                '<span class="meta-chip">📍 ' + w.distanceKm + ' ' + (isEn ? "km" : "كم") + ' — ' + store.getZoneLabel(w.zoneId) + '</span>' +
+                '<span class="meta-chip">📍 ' + (wDist === null ? store.getZoneLabel(w.zoneId) : store.formatDistance(w, isEn) + ' — ' + store.getZoneLabel(w.zoneId)) + '</span>' +
                 '<span class="meta-chip">🛠 ' + w.experienceYears + ' ' + (isEn ? "yrs exp" : "سنوات خبرة") + '</span>' +
+                (w.prevWorkPlaces
+                  ? '<span class="meta-chip">🏭 ' + (isEn ? "Worked before: " : "اشتغل قبل كدا: ") + String(w.prevWorkPlaces).replace(/[<>&"]/g, "") + '</span>'
+                  : '') +
                 '<span class="meta-chip">🕒 ' + store.getShiftLabel(w.shiftId) + '</span>' +
                 (w.availableNow ? '<span class="badge badge-teal">' + (isEn ? "Available Now" : "متاح فوراً") + '</span>' : '') +
               '</div>' +
@@ -565,7 +575,7 @@ function renderPipelineTab(state, activeReq, isEn) {
                     return (
                       '<div class="pipeline-mini-card">' +
                         '<div style="font-weight:800;font-size:0.9rem;">' + (isEn ? w.nameEn : w.nameAr) + '</div>' +
-                        '<div style="font-size:0.78rem;color:var(--text-secondary);margin:3px 0 8px;">' + store.getRoleLabel(w.roleId) + ' • ' + w.distanceKm + ' ' + (isEn ? "km" : "كم") + '</div>' +
+                        '<div style="font-size:0.78rem;color:var(--text-secondary);margin:3px 0 8px;">' + store.getRoleLabel(w.roleId) + ' • ' + store.formatDistance(w, isEn) + '</div>' +
                         (nextStage
                           ? '<button type="button" class="btn btn-sm btn-outline" style="width:100%;" data-pipeline-action="' + nextStage + '" data-worker-id="' + w.id + '">' + nextLabel + '</button>'
                           : followUpBtn(w.id, activeReq && activeReq.id, isEn, true)) +

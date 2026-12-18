@@ -20,6 +20,24 @@ window.FA.data = {
     { id: "el_osairat", ar: "العسيرات", en: "El Osairat" }
   ],
 
+  /* Approximate centres of each markaz, and the Sohag industrial zone (El Kawthar).
+     Used to work out the distance ourselves — nobody is asked to type a distance. */
+  markazCoords: {
+    sohag_city: [26.5591, 31.6948],
+    akhmim: [26.5633, 31.7453],
+    girga: [26.3364, 31.8916],
+    tahta: [26.7695, 31.5016],
+    tama: [26.9089, 31.3497],
+    el_mansha: [26.4770, 31.8030],
+    el_balyana: [26.2361, 32.0036],
+    el_maragha: [26.7000, 31.6000],
+    saqultah: [26.3530, 31.8120],
+    juhayna: [26.6740, 31.6170],
+    dar_elsalam: [26.2890, 31.8930],
+    el_osairat: [26.4300, 31.8700]
+  },
+  industrialZone: [26.5760, 31.7180],
+
   roles: [
     { id: "prod_operator", ar: "مشغل خط إنتاج", en: "Production Line Operator" },
     { id: "packaging", ar: "عامل تعبئة وتغليف", en: "Packaging & Wrapping Worker" },

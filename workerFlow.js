@@ -16,14 +16,20 @@ window.FA.renderWorkerFlow = function () {
   var d = wo.draft;
   var errs = wo.errors || [];
 
+  function esc(x) {
+    return String(x === undefined || x === null ? "" : x)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
   var roles = data.roles.concat(spec.extraRoles);
   var submitted = wo.submittedWorkerId
     ? state.workers.find(function (w) { return w.id === wo.submittedWorkerId; })
     : null;
 
-  function fg(label, required, inner, field, hint) {
+  function fg(label, required, inner, field, hint, optText) {
+    var mark = optText ? '<span class="opt-mark">' + optText + '</span>' : v.reqMark(required, isEn);
     return '<div class="form-group ' + (v.hasError(errs, field) ? "has-error" : "") + '">' +
-      '<label class="form-label">' + label + " " + v.reqMark(required, isEn) + '</label>' +
+      '<label class="form-label">' + label + " " + mark + '</label>' +
       inner +
       (hint ? '<span class="form-hint">' + hint + '</span>' : "") +
       v.fieldError(errs, field, isEn) +
@@ -174,8 +180,46 @@ window.FA.renderWorkerFlow = function () {
     '</div>'
   );
 
+  /* 4 — previous work (optional, kept light) */
+  var prevList = (d.prevFields && d.prevFields.length)
+    ? d.prevFields
+    : [{ roleId: "", years: "", unit: "years" }];
+
+  function prevRow(row, i) {
+    return '<div class="pw-row">' +
+      '<select class="form-control" data-prev-index="' + i + '" data-prev-key="roleId" aria-label="' + (isEn ? "Field you worked in" : "المجال اللي اشتغلت فيه") + '">' +
+        '<option value="">' + (isEn ? "Which field?" : "اشتغلت في إيه؟") + '</option>' +
+        roles.map(function (r) {
+          return '<option value="' + r.id + '" ' + (row.roleId === r.id ? "selected" : "") + '>' + (isEn ? r.en : r.ar) + '</option>';
+        }).join("") +
+      '</select>' +
+      '<input type="number" min="0" max="50" step="1" inputmode="numeric" class="form-control" data-prev-index="' + i + '" data-prev-key="years" value="' + (row.years === "" || row.years === null || row.years === undefined ? "" : esc(row.years)) + '" placeholder="' + (isEn ? "How long" : "قد إيه") + '" aria-label="' + (isEn ? "How long you worked in it" : "قد إيه اشتغلت فيه") + '" />' +
+      '<select class="form-control" data-prev-index="' + i + '" data-prev-key="unit" aria-label="' + (isEn ? "Years or months" : "سنين ولا شهور") + '">' +
+        '<option value="years" ' + (row.unit !== "months" ? "selected" : "") + '>' + (isEn ? "years" : "سنين") + '</option>' +
+        '<option value="months" ' + (row.unit === "months" ? "selected" : "") + '>' + (isEn ? "months" : "شهور") + '</option>' +
+      '</select>' +
+      (prevList.length > 1
+        ? '<button type="button" class="btn btn-ghost btn-sm pw-del" data-action="remove-prev-field" data-index="' + i + '">' + (isEn ? "Remove" : "امسح") + '</button>'
+        : '') +
+    '</div>';
+  }
+
+  var sec4 = sec("٤", isEn ? "Where you worked before" : "اشتغلت فين قبل كدا",
+    isEn ? "Optional — fill it if you like. It makes the factory trust you faster, and we never ask for names of people or phone numbers."
+         : "اختياري — املاه لو حابب. بيخلي المصنع يثق فيك أسرع، ومش هنسأل عن أسماء ناس ولا أرقام تليفونات.",
+    fg(isEn ? "Where did you work before?" : "اشتغلت فين قبل كدا؟", false,
+      '<input id="w-prev-places" type="text" class="form-control" data-worker-field="prevWorkPlaces" value="' + esc(d.prevWorkPlaces || "") + '" placeholder="' + (isEn ? "e.g. a packing factory in Akhmim" : "مثال: مصنع تعبئة في أخميم") + '" />',
+      "prevWorkPlaces", isEn ? "Names of factories or places only — no person names, no phone numbers." : "أسماء مصانع أو أماكن بس — من غير أسماء أشخاص ولا أرقام تليفونات.", isEn ? "(optional)" : "(اختياري)") +
+    '<div class="form-group" style="margin-top:14px;">' +
+      '<label class="form-label">' + (isEn ? "Fields you worked in, and for how long " : "المجالات اللي اشتغلت فيها، وقد إيه في كل واحد ") + '<span class="opt-mark">' + (isEn ? "(optional)" : "(اختياري)") + '</span></label>' +
+      '<div class="pw-rows">' + prevList.map(prevRow).join("") + '</div>' +
+      '<button type="button" class="btn btn-outline btn-sm pw-add" data-action="add-prev-field">+ ' + (isEn ? "Add another field" : "أضف مجال تاني") + '</button>' +
+      '<span class="form-hint">' + (isEn ? "Pick the field and how long you did it. A rough number is fine." : "اختار المجال وقد إيه اشتغلت فيه. رقم تقريبي كفاية.") + '</span>' +
+    '</div>'
+  );
+
   /* 4 — pay, shift, availability, declaration */
-  var sec4 = sec("٤", isEn ? "Pay and work" : "الفلوس والشغل",
+  var sec5 = sec("٥", isEn ? "Pay and work" : "الفلوس والشغل",
     isEn ? "The pay you want decides which requests reach you." : "الراتب اللي بتكتبه هو اللي بيحدد الطلبات اللي توصلك.",
     fg(isEn ? "How much do you want to earn a month? (EGP)" : "عايز تكسب كام في الشهر؟ (جنيه)", true,
       '<input id="w-salary" type="number" min="3000" max="40000" step="100" class="form-control" data-worker-field="expectedSalary" value="' + (d.expectedSalary || "") + '" placeholder="7500" />',
@@ -200,8 +244,8 @@ window.FA.renderWorkerFlow = function () {
     v.fieldError(errs, "declared", isEn)
   );
 
-  /* 5 — the mobile number and its code, last */
-  var sec5 = sec("٥", isEn ? "Your mobile number — the last step" : "رقم تليفونك — آخر خطوة",
+  /* 6 — the mobile number and its code, last */
+  var sec6 = sec("٦", isEn ? "Your mobile number — the last step" : "رقم تليفونك — آخر خطوة",
     isEn ? "Write the number, confirm the code, and you are done. Nothing is asked of you after the number." : "اكتب رقمك، أكد الكود، وخلاص. مفيش أي حاجة تانية هنسألك عنها بعد الرقم.",
     (errs.length ? '<div class="alert alert-error">' + (isEn ? "There are " + errs.length + " fields still missing above." : "في " + errs.length + " خانة ناقصة فوق.") + '</div>' : "") +
     '<div class="wf-phone-block">' +
@@ -238,6 +282,9 @@ window.FA.renderWorkerFlow = function () {
       '<div class="preview-rows">' +
         '<div>📍 ' + store.getGovLabel(d.govId) + ' — ' + store.getZoneLabel(d.zoneId) + '</div>' +
         '<div>🛠 ' + (d.experienceYears === "" ? "-" : d.experienceYears) + ' ' + (isEn ? "years of experience" : "سنوات خبرة") + '</div>' +
+        (d.prevWorkPlaces
+          ? '<div>🏭 ' + (isEn ? "Worked before: " : "اشتغل قبل كدا: ") + esc(d.prevWorkPlaces) + '</div>'
+          : '') +
         '<div>💵 ' + (d.expectedSalary ? Number(d.expectedSalary).toLocaleString("en-US") + (isEn ? " EGP expected" : " ج.م متوقع") : (isEn ? "Pay not set" : "الراتب غير محدد")) + '</div>' +
         '<div>🕒 ' + store.getShiftLabel(d.shiftId) + ' — ' + store.getAvailabilityLabel(d.availability) + '</div>' +
         '<div>📱 ' + (d.phone || "010x xxx xxxx") + '</div>' +
@@ -269,7 +316,7 @@ window.FA.renderWorkerFlow = function () {
       '</div>' +
     '</div>' +
     '<div class="worker-layout"><div class="card wf-page">' +
-      errSummary() + sec1 + sec2 + sec3 + sec4 + sec5 +
+      errSummary() + sec1 + sec2 + sec3 + sec4 + sec5 + sec6 +
     '</div>' + preview + '</div>' +
   '</div></section>';
 };

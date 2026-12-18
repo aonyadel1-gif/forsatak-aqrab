@@ -355,6 +355,11 @@ window.FA = window.FA || {};
     if (t.closest('[data-action="reset-worker-flow"]')) { store.resetWorkerOnboarding(); return; }
     if (t.closest('[data-action="reset-demo"]')) { store.resetDemoData(); toast(isEn() ? "Sample data restored." : "تمت استعادة البيانات التجريبية."); return; }
 
+    if (t.closest('[data-action="add-prev-field"]')) { store.addPrevField(); return; }
+
+    var pwDel = t.closest('[data-action="remove-prev-field"]');
+    if (pwDel) { store.removePrevField(Number(pwDel.getAttribute("data-index"))); return; }
+
     var avail = t.closest('[data-action="set-availability"]');
     if (avail) {
       var id = avail.getAttribute("data-value");
@@ -524,6 +529,18 @@ window.FA = window.FA || {};
     if (t.id === "bulk-slider") { store.setBulkWorkersCount(t.value); return; }
     if (t.id === "filter-search") { store.updateFilters({ search: t.value }); return; }
     if (t.id === "job-search") { store.updateJobFilters({ search: t.value }); return; }
+
+    var pIdx = t.getAttribute("data-prev-index");
+    if (pIdx !== null) {
+      var pKey = t.getAttribute("data-prev-key");
+      var pd = store.getState().workerOnboarding.draft;
+      if (!Array.isArray(pd.prevFields)) pd.prevFields = [{ roleId: "", years: "", unit: "years" }];
+      var pRow = pd.prevFields[Number(pIdx)];
+      if (!pRow) { pRow = { roleId: "", years: "", unit: "years" }; pd.prevFields[Number(pIdx)] = pRow; }
+      pRow[pKey] = t.value;
+      store.save();
+      return;
+    }
 
     var wField = t.getAttribute("data-worker-field");
     if (wField) {
