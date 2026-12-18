@@ -355,6 +355,14 @@ window.FA = window.FA || {};
     if (t.closest('[data-action="reset-worker-flow"]')) { store.resetWorkerOnboarding(); return; }
     if (t.closest('[data-action="reset-demo"]')) { store.resetDemoData(); toast(isEn() ? "Sample data restored." : "تمت استعادة البيانات التجريبية."); return; }
 
+    if (t.closest('[data-action="read-id-card"]')) { runIdCardRead(); return; }
+
+    if (t.closest('[data-action="edit-national-id"]')) {
+      var od = store.getState().workerOnboarding.draft;
+      store.updateWorkerDraft({ idOcr: Object.assign({}, od.idOcr || {}, { editId: true }) });
+      return;
+    }
+
     if (t.closest('[data-action="add-prev-field"]')) { store.addPrevField(); return; }
 
     var pwDel = t.closest('[data-action="remove-prev-field"]');
@@ -604,6 +612,7 @@ window.FA = window.FA || {};
       var file = t.files[0];
       var kind = file.type.indexOf("video") === 0 ? "video" : file.type === "application/pdf" ? "pdf" : "image";
       var val = { name: file.name, sizeKb: Math.round(file.size / 1024), kind: kind, previewUrl: kind === "image" ? URL.createObjectURL(file) : null };
+      if (up === "idFront") window.FA._idFile = file;
       if (up === "photos") store.updateFactory({ photos: [val] });
       else if (["logo", "registryFile", "taxFile", "authorizationLetter"].indexOf(up) !== -1) {
         var fp = {}; fp[up] = val; store.updateFactory(fp);
@@ -617,7 +626,14 @@ window.FA = window.FA || {};
     if (wField) {
       var val = t.type === "checkbox" ? t.checked : (t.type === "number" ? Number(t.value) : t.value);
       if (t.type === "checkbox" || t.tagName === "SELECT") {
-        var patch = {}; patch[wField] = val; store.updateWorkerDraft(patch);
+        var patch = {}; patch[wField] = val;
+        var wd = store.getState().workerOnboarding.draft;
+        if (wField === "sameAsCard" && val === "yes" && wd.cardAddress) patch.city = wd.cardAddress;
+        if (wField === "nationalId") {
+          var dec = window.FA.idcard && window.FA.idcard.decodeNationalId(val);
+          if (dec) { patch.birthDate = dec.birthDate; patch.gender = dec.gender; }
+        }
+        store.updateWorkerDraft(patch);
       } else {
         store.getState().workerOnboarding.draft[wField] = val;
         store.save();
@@ -639,6 +655,50 @@ window.FA = window.FA || {};
 
     if (t.id === "req-count") updateSanity(t.value);
   });
+
+  /* ---------------------- reading the ID card ---------------------- */
+  function runIdCardRead() {
+    var d = store.getState().workerOnboarding.draft;
+    var file = window.FA._idFile;
+    if (!file) {
+      toast(isEn() ? "Pick the photo of the card first." : "اختار صورة البطاقة الأول.");
+      return;
+    }
+    if (!window.FA.idcard) {
+      toast(isEn() ? "The card reader is not available." : "قارئ البطاقة مش متاح.");
+      return;
+    }
+    store.updateWorkerDraft({ idOcr: { status: "reading", progress: 0 } });
+    window.FA.idcard.read(file, function (p) {
+      d.idOcr.progress = p;
+      var el = document.getElementById("ocr-progress");
+      if (el) el.textContent = p + "%";
+    }).then(function (res) {
+      var patch = {
+        idOcr: {
+          status: res.readSomething ? "done" : "empty",
+          confidence: res.confidence,
+          readAt: Date.now(),
+          raw: res.raw
+        }
+      };
+      if (res.nationalId) patch.nationalId = res.nationalId;
+      if (res.name) patch.nameAr = res.name;
+      if (res.address) {
+        patch.cardAddress = res.address;
+        if (d.sameAsCard !== "no") patch.city = res.address;
+      }
+      if (res.birthDate) patch.birthDate = res.birthDate;
+      if (res.gender) patch.gender = res.gender;
+      store.updateWorkerDraft(patch);
+      toast(res.readSomething
+        ? (isEn() ? "Read from the card — check it below." : "قرينا اللي في البطاقة — راجعه تحت.")
+        : (isEn() ? "Nothing clear in this photo — write your data by hand." : "مفيش حاجة واضحة في الصورة — اكتب بياناتك بإيدك."));
+    }).catch(function () {
+      store.updateWorkerDraft({ idOcr: { status: "error" } });
+      toast(isEn() ? "The reader could not start. Write your data by hand." : "القارئ مشتغلش. اكتب بياناتك بإيدك.");
+    });
+  }
 
   function updateSanity(count) {
     var box = document.querySelector(".sanity-box");
