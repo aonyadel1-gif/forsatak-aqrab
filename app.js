@@ -21,6 +21,50 @@ window.FA = window.FA || {};
   var rendering = false;
   var pendingRender = false;
 
+  /* ---------------- motion: screen transition + scroll reveal ---------------- */
+  var lastView = null;
+  var reduceMotion = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)").matches : false;
+
+  function runMotion(main, fresh) {
+    if (!fresh || reduceMotion) return;
+
+    var blocks = [];
+    Array.prototype.forEach.call(main.querySelectorAll("section > .container"), function (c) {
+      Array.prototype.forEach.call(c.children, function (el) { blocks.push(el); });
+    });
+
+    if (!blocks.length) {
+      main.classList.remove("view-enter");
+      void main.offsetWidth;
+      main.classList.add("view-enter");
+      return;
+    }
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+
+    var io = null;
+    if ("IntersectionObserver" in window) {
+      io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) { en.target.classList.add("is-in"); io.unobserve(en.target); }
+        });
+      }, { rootMargin: "0px 0px -5% 0px", threshold: 0.04 });
+    }
+
+    blocks.forEach(function (el, i) {
+      el.classList.add("fa-pre");
+      el.style.setProperty("--fa-delay", Math.min(i, 5) * 55 + "ms");
+      if (io) io.observe(el); else el.classList.add("is-in");
+    });
+
+    /* safety net: whatever is already on screen shows even if the observer misses it */
+    setTimeout(function () {
+      blocks.forEach(function (el) {
+        if (el.getBoundingClientRect().top < window.innerHeight) el.classList.add("is-in");
+      });
+    }, 900);
+  }
+
   function renderApp() {
     if (rendering) { pendingRender = true; return; }
     rendering = true;
@@ -33,6 +77,8 @@ window.FA = window.FA || {};
 
   function renderViews() {
     var state = store.getState();
+    var freshView = state.view !== lastView;
+    lastView = state.view;
     document.documentElement.lang = state.lang;
     document.documentElement.dir = state.lang === "en" ? "ltr" : "rtl";
 
@@ -72,6 +118,8 @@ window.FA = window.FA || {};
         }
       }
     }
+
+    runMotion(main, freshView);
   }
 
   /* ------------------------- click delegation ------------------------- */
@@ -299,6 +347,7 @@ window.FA = window.FA || {};
 
     if (t.closest('[data-action="submit-worker"]')) {
       var w = store.submitWorkerProfile();
+      if (w) window.scrollTo({ top: 0, behavior: "smooth" });
       toast(w ? (isEn() ? "Profile saved and matched." : "تم حفظ الملف وتشغيل المطابقة.") : (isEn() ? "Fix the highlighted fields first." : "يرجى تصحيح الحقول المحددة أولاً."));
       return;
     }
@@ -346,7 +395,12 @@ window.FA = window.FA || {};
         var dr = stt.workerOnboarding.draft;
         if (String(dr.phoneOtp) === String(stt.workerOnboarding.otpCode) && dr.phoneOtp) {
           store.updateWorkerDraft({ phoneVerified: true });
-          toast(isEn() ? "Mobile verified (simulated)." : "تم تأكيد رقم الموبايل (محاكاة).");
+          /* The number is the last step: confirming the code saves the profile. */
+          var saved = store.submitWorkerProfile();
+          if (saved) window.scrollTo({ top: 0, behavior: "smooth" });
+          toast(saved
+            ? (isEn() ? "Number confirmed — your profile is saved." : "الرقم اتأكد — وملفك اتسجل.")
+            : (isEn() ? "Number confirmed. Some fields above are still missing." : "الرقم اتأكد، بس في خانات ناقصة فوق."));
         } else toast(isEn() ? "Wrong code — use the demo code shown." : "الرمز غير صحيح — استخدم الرمز التجريبي الظاهر.");
       } else {
         if (String(stt.factoryProfile.officerOtp) === String(stt.factoryOtpCode) && stt.factoryProfile.officerOtp) {
