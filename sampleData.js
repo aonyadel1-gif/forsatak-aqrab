@@ -546,7 +546,7 @@ window.FA.data = {
       shiftId: "morning",
       urgency: "urgent",
       status: "matching",
-      createdAt: "2026-12-15",
+      createdAt: "2026-11-17",
       notesAr: "تشغيل خط تعبئة جديد — يفضل القرب من سوهاج أو أخميم.",
       notesEn: "New packaging line launch — proximity to Sohag or Akhmim preferred."
     },
@@ -576,7 +576,7 @@ window.FA.data = {
       shiftId: "full_immediate",
       urgency: "medium",
       status: "completed",
-      createdAt: "2026-12-04",
+      createdAt: "2026-10-12",
       notesAr: "صيانة وقائية لخطوط البلاستيك والحقن.",
       notesEn: "Preventive maintenance for injection molding lines."
     }

@@ -457,7 +457,7 @@ window.FA = window.FA || {};
         if (String(dr.phoneOtp) === String(stt.workerOnboarding.otpCode) && dr.phoneOtp) {
           store.updateWorkerDraft({ phoneVerified: true });
           /* The number is the last step: confirming the code saves the profile. */
-          var saved = store.submitWorkerProfile();
+          var saved = store.submitWorkerProfile(!!store.getState().workerOnboarding.draft.trial);
           if (saved) window.scrollTo({ top: 0, behavior: "smooth" });
           toast(saved
             ? (isEn() ? "Number confirmed — your profile is saved." : "الرقم اتأكد — وملفك اتسجل.")

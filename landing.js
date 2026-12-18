@@ -13,14 +13,10 @@ function faqItem(isEn, q, a) {
 
 /* Count the real numbers the build already holds, for the hero counters */
 function faHomeNumbers(state) {
-  var zoneIds = {};
-  (state.workers || []).forEach(function (w) { if (w.zoneId) zoneIds[w.zoneId] = 1; });
-  (state.jobPosts || []).forEach(function (j) { if (j.zoneId) zoneIds[j.zoneId] = 1; });
-  return {
-    jobs: (state.jobPosts || []).length,
-    workers: (state.workers || []).length,
-    zones: Object.keys(zoneIds).length
-  };
+  /* one source of truth: the same function the numbers page reads */
+  var n = window.FA.numbers ? window.FA.numbers(state) : null;
+  if (n) return { jobs: n.jobs, workers: n.workers, zones: n.zones };
+  return { jobs: (state.jobPosts || []).length, workers: (state.workers || []).length, zones: 0 };
 }
 
 window.FA.renderLandingView = function () {

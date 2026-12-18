@@ -72,7 +72,16 @@ window.FA.numbers = function (state) {
   }).sort(function (a, b) { return b.n - a.n; });
   var maxZone = zoneRows.length ? zoneRows[0].n : 1;
 
-  return { factories: Object.keys(factories).length, hires: placements.length, avgDays: avgDays, zoneRows: zoneRows, maxZone: maxZone };
+  return {
+    workers: (state.workers || []).length,
+    zones: zoneRows.length,
+    jobs: (state.jobPosts || []).length,
+    factories: Object.keys(factories).length,
+    hires: placements.length,
+    avgDays: avgDays,
+    zoneRows: zoneRows,
+    maxZone: maxZone
+  };
 };
 
 window.FA.renderNumbersView = function () {
