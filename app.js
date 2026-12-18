@@ -891,7 +891,13 @@ window.FA = window.FA || {};
   var HASH_VIEWS = ["landing", "about", "trust", "bmc", "factory", "worker", "jobs",
     "governorates", "idverify", "training", "support", "accessibility", "exchange", "startups"];
   var hashView = (location.hash || "").replace(/^#/, "");
-  if (hashView && HASH_VIEWS.indexOf(hashView) > -1) store.setView(hashView);
+  /* A cold visit starts on the home page: the last view is not carried over,
+     and a #hash in the link still opens that page directly. */
+  store.setView(hashView && HASH_VIEWS.indexOf(hashView) > -1 ? hashView : "landing");
+  window.addEventListener("hashchange", function () {
+    var v = (location.hash || "").replace(/^#/, "");
+    if (v && HASH_VIEWS.indexOf(v) > -1) store.setView(v);
+  });
 
   store.subscribe(renderApp);
   renderApp();
