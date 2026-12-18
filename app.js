@@ -57,6 +57,8 @@ window.FA = window.FA || {};
       if (io) io.observe(el); else el.classList.add("is-in");
     });
 
+    if (window.FA.motion && window.FA.motion.afterRender) window.FA.motion.afterRender(main);
+
     /* safety net: whatever is already on screen shows even if the observer misses it */
     setTimeout(function () {
       blocks.forEach(function (el) {
@@ -95,6 +97,7 @@ window.FA = window.FA || {};
     switch (state.view) {
       case "landing": main.innerHTML = window.FA.renderLandingView(); break;
       case "about": main.innerHTML = window.FA.renderAboutView(); break;
+      case "trust": main.innerHTML = window.FA.renderTrustView(); break;
       case "bmc": main.innerHTML = window.FA.renderBmcSection(true); break;
       case "factory": main.innerHTML = window.FA.renderFactoryPortal(); break;
       case "worker": main.innerHTML = window.FA.renderWorkerFlow(); break;
@@ -882,6 +885,13 @@ window.FA = window.FA || {};
       return;
     }
   });
+
+  /* Deep links: #trust, #worker, #jobs … open that view straight away, so a
+     link can be sent to someone instead of telling them where to click. */
+  var HASH_VIEWS = ["landing", "about", "trust", "bmc", "factory", "worker", "jobs",
+    "governorates", "idverify", "training", "support", "accessibility", "exchange", "startups"];
+  var hashView = (location.hash || "").replace(/^#/, "");
+  if (hashView && HASH_VIEWS.indexOf(hashView) > -1) store.setView(hashView);
 
   store.subscribe(renderApp);
   renderApp();
