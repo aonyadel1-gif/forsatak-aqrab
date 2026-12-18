@@ -273,10 +273,7 @@ window.FA = window.FA || {};
     if (!/^[23][0-9]{13}$/.test(nid)) errs.push({ field: "nationalId", msg: isEn ? "The national ID number must be the 14 digits from the card." : "الرقم القومي لازم يكون الـ14 رقم اللي على البطاقة." });
     else if (nidTaken(nid)) errs.push({ field: "nationalId", msg: isEn ? "This national ID is already registered — one number, one profile." : "الرقم القومي ده مسجل بالفعل — الرقم الواحد بيفتح ملف واحد بس." });
 
-    if (!d.idFront) errs.push({ field: "idFront", msg: isEn ? "Photograph the side of the card with your picture." : "صوّر وش البطاقة اللي فيه صورتك." });
-    if (!d.idBack) errs.push({ field: "idBack", msg: isEn ? "Photograph the back of the card." : "صوّر ظهر البطاقة." });
-    if (!d.selfie) errs.push({ field: "selfie", msg: isEn ? "Take a recent photo of yourself." : "خد صورة شخصية حديثة لنفسك." });
-    else if (!d.liveness) errs.push({ field: "liveness", msg: isEn ? "Press «That is me» so the photo check runs (simulated)." : "اضغط «دي صورتي» عشان يشتغل التحقق من الصورة (محاكاة)." });
+    if (!d.idFront) errs.push({ field: "idFront", msg: isEn ? "Photograph the front of the card." : "صوّر وش البطاقة." });
 
     var birth = fromCard ? fromCard.birthDate : d.birthDate;
     if (!birth) errs.push({ field: "birthDate", msg: isEn ? "The date of birth comes out of the ID number — check the number." : "تاريخ الميلاد بيتحسب من الرقم القومي — راجع الرقم." });
@@ -284,20 +281,12 @@ window.FA = window.FA || {};
     if (age !== null && age < 15) errs.push({ field: "birthDate", msg: isEn ? "The minimum legal working age on the platform is 15." : "أقل سن قانوني للعمل على المنصة 15 سنة." });
     if (age !== null && age > 65) errs.push({ field: "birthDate", msg: isEn ? "The maximum age accepted is 65." : "أكبر سن مقبول 65 سنة." });
 
-    var gender = fromCard ? fromCard.gender : d.gender;
-    if (gender === "male" && age !== null && age >= 18 && (!d.military || d.military === "not_applicable")) {
-      errs.push({ field: "military", msg: isEn ? "Pick your military service status." : "اختار موقفك من التجنيد." });
-    }
-
     if (!d.zoneId) errs.push({ field: "zoneId", msg: isEn ? "Pick your markaz." : "اختار مركزك." });
-    if (!String(d.city || "").trim()) errs.push({ field: "city", msg: isEn ? "Write the street, village or nearest landmark." : "اكتب الحي أو القرية أو أقرب علامة." });
+    if (d.sameAsCard === "no" && !String(d.city || "").trim()) {
+      errs.push({ field: "city", msg: isEn ? "Write your village or nearest landmark, since you do not live at the card address." : "اكتب قريتك أو أقرب علامة، بما إنك مش ساكن في عنوان البطاقة." });
+    }
     if (!d.roleId) errs.push({ field: "roleId", msg: isEn ? "Pick your trade." : "اختار صنعتك." });
     if (d.experienceYears === "" || d.experienceYears === null || isNaN(Number(d.experienceYears))) errs.push({ field: "experienceYears", msg: isEn ? "Pick how long you have worked." : "اختار شغلت قد إيه." });
-    if (Number(d.experienceYears) > 0 && !d.leaveReason) errs.push({ field: "leaveReason", msg: isEn ? "Pick why you left the last job." : "اختار سبب ترك آخر شغل." });
-    if (!d.skillTestPassed) errs.push({ field: "skillTestPassed", msg: isEn ? "Confirm the trade tasks you can do on your own." : "أقر بالمهام اللي بتعرف تعملها لوحدك في صنعتك." });
-    if (!d.expectedSalary || Number(d.expectedSalary) <= 0) errs.push({ field: "expectedSalary", msg: isEn ? "Write the monthly pay you want." : "اكتب الراتب اللي عايزه في الشهر." });
-    if (!d.shiftId) errs.push({ field: "shiftId", msg: isEn ? "Pick the shift you prefer." : "اختار الوردية اللي تحبها." });
-    if (!d.availability) errs.push({ field: "availability", msg: isEn ? "Pick when you can start." : "اختار تقدر تبدأ امتى." });
     if (!/^01[0125][0-9]{8}$/.test(String(d.phone || "").replace(/\s/g, ""))) errs.push({ field: "phone", msg: isEn ? "Enter a valid Egyptian mobile number (11 digits)." : "أدخل رقم موبايل مصري صحيح (11 رقماً يبدأ بـ 010/011/012/015)." });
     if (!d.phoneVerified) errs.push({ field: "phoneOtp", msg: isEn ? "Confirm the mobile number with the code we send you." : "أكد رقم الموبايل بالكود اللي وصلك." });
     if (!d.declared) errs.push({ field: "declared", msg: isEn ? "Tick that everything you wrote is true." : "علّم إن كل اللي كتبته صح." });
@@ -695,11 +684,11 @@ window.FA = window.FA || {};
         skillTestPassed: !!d.skillTestPassed,
         skillTasksConfirmed: Array.isArray(d.skillTasksConfirmed) ? d.skillTasksConfirmed : [],
         nationalId: String(d.nationalId || "").replace(/\s/g, ""),
-        birthDate: d.birthDate || "",
-        gender: d.gender || "male",
+        birthDate: d.birthDate || (decodeNid(d.nationalId) || {}).birthDate || "",
+        gender: (decodeNid(d.nationalId) || {}).gender || d.gender || "male",
         education: d.education || "read_write",
         cardAddress: d.cardAddress || "",
-        city: d.city || "",
+        city: String(d.city || "").trim() || String(d.cardAddress || "").trim(),
         sameAsCard: d.sameAsCard !== "no",
         idPhoto: d.idFront || null,
         ocr: d.idOcr && d.idOcr.status === "done"
