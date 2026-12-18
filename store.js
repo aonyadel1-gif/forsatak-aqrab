@@ -274,6 +274,7 @@ window.FA = window.FA || {};
     else if (nidTaken(nid)) errs.push({ field: "nationalId", msg: isEn ? "This national ID is already registered — one number, one profile." : "الرقم القومي ده مسجل بالفعل — الرقم الواحد بيفتح ملف واحد بس." });
 
     if (!d.idFront) errs.push({ field: "idFront", msg: isEn ? "Photograph the front of the card." : "صوّر وش البطاقة." });
+    if (!d.idBack) errs.push({ field: "idBack", msg: isEn ? "Photograph the back of the card." : "صوّر ظهر البطاقة." });
 
     var birth = fromCard ? fromCard.birthDate : d.birthDate;
     if (!birth) errs.push({ field: "birthDate", msg: isEn ? "The date of birth comes out of the ID number — check the number." : "تاريخ الميلاد بيتحسب من الرقم القومي — راجع الرقم." });
