@@ -20,34 +20,48 @@ window.FA.renderWorkerFlow = function () {
 
   function cardPanel() {
     if (!d.idFront) {
-      return '<p class="form-hint">' + (isEn ? "Take a photo of the side with your picture, then press Read the card." : "صوّر وش البطاقة اللي فيه صورتك، وبعدها اضغط \u00abاقرا البطاقة\u00bb.") + '</p>';
+      return '<p class="form-hint">' + (isEn
+        ? "Photograph the side with your picture, then press Read the card. Or type the number below — that works too."
+        : "صوّر وش البطاقة اللي فيه صورتك، وبعدها اضغط \u00abاقرا البطاقة\u00bb. أو اكتب الرقم تحت بإيدك — شغال زيها.") + '</p>';
     }
     if (ocr.status === "reading") {
-      return '<div class="ocr-box reading"><span class="ocr-spin"></span><span>' + (isEn ? "Reading the card… " : "بنقرا البطاقة… ") +
-        '<strong id="ocr-progress">' + (ocr.progress || 0) + '%</strong></span></div>';
+      var stageTxt = ocr.stage === "load"
+        ? (isEn ? "Loading the reader…" : "بنحمّل قارئ البطاقة…")
+        : (isEn ? "Reading the card… " : "بنقرا البطاقة… ");
+      return '<div class="ocr-box reading"><span class="ocr-spin"></span><span>' + stageTxt +
+        '<strong id="ocr-progress">' + (ocr.stage === "load" ? "" : (ocr.progress || 0) + "%") + '</strong></span></div>' +
+        '<p class="form-hint">' + (isEn
+          ? "The first read downloads the reader once; the next one is quick."
+          : "أول قراية بتنزّل القارئ مرة واحدة، واللي بعدها بتاخد وقت أقل.") + '</p>';
     }
     if (ocr.status === "done") {
       var read = [];
       if (d.nationalId) read.push(isEn ? "ID number" : "الرقم القومي");
       if (d.nameAr) read.push(isEn ? "name" : "الاسم");
       if (d.cardAddress) read.push(isEn ? "address" : "العنوان");
-      var missing = [];
-      if (!d.nationalId) missing.push(isEn ? "the ID number" : "الرقم القومي");
-      if (!d.nameAr) missing.push(isEn ? "the name" : "الاسم");
       return '<div class="ocr-box ok"><strong>' + (read.length ? (isEn ? "Read from the card: " : "اتقرأ من البطاقة: ") + read.join(" • ") : (isEn ? "Nothing clear in this photo" : "مفيش حاجة واضحة في الصورة")) + '</strong>' +
-        (missing.length ? '<span class="ocr-note">' + (isEn ? "Not clear in the photo: " : "مش واضح في الصورة: ") + missing.join(" • ") + (isEn ? " — write it below." : " — اكتبه تحت.") + '</span>' : "") +
-        '<span class="ocr-note">' + (isEn ? "A reading can be wrong — check the boxes below and fix anything that looks off." : "القراءة تقريبية وممكن تغلط — راجع الخانات اللي تحت وعدّل أي حاجة مش مظبوطة.") +
-        (ocr.confidence !== null && ocr.confidence !== undefined ? ' — ' + (isEn ? "OCR confidence " : "ثقة القراءة ") + ocr.confidence + '%' : "") + '</span>' +
+        '<span class="ocr-note">' + (isEn ? "A reading can be wrong — check the number and the name below and fix anything that looks off." : "القراءة ممكن تغلط — راجع الرقم والاسم اللي تحت وعدّل أي حاجة مش مظبوطة.") + '</span>' +
         '<button type="button" class="btn btn-ghost btn-sm" data-action="read-id-card">' + (isEn ? "Read it again" : "اقراها تاني") + '</button></div>';
     }
     if (ocr.status === "empty") {
-      return '<div class="ocr-box warn"><strong>' + (isEn ? "We could not read anything clear from this photo." : "مقدرناش نقرا حاجة واضحة من الصورة دي.") + '</strong>' +
-        '<span class="ocr-note">' + (isEn ? "That happens with a dark or blurry photo. Write your data by hand below — it works exactly the same." : "ده بيحصل لو الصورة غامقة أو مش واضحة. اكتب بياناتك بإيدك تحت — شغالة زيها زي غيرها.") + '</span>' +
+      return '<div class="ocr-box warn"><strong>' + (isEn ? "The number was not clear enough to read." : "الرقم مش واضح كفاية عشان يتقرا.") + '</strong>' +
+        '<span class="ocr-note">' + (isEn
+          ? "Type the 14 digits in the field below — that is the same as a successful read, and nothing is lost."
+          : "اكتب الـ14 رقم في الخانة اللي تحت — زي القراءة بالظبط، ومفيش حاجة ضايعة.") + '</span>' +
         '<button type="button" class="btn btn-outline btn-sm" data-action="read-id-card">' + (isEn ? "Try another photo" : "جرّب صورة تانية") + '</button></div>';
     }
+    if (ocr.status === "timeout") {
+      return '<div class="ocr-box warn"><strong>' + (isEn ? "The read took too long and stopped." : "القراية خدت وقت طويل ووقفت.") + '</strong>' +
+        '<span class="ocr-note">' + (isEn
+          ? "Type the 14 digits below — the form does not wait on the reader."
+          : "اكتب الـ14 رقم اللي تحت — الفورم مش مستني القارئ.") + '</span>' +
+        '<button type="button" class="btn btn-outline btn-sm" data-action="read-id-card">' + (isEn ? "Try again" : "جرّب تاني") + '</button></div>';
+    }
     if (ocr.status === "error") {
-      return '<div class="ocr-box warn"><strong>' + (isEn ? "The card reader could not start (the internet may be down)." : "قارئ البطاقة مشتغلش (يمكن النت قطع).") + '</strong>' +
-        '<span class="ocr-note">' + (isEn ? "Write your data by hand below — nothing is lost." : "اكتب بياناتك بإيدك تحت — مفيش حاجة ضايعة.") + '</span>' +
+      return '<div class="ocr-box warn"><strong>' + (isEn ? "The card reader could not start." : "قارئ البطاقة مشتغلش.") + '</strong>' +
+        '<span class="ocr-note">' + (isEn
+          ? "That happens when the connection drops. Type the 14 digits below — nothing is lost."
+          : "ده بيحصل لو النت قطع. اكتب الـ14 رقم اللي تحت — مفيش حاجة ضايعة.") + '</span>' +
         '<button type="button" class="btn btn-outline btn-sm" data-action="read-id-card">' + (isEn ? "Try again" : "جرّب تاني") + '</button></div>';
     }
     return '<div class="ocr-box"><button type="button" class="btn btn-primary btn-sm" data-action="read-id-card">' +
@@ -56,15 +70,14 @@ window.FA.renderWorkerFlow = function () {
   }
 
   function idNumberBlock() {
-    if (d.nationalId && ocr.status === "done" && !ocr.editId) {
-      return '<div class="form-group"><label class="form-label">' + (isEn ? "National ID number" : "الرقم القومي") + '</label>' +
-        '<div class="form-control form-control-static ltr-input" style="direction:ltr;text-align:left;">' + esc(d.nationalId) + '</div>' +
-        '<span class="form-hint">' + (isEn ? "Read from the card — not typed." : "اتقرأ من البطاقة — مش مكتوب بإيدك.") +
-        ' <button type="button" class="link-btn" data-action="edit-national-id">' + (isEn ? "Not right? Write it" : "مش صح؟ اكتبه") + '</button></span></div>';
-    }
+    var fromCard = !!(d.nationalId && ocr.status === "done");
     return fg(isEn ? "National ID number" : "الرقم القومي", true,
       '<input id="w-nid" type="text" inputmode="numeric" maxlength="14" class="form-control ltr-input" data-worker-field="nationalId" value="' + esc(d.nationalId || "") + '" placeholder="14 رقم" />',
-      "nationalId", isEn ? "14 digits. Birth date and gender come out of it." : "14 رقم. تاريخ الميلاد والنوع بيتحسبوا منه.");
+      "nationalId",
+      (fromCard
+        ? (isEn ? "Read from the card — check it, and type over it if a digit is wrong." : "اتقرأ من البطاقة — راجعه، واكتب فوقه لو فيه رقم غلط.")
+        : (isEn ? "14 digits. If the reader could not read it, type it here yourself — that works the same."
+                : "14 رقم. ولو القارئ مقدرش يقراه، اكتبه هنا بإيدك — شغال زي القراءة بالظبط.")));
   }
 
   function esc(x) {

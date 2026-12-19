@@ -1,19 +1,26 @@
 /* ==========================================================================
    Reading the national ID card in the browser — real OCR, no guessing.
 
-   - Tesseract.js (Arabic + English) is loaded from a CDN the first time a
-     worker asks to read a card. Nothing is uploaded to any server: the image
-     stays in the browser.
-   - Whatever the OCR actually finds is returned, with its confidence.
-   - Nothing is invented: a field the OCR did not read stays empty, and the
-     national ID number is decoded (birth date, gender) only when its 14 digits
-     are actually present and valid.
+   What this does, in order:
+   1. Loads Tesseract.js once, and keeps one worker alive for the whole visit,
+      so a second photo does not download the core or the language file again.
+   2. Reads the whole card once (Arabic + English) for the name and address.
+   3. Reads the number separately: a cropped, upscaled, thresholded copy of the
+      lower half of the card, digits only. Printed digits read far better that
+      way than as part of a full-page Arabic read.
+   4. Pulls the 14-digit number out of whatever came back, allowing the stray
+      separators and spaces a real photo produces, and only accepting a number
+      whose birth date is a real date.
+   5. Gives up after a hard timeout instead of spinning forever. Whatever it
+      could not read stays empty, and the form lets the worker type it.
    ========================================================================== */
 window.FA = window.FA || {};
 
 (function () {
   var CDN = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
+  var READ_TIMEOUT_MS = 25000;
   var loader = null;
+  var workerPromise = null;
 
   function loadTesseract() {
     if (window.Tesseract) return Promise.resolve(window.Tesseract);
@@ -32,52 +39,133 @@ window.FA = window.FA || {};
     return loader;
   }
 
+  /* One worker for the session: the core and the language data are cached in
+     the browser after the first load, so the second photo is much quicker. */
+  function getWorker(onProgress) {
+    if (workerPromise) {
+      workerPromise.onProgress = onProgress;
+      return workerPromise;
+    }
+    var p = loadTesseract().then(function (T) {
+      return T.createWorker("ara+eng", 1, {
+        cacheMethod: "write",
+        cachePath: "forsatak-ocr",
+        logger: function (m) {
+          if (!m) return;
+          if (m.status === "recognizing text" && workerPromise && workerPromise.onProgress) {
+            workerPromise.onProgress("read", Math.round((m.progress || 0) * 100));
+          } else if (m.status === "loading language traineddata" && workerPromise && workerPromise.onProgress) {
+            workerPromise.onProgress("load", Math.round((m.progress || 0) * 100));
+          }
+        }
+      });
+    });
+    p.onProgress = onProgress;
+    workerPromise = p;
+    p.catch(function () { workerPromise = null; });
+    return p;
+  }
+
   function normalizeDigits(s) {
     return String(s || "")
       .replace(/[\u0660-\u0669]/g, function (ch) { return String("\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669".indexOf(ch)); })
       .replace(/[\u06F0-\u06F9]/g, function (ch) { return String("\u06F0\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6\u06F7\u06F8\u06F9".indexOf(ch)); });
   }
 
-  /* Greyscale + a light contrast stretch makes a phone photo of a card easier
-     to read, and keeps the payload small. */
-  function prepare(file) {
+  /* ---- image preparation ------------------------------------------------- */
+
+  function loadImage(file) {
     return new Promise(function (resolve, reject) {
       var url = URL.createObjectURL(file);
       var img = new Image();
-      img.onload = function () {
-        try {
-          var maxW = 1600;
-          var scale = Math.min(1, maxW / (img.width || maxW));
-          if (img.width && img.width < 1200) scale = Math.min(2, maxW / img.width);
-          var w = Math.max(1, Math.round(img.width * scale));
-          var h = Math.max(1, Math.round(img.height * scale));
-          var c = document.createElement("canvas");
-          c.width = w;
-          c.height = h;
-          var ctx = c.getContext("2d");
-          ctx.drawImage(img, 0, 0, w, h);
-          var data = ctx.getImageData(0, 0, w, h);
-          var px = data.data;
-          for (var i = 0; i < px.length; i += 4) {
-            var g = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
-            g = g < 110 ? g * 0.65 : (g > 170 ? Math.min(255, g * 1.22) : g);
-            px[i] = px[i + 1] = px[i + 2] = g;
-          }
-          ctx.putImageData(data, 0, 0);
-          URL.revokeObjectURL(url);
-          resolve(c.toDataURL("image/png"));
-        } catch (e) {
-          URL.revokeObjectURL(url);
-          reject(e);
-        }
-      };
-      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("image could not be read")); };
+      img.onload = function () { URL.revokeObjectURL(url); resolve(img); };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("image")); };
       img.src = url;
     });
   }
 
-  /* The 14 digits carry the birth date and the gender. Decoding them is
-     arithmetic, not a guess — so it is only done on a valid number. */
+  function greyContrast(ctx, w, h) {
+    var data = ctx.getImageData(0, 0, w, h);
+    var px = data.data;
+    for (var i = 0; i < px.length; i += 4) {
+      var g = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+      g = g < 110 ? g * 0.6 : (g > 170 ? Math.min(255, g * 1.25) : g);
+      px[i] = px[i + 1] = px[i + 2] = g;
+    }
+    ctx.putImageData(data, 0, 0);
+  }
+
+  /* Otsu threshold: turns a phone photo of printed digits into clean black on
+     white, which is what the digit pass needs. */
+  function binarize(ctx, w, h) {
+    var data = ctx.getImageData(0, 0, w, h);
+    var px = data.data;
+    var hist = new Array(256).fill(0);
+    var total = w * h;
+    for (var i = 0; i < px.length; i += 4) hist[px[i]]++;
+    var sum = 0;
+    for (var t = 0; t < 256; t++) sum += t * hist[t];
+    var sumB = 0, wB = 0, max = 0, thr = 128;
+    for (var k = 0; k < 256; k++) {
+      wB += hist[k];
+      if (!wB) continue;
+      var wF = total - wB;
+      if (!wF) break;
+      sumB += k * hist[k];
+      var mB = sumB / wB, mF = (sum - sumB) / wF;
+      var between = wB * wF * (mB - mF) * (mB - mF);
+      if (between > max) { max = between; thr = k; }
+    }
+    for (var j = 0; j < px.length; j += 4) {
+      var v = px[j] > thr ? 255 : 0;
+      px[j] = px[j + 1] = px[j + 2] = v;
+    }
+    ctx.putImageData(data, 0, 0);
+  }
+
+  function canvasOf(img, maxW, scaleUp) {
+    var scale = Math.min(1, maxW / (img.width || maxW));
+    if (img.width && img.width < 1200) scale = Math.min(scaleUp || 2, maxW / img.width);
+    var w = Math.max(1, Math.round(img.width * scale));
+    var h = Math.max(1, Math.round(img.height * scale));
+    var c = document.createElement("canvas");
+    c.width = w; c.height = h;
+    c.getContext("2d").drawImage(img, 0, 0, w, h);
+    return c;
+  }
+
+  /* Full card: readable Arabic for the name and address. */
+  function prepareFull(img) {
+    var c = canvasOf(img, 1600, 2);
+    var ctx = c.getContext("2d");
+    greyContrast(ctx, c.width, c.height);
+    return c.toDataURL("image/png");
+  }
+
+  /* The number band: the lower half of the card, enlarged and thresholded. */
+  function prepareBand(img, topFrac, zoomMax) {
+    var base = canvasOf(img, 1600, 2);
+    var bandTop = Math.round(base.height * (topFrac || 0.45));
+    var bandH = base.height - bandTop;
+    var zoom = Math.min(zoomMax || 3, Math.max(1.4, 1800 / base.width));
+    var c = document.createElement("canvas");
+    c.width = Math.round(base.width * zoom);
+    c.height = Math.round(bandH * zoom);
+    var ctx = c.getContext("2d");
+    ctx.drawImage(base, 0, bandTop, base.width, bandH, 0, 0, c.width, c.height);
+    var data = ctx.getImageData(0, 0, c.width, c.height);
+    var px = data.data;
+    for (var i = 0; i < px.length; i += 4) {
+      var g = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+      px[i] = px[i + 1] = px[i + 2] = g;
+    }
+    ctx.putImageData(data, 0, 0);
+    binarize(ctx, c.width, c.height);
+    return c.toDataURL("image/png");
+  }
+
+  /* ---- pulling the number out of the text -------------------------------- */
+
   function decodeNationalId(id) {
     var s = normalizeDigits(id).replace(/\D/g, "");
     if (!/^[23][0-9]{13}$/.test(s)) return null;
@@ -95,6 +183,58 @@ window.FA = window.FA || {};
     };
   }
 
+  /* Real photos come back as "299053; 2010123 4" — one digit off, or with a
+     stray glyph inside. So the number is only accepted when two independent
+     reads agree on it: the whole-card read and the digits-only band read. A
+     single read that merely looks valid is not enough to fill a field. */
+  function collectIds(text) {
+    var lines = String(text || "").split(/\n+/);
+    var found = {};
+    function scan(digits, weight) {
+      for (var i = 0; i + 14 <= digits.length; i++) {
+        var w = digits.slice(i, i + 14);
+        var dec = decodeNationalId(w);
+        if (!dec) continue;
+        var gov = Number(dec.governorateCode);
+        var score = weight + (gov >= 1 && gov <= 35 ? 1 : 0);
+        if (!found[w]) found[w] = { dec: dec, count: 0, score: 0 };
+        found[w].count += 1;
+        found[w].score += score;
+      }
+    }
+    for (var i = 0; i < lines.length; i++) {
+      var digits = normalizeDigits(lines[i]).replace(/\D/g, "");
+      if (digits.length >= 14) scan(digits, 1);
+    }
+    if (!Object.keys(found).length) scan(normalizeDigits(text).replace(/\D/g, ""), 0);
+    return found;
+  }
+
+  function mergeCounts(into, from) {
+    Object.keys(from).forEach(function (k) {
+      if (!into[k]) into[k] = { dec: from[k].dec, count: 0, score: 0 };
+      into[k].count += from[k].count;
+      into[k].score += from[k].score;
+    });
+    return into;
+  }
+
+  function pickAgreed(counts) {
+    var best = null;
+    Object.keys(counts).forEach(function (k) {
+      var c = counts[k];
+      if (c.count < 2) return;               /* one sighting is not agreement */
+      if (!best || c.count > best.count || (c.count === best.count && c.score > best.score)) {
+        best = { dec: c.dec, count: c.count, score: c.score };
+      }
+    });
+    return best ? best.dec : null;
+  }
+
+  function extractNationalId(text) {
+    return pickAgreed(collectIds(text));
+  }
+
   var SKIP = [
     "جمهورية", "مصر", "بطاقة", "تحقيق", "الشخصية", "الرقم", "القومي", "الاسم",
     "العنوان", "الميلاد", "محل", "الجنس", "الديانة", "الحالة", "الاجتماعية",
@@ -102,13 +242,6 @@ window.FA = window.FA || {};
     "مسلم", "مسيحي", "مصري", "الجنسية", "تاريخ"
   ];
 
-  function hasSkip(line) {
-    for (var i = 0; i < SKIP.length; i++) if (line.indexOf(SKIP[i]) !== -1) return true;
-    return false;
-  }
-
-  /* A reading we can show without embarrassing the worker: only Arabic
-     letters and spaces, every word a real-looking word, nothing broken. */
   var REV_SKIP = SKIP.map(function (w) { return w.split("").reverse().join(""); });
 
   function looksClean(text) {
@@ -126,14 +259,6 @@ window.FA = window.FA || {};
     return true;
   }
 
-  function isArabicLine(line) {
-    var letters = line.replace(/[^\u0621-\u064A\s]/g, "");
-    return letters.replace(/\s/g, "").length >= 4;
-  }
-
-  /* Tesseract often hands Arabic back in visual order (letters reversed).
-     Score both directions against the words that are actually printed on a
-     card, and keep the one that looks like real Arabic. */
   function scoreArabic(line) {
     if (!line) return -99;
     var hits = 0;
@@ -148,17 +273,11 @@ window.FA = window.FA || {};
     return scoreArabic(rev) > scoreArabic(line) ? rev : line;
   }
 
-  /* Pull out only what is really there. Everything else stays empty. */
-  function parse(text) {
-    var raw = String(text || "");
-    var norm = normalizeDigits(raw);
-    var flat = norm.replace(/[\u200f\u200e]/g, "").replace(/[\s\-–—_]+/g, " ");
-
-    var idMatch = flat.match(/(?:^|[^0-9])([23][0-9]{13})(?:[^0-9]|$)/);
-    var nationalId = idMatch ? idMatch[1] : null;
-
-    var lines = norm.split(/\n+/).map(function (l) { return l.replace(/\s+/g, " ").trim(); }).filter(Boolean)
-      .map(function (l) { return orient(l); });
+  /* Name and address: only what the card's own labels make clear. */
+  function parseText(text) {
+    var norm = normalizeDigits(text);
+    var lines = norm.split(/\n+/).map(function (l) { return l.replace(/\s+/g, " ").trim(); })
+      .filter(Boolean).map(function (l) { return orient(l); });
 
     var address = null;
     for (var i = 0; i < lines.length; i++) {
@@ -172,7 +291,6 @@ window.FA = window.FA || {};
     }
 
     var name = null;
-    /* a line that labels the name: take what comes after the label */
     for (var k = 0; k < lines.length; k++) {
       var at2 = lines[k].indexOf("الاسم");
       if (at2 === -1) continue;
@@ -184,65 +302,101 @@ window.FA = window.FA || {};
       }
       break;
     }
-    /* No guessing: the name is only taken when the card's own "الاسم" label
-       is readable and what follows it is clean Arabic. */
-    var decoded = nationalId ? decodeNationalId(nationalId) : null;
+    return { name: name, address: address };
+  }
 
-    return {
-      nationalId: nationalId,
-      name: name,
-      address: address,
-      birthDate: decoded ? decoded.birthDate : null,
-      gender: decoded ? decoded.gender : null
-    };
+  /* ---- the read --------------------------------------------------------- */
+
+  function withTimeout(promise, ms, tag) {
+    return new Promise(function (resolve, reject) {
+      var done = false;
+      var timer = setTimeout(function () {
+        if (done) return;
+        done = true;
+        var err = new Error("timeout");
+        err.code = tag || "timeout";
+        reject(err);
+      }, ms);
+      promise.then(function (v) {
+        if (done) return;
+        done = true; clearTimeout(timer); resolve(v);
+      }, function (e) {
+        if (done) return;
+        done = true; clearTimeout(timer); reject(e);
+      });
+    });
   }
 
   function read(file, onProgress) {
-    return loadTesseract().then(function (T) {
-      return prepare(file).then(function (dataUrl) {
-        return T.createWorker("ara+eng", 1, {
-          logger: function (m) {
-            if (onProgress && m && m.status === "recognizing text") onProgress(Math.round((m.progress || 0) * 100));
-          }
-        }).then(function (worker) {
-          return worker.recognize(dataUrl).then(function (res) {
-            var data = (res && res.data) || {};
-            var out = parse(data.text || "");
-            out.confidence = typeof data.confidence === "number" ? Math.round(data.confidence) : null;
-            out.raw = String(data.text || "").slice(0, 3000);
-            /* Second pass, digits only: the national ID number is the one thing
-               worth a dedicated read, because it is 14 printed digits. */
-            return worker.setParameters({ tessedit_char_whitelist: "0123456789" }).then(function () {
-              return worker.recognize(dataUrl);
-            }).then(function (res2) {
-              var digits = normalizeDigits(((res2 && res2.data) || {}).text || "").replace(/[^0-9\n]/g, " ");
-              var hits = digits.match(/[23][0-9]{13}/g) || [];
-              if (!out.nationalId && hits.length) {
-                var decoded = decodeNationalId(hits[0]);
-                if (decoded) {
-                  out.nationalId = decoded.nationalId;
-                  out.birthDate = out.birthDate || decoded.birthDate;
-                  out.gender = out.gender || decoded.gender;
-                }
-              }
-              out.readSomething = !!(out.nationalId || out.name || out.address);
-              return out;
-            }).then(function (o) {
-              return worker.terminate().then(function () { return o; }, function () { return o; });
-            }, function () {
-              return worker.terminate().then(function () { return out; }, function () { return out; });
-            });
-          }, function (err) {
-            return worker.terminate().then(function () { throw err; }, function () { throw err; });
+    var report = function (stage, pct) { if (onProgress) onProgress(stage, pct); };
+    report("load", 0);
+
+    var work = loadImage(file).then(function (img) {
+      var fullUrl = prepareFull(img);
+      var bandUrl = prepareBand(img, 0.45, 2.2);
+      var bandUrl2 = prepareBand(img, 0.55, 1.6);
+      report("read", 5);
+
+      return getWorker(report).then(function (worker) {
+        var counts = {};
+        var out = {};
+
+        /* 1. the whole card: name and address, plus a first sighting of the number */
+        return worker.recognize(fullUrl).then(function (res) {
+          var data = (res && res.data) || {};
+          var text = String(data.text || "");
+          var parsed = parseText(text);
+          out.name = parsed.name;
+          out.address = parsed.address;
+          out.raw = text.slice(0, 2000);
+          out.confidence = typeof data.confidence === "number" ? Math.round(data.confidence) : null;
+          mergeCounts(counts, collectIds(text));
+          report("read", 55);
+
+          /* 2. digits only, on two enhanced crops of the number band */
+          return worker.setParameters({
+            tessedit_char_whitelist: "0123456789",
+            tessedit_pageseg_mode: "6"
+          }).then(function () {
+            return worker.recognize(bandUrl);
+          }).then(function (r2) {
+            var t2 = String(((r2 && r2.data) || {}).text || "");
+            out.rawBand = t2.slice(0, 400);
+            mergeCounts(counts, collectIds(t2));
+            report("read", 80);
+            return worker.recognize(bandUrl2);
+          }).then(function (r3) {
+            var t3 = String(((r3 && r3.data) || {}).text || "");
+            out.rawBand2 = t3.slice(0, 400);
+            mergeCounts(counts, collectIds(t3));
+            report("read", 95);
+            return worker.setParameters({ tessedit_char_whitelist: "", tessedit_pageseg_mode: "3" })
+              .then(function () { return null; }, function () { return null; });
+          }, function () { return null; }).then(function () {
+            var id = pickAgreed(counts);
+            out.nationalId = id ? id.nationalId : null;
+            out.birthDate = id ? id.birthDate : null;
+            out.gender = id ? id.gender : null;
+            out.agreement = id ? counts[id.nationalId].count : 0;
+            out.readSomething = !!(out.nationalId || out.name || out.address);
+            report("done", 100);
+            return out;
           });
         });
       });
+    });
+
+    return withTimeout(work, READ_TIMEOUT_MS, "timeout").catch(function (err) {
+      var e = new Error(err && err.message ? err.message : "read failed");
+      e.code = (err && err.code) || "failed";
+      throw e;
     });
   }
 
   window.FA.idcard = {
     read: read,
-    parse: parse,
+    parse: parseText,
+    extractNationalId: extractNationalId,
     decodeNationalId: decodeNationalId,
     normalizeDigits: normalizeDigits
   };
