@@ -88,7 +88,7 @@ window.FA.renderJobsView = function () {
   var notice = profileReady ? "" :
     '<div class="alert alert-info"><span>' + (isEn
       ? "Before you apply: register your profile first. One short page, about 3 minutes, and it is free."
-      : "قبل ما تقدّم: سجّل ملفك الأول. صفحة واحدة وحوالي 3 دقايق، ومجاني بالكامل.") + '</span>' +
+      : "قبل ما تقدّم: سجّل ملفك الأول. صفحة واحدة وحوالي 3 دقايق.") + '</span>' +
       '<button type="button" class="btn btn-sm btn-primary" data-nav="worker">' + (isEn ? "Register my profile" : "سجّل ملفي دلوقتي") + '</button></div>';
 
   /* One tap from anywhere in the worker's area to the job he is in now. */
@@ -197,13 +197,13 @@ function renderWorkerWorkTab(state, isEn, me, myPlacements, tabs) {
 function pageShell(isEn, inner) {
   var steps = isEn
     ? ["Register your profile (free)", "Apply to the job with one click", "The factory calls you and sets the interview"]
-    : ["سجّل ملفك (مجاناً)", "قدّم على الوظيفة بضغطة واحدة", "المصنع بيكلمك ويحدد المقابلة"];
+    : ["سجّل ملفك", "قدّم على الوظيفة بضغطة واحدة", "المصنع بيكلمك ويحدد المقابلة"];
   return '<section class="section-sm"><div class="container">' +
     '<div class="page-head">' +
       '<h1 class="page-title">' + (isEn ? "Jobs open right now" : "شغل متاح دلوقتي") + '</h1>' +
       '<p class="page-sub">' + (isEn
         ? "Pay, shift, area and interview address on every post. Applying is free."
-        : "الأجر والوردية والمنطقة وعنوان المقابلة مكتوبين على كل إعلان. والتقديم مجاني.") + '</p>' +
+        : "الأجر والوردية والمنطقة وعنوان المقابلة مكتوبين على كل إعلان.") + '</p>' +
       '<ol class="inline-steps">' +
         steps.map(function (st, i) {
           return '<li><span class="mini-num">' + (i + 1) + '</span><span>' + st + '</span></li>';

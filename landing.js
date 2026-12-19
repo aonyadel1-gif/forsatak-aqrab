@@ -33,108 +33,53 @@ window.FA.renderLandingView = function () {
       '<div class="hero-glow glow-a"></div>' +
       '<div class="hero-glow glow-b"></div>' +
       '<div class="container hero-stack">' +
-        '<div class="btn-row hero-quick-jobs">' +
-          '<button type="button" class="btn btn-outline-light" data-nav="jobs">' + icons.briefcase + (isEn ? "All open jobs" : "كل الوظائف المتاحة") + '</button>' +
-          '<button type="button" class="btn btn-outline-light" data-nav="governorates">' + icons.pin + (isEn ? "Jobs by markaz" : "الوظائف حسب المركز") + '</button>' +
-        '</div>' +
-        '<span class="hero-pill"><span class="pulse-dot"></span>' +
-          (isEn ? "Sohag first · free for workers" : "سوهاج الأول • مجاني للعمال") +
-        '</span>' +
         '<h1 class="hero-title hero-title-plain">' +
-          (isEn ? 'Your factory needs workers? Or a job <span class="hl">near home</span>?'
-                : 'مصنعك محتاج عمال؟ ولا بتدوّر على شغل <span class="hl">قريب من بيتك</span>؟') +
+          (isEn ? 'Your factory needs workers? Or work <span class="hl">near home</span>?'
+                : 'مصنعك محتاج عمال؟ ولا بتدوّر على شغل <span class="hl">قريب منك</span>؟') +
         '</h1>' +
-        '<p class="hero-lead hero-lead-plain">' +
-          (isEn
-            ? "The factory writes what it needs. The worker registers once. We rank the nearest and the most suitable."
-            : 'المصنع يكتب طلبه، والعامل يسجّل مرة واحدة، وإحنا نرشّح الأقرب والأنسب.') +
-        '</p>' +
-        '<div class="hero-stats hero-stats-plain">' +
-          '<div class="hero-stat"><strong data-count="' + nums.jobs + '">' + nums.jobs + '</strong><span>' + (isEn ? "open jobs" : "وظيفة متاحة") + '</span></div>' +
-          '<div class="hero-stat"><strong data-count="' + nums.workers + '">' + nums.workers + '</strong><span>' + (isEn ? "registered workers" : "عامل مسجّل") + '</span></div>' +
-          '<div class="hero-stat"><strong data-count="' + nums.zones + '">' + nums.zones + '</strong><span>' + (isEn ? "industrial areas" : "منطقة صناعية") + '</span></div>' +
-        '</div>' +
-        '<span class="stats-demo-tag">' + (isEn ? "demo figures — sample data, not a live count" : "أرقام تجريبية — بيانات أمثلة، مش إحصاء حقيقي") + '</span>' +
-        '<div class="start-here" id="start-here">' +
-          '<div class="start-here-head">' +
-            '<h2>' + (isEn ? "Start here — pick who you are" : "ابدأ من هنا — اختار أنت مين") + '</h2>' +
-            '<span class="muted-sm">' + (isEn ? "Registering takes about 2 minutes" : "التسجيل بياخد دقيقتين تقريباً") + '</span>' +
-          '</div>' +
-          '<div class="role-grid" data-stagger>' +
-
-            '<article class="role-card role-card-factory" data-spot>' +
-              '<div class="role-head">' +
-                '<span class="role-icon">' + icons.factory + '</span>' +
-                '<div>' +
-                  '<h3>' + (isEn ? "I own a factory" : "أنا صاحب مصنع") + '</h3>' +
-                  '<p>' + (isEn ? "Post a request, see the nearest suitable workers." : "انشر طلبك، وشوف أقرب العمال المناسبين.") + '</p>' +
-                '</div>' +
+        '<div class="role-grid" data-stagger>' +
+          '<article class="role-card role-card-factory" data-spot>' +
+            '<div class="role-head">' +
+              '<span class="role-icon">' + icons.factory + '</span>' +
+              '<div>' +
+                '<h2>' + (isEn ? "I own a factory" : "أنا صاحب مصنع") + '</h2>' +
+                '<p>' + (isEn ? "Post what you need and see the nearest workers." : "انشر طلبك، وشوف أقرب العمال المناسبين.") + '</p>' +
               '</div>' +
-              '<ul class="step-chips">' +
-                '<li><b>1</b>' + (isEn ? "Factory data" : "بيانات المصنع") + '</li>' +
-                '<li><b>2</b>' + (isEn ? "The request" : "طلب العمالة") + '</li>' +
-                '<li><b>3</b>' + (isEn ? "Shortlist" : "المرشحين") + '</li>' +
-              '</ul>' +
-              '<button type="button" class="btn btn-primary btn-lg btn-block" data-action="start-factory">' +
-                (isEn ? "Register my factory" : "سجّل مصنعك الآن") +
-              '</button>' +
-              '<div class="role-links">' +
-                '<button type="button" class="link-btn" data-nav="factory">' + (isEn ? "See the portal first" : "شوف بوابة المصنع الأول") + '</button>' +
-                '<span class="muted-sm">' + (isEn ? "Demo data inside" : "جواها بيانات تجريبية") + '</span>' +
+            '</div>' +
+            '<button type="button" class="btn btn-primary btn-lg btn-block" data-action="start-factory">' +
+              (isEn ? "Register my factory" : "سجّل مصنعك") +
+            '</button>' +
+          '</article>' +
+          '<article class="role-card role-card-worker" data-spot>' +
+            '<div class="role-head">' +
+              '<span class="role-icon">' + icons.userCheck + '</span>' +
+              '<div>' +
+                '<h2>' + (isEn ? "I want work" : "عايز شغل") + '</h2>' +
+                '<p>' + (isEn ? "Factory, shop, restaurant or by the day." : "مصنع، محل، مطعم، أو باليومية.") + '</p>' +
               '</div>' +
-            '</article>' +
-
-            '<article class="role-card role-card-worker" data-spot>' +
-              '<div class="role-head">' +
-                '<span class="role-icon">' + icons.userCheck + '</span>' +
-                '<div>' +
-                  '<h3>' + (isEn ? "I want work" : "عايز شغل") + '</h3>' +
-                  '<p>' + (isEn ? "Factory, shop, restaurant, clinic or daily work — register free." : "مصنع، محل، مطعم، عيادة، أو يومية — سجّل مجاناً.") + '</p>' +
-                '</div>' +
-              '</div>' +
-              '<ul class="step-chips step-chips-4">' +
-                '<li><b>1</b>' + (isEn ? "Your ID" : "بطاقتك") + '</li>' +
-                '<li><b>2</b>' + (isEn ? "Where you live" : "ساكن فين") + '</li>' +
-                '<li><b>3</b>' + (isEn ? "Your trade" : "صنعتك") + '</li>' +
-                '<li><b>4</b>' + (isEn ? "Phone + code" : "رقمك والكود") + '</li>' +
-              '</ul>' +
-              '<button type="button" class="btn btn-amber btn-lg btn-block" data-nav="worker">' +
-                (isEn ? "Register my profile — free" : "سجّل ملفك مجاناً") +
-              '</button>' +
-              '<div class="role-links">' +
-                '<button type="button" class="link-btn" data-nav="jobs">' + (isEn ? "See open jobs first" : "شوف الوظائف المتاحة الأول") + '</button>' +
-                '<span class="muted-sm">' + (isEn ? "0 EGP, no commission" : "٠ جنيه، بدون عمولة") + '</span>' +
-              '</div>' +
-            '</article>' +
-
-          '</div>' +
-          '<div class="trial-row">' +
-            '<button type="button" class="btn btn-outline-light btn-sm" data-action="start-worker-trial">' +
-              (isEn ? "Try as a worker — no sign-up" : "جرّب كعامل من غير تسجيل") + '</button>' +
-            '<span class="muted-sm">' + (isEn ? "Sample data, nothing saved" : "بيانات أمثلة، ومفيش حاجة بتتحفظ") + '</span>' +
-          '</div>' +
+            '</div>' +
+            '<button type="button" class="btn btn-amber btn-lg btn-block" data-nav="worker">' +
+              (isEn ? "Register my profile" : "سجّل ملفك") +
+            '</button>' +
+          '</article>' +
         '</div>' +
       '</div>' +
     '</section>';
 
-  /* ---------------- 2. open jobs strip ---------------- */
+  /* ---------------- the latest jobs, and nothing else ---------------- */
   var jobs = (state.jobPosts || []).slice(0, 4);
   var jobsHtml =
     '<section class="section" id="jobs-strip">' +
       '<div class="container">' +
         '<div class="split-head">' +
           '<div>' +
-            '<span class="section-eyebrow">' + (isEn ? "For workers" : "للعامل") + '</span>' +
-            '<h2 class="section-title">' + (isEn ? "Jobs open right now" : "شغل متاح دلوقتي") + '</h2>' +
-            '<p class="section-subtitle">' + (isEn
-              ? "Pay, shift and area are written on every post."
-              : 'الأجر والوردية والمنطقة مكتوبين على كل إعلان.') + '</p>' +
+            '<h2 class="section-title">' + (isEn ? "Latest jobs" : "آخر الوظائف") + '</h2>' +
           '</div>' +
           '<button type="button" class="btn btn-outline btn-sm" data-nav="jobs">' + (isEn ? "All jobs" : "كل الوظائف") + '</button>' +
         '</div>' +
         window.FA.demoNote(isEn, isEn
-          ? "Demo listings: the jobs and the “verified” badges below are examples built into the demo, not live vacancies."
-          : 'إعلانات تجريبية: الوظائف وشارات «موثّق» اللي تحت أمثلة جوه النسخة، مش وظائف حقيقية متاحة.') +
+          ? "Demo listings: the jobs and the “verified” badges below are examples, not live vacancies."
+          : 'إعلانات تجريبية: الوظائف وشارات «موثّق» اللي تحت أمثلة، مش وظائف حقيقية.') +
         '<div class="jobs-grid" data-stagger>' +
           jobs.map(function (j) {
             return '<article class="job-card job-card-simple" data-spot>' +
@@ -157,36 +102,7 @@ window.FA.renderLandingView = function () {
       '</div>' +
     '</section>';
 
-  /* ---------------- 3. two quiet doors to the detail pages ---------------- */
-  var doorsHtml =
-    '<section class="section-sm doors-section">' +
-      '<div class="container">' +
-        '<div class="doors-grid">' +
-          '<button type="button" class="door" data-nav="trust" data-spot>' +
-            '<span class="door-icon">' + icons.shield + '</span>' +
-            '<span class="door-text">' +
-              '<strong>' + (isEn ? "Trust & verification" : "الثقة والتحقق") + '</strong>' +
-              '<span>' + (isEn
-                ? "What gets checked before any match, and what happens after the hire."
-                : 'إيه اللي بيتفحص قبل أي ترشيح، وإيه اللي بيحصل بعد التعيين.') + '</span>' +
-            '</span>' +
-            '<span class="door-arrow">' + icons.chevron + '</span>' +
-          '</button>' +
-          '<button type="button" class="door" data-nav="about" data-spot>' +
-            '<span class="door-icon amber">' + icons.cash + '</span>' +
-            '<span class="door-text">' +
-              '<strong>' + (isEn ? "Prices & plans" : "الأسعار والباقات") + '</strong>' +
-              '<span>' + (isEn
-                ? "Free for the worker, always. The factory pays for what it needs."
-                : 'العامل مجاناً دايماً، والمصنع بيدفع على قد احتياجه.') + '</span>' +
-            '</span>' +
-            '<span class="door-arrow">' + icons.chevron + '</span>' +
-          '</button>' +
-        '</div>' +
-      '</div>' +
-    '</section>';
-
-  return heroHtml + jobsHtml + doorsHtml;
+  return heroHtml + jobsHtml;
 };
 
 /* ==========================================================================

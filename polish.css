@@ -1215,3 +1215,12 @@ html[dir="ltr"] .door:hover .door-arrow { transform: rotate(-90deg) translateX(2
 .demo-gate .form-label { margin: 0; }
 .demo-gate-err { color: #b91c1c; font-size: 0.85rem; margin: 4px 0 0; }
 .demo-lock-row { display: flex; align-items: center; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+
+/* --------------------------------------------------------------------------
+   25. Home: the job card badge never breaks across two lines
+   -------------------------------------------------------------------------- */
+.job-card .badge { white-space: nowrap; }
+@media (max-width: 420px) {
+  .job-card .job-factory { font-size: 0.82rem; }
+  .job-card .job-facts strong { font-size: 0.86rem; }
+}

@@ -394,9 +394,6 @@ window.FA.renderWorkerFlow = function () {
         '<div class="progress-head"><span>' + (isEn ? "Profile completeness" : "اكتمال الملف") + '</span><strong>' + done.filter(Boolean).length + '/2</strong></div>' +
         '<div class="progress-track"><div class="progress-fill" style="width:' + (done.filter(Boolean).length * 50) + '%"></div></div>' +
       '</div>' +
-      '<p class="muted-sm" style="margin-top:12px;">' + (isEn
-        ? "Free forever for workers. No commission, no broker."
-        : "مجاني 100% للعمال دائماً — بدون عمولات أو وسطاء.") + '</p>' +
     '</div>';
 
   /* ======================= STEP ZERO — what kind of work ======================= */
@@ -435,14 +432,10 @@ window.FA.renderWorkerFlow = function () {
   var introHtml =
     '<div class="worker-intro">' +
       '<div>' +
-        '<span class="badge badge-emerald">' + (isEn ? "Free for the worker — 0 EGP" : "مجاني للعامل — صفر جنيه") + '</span>' +
         '<h1 class="page-title">' + (isEn ? "Register in four steps" : "سجّل ملفك في ٤ خطوات") + '</h1>' +
         '<p class="page-sub">' + (isEn
           ? "Matters not whether you work in a factory, a shop, a restaurant or by the day: the form is the same four steps."
           : 'سواء بتشتغل في مصنع، أو محل، أو مطعم، أو باليومية — الفورم هو نفسه أربع خطوات.') + '</p>' +
-        '<p class="worker-intro-note">' + (isEn
-          ? "About 2 minutes, and it is free."
-          : 'حوالي دقيقتين، ومجاني عليك.') + '</p>' +
       '</div>' +
       (isTrial
         ? window.FA.demoNote(isEn, isEn

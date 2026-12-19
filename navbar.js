@@ -98,14 +98,14 @@ window.FA.renderFooter = function () {
           '<p style="font-size:0.9rem;color:#94a3b8;max-width:340px;">' +
             (isEn
               ? "A site that connects a factory owner in Sohag with the worker who lives nearest to him."
-              : 'موقع بيوصّل صاحب المصنع في سوهاج بالعامل اللي ساكن قريب منه.') +
+              : 'موقع بيوصّل صاحب المصنع بالعامل اللي ساكن قريب منه.') +
           '</p>' +
         '</div>' +
         '<div>' +
           '<strong style="color:#fff;">' + (isEn ? "Start here" : "ابدأ من هنا") + '</strong>' +
           '<ul class="footer-links">' +
             '<li><button type="button" data-nav="factory">' + (isEn ? "I own a factory" : "أنا صاحب مصنع") + '</button></li>' +
-            '<li><button type="button" data-nav="worker">' + (isEn ? "I want a job (free)" : "أنا عامل (مجاناً)") + '</button></li>' +
+            '<li><button type="button" data-nav="worker">' + (isEn ? "I want a job" : "أنا عامل") + '</button></li>' +
             '<li><button type="button" data-nav="jobs">' + (isEn ? "Open jobs" : "الوظائف المتاحة") + '</button></li>' +
           '</ul>' +
         '</div>' +
@@ -120,8 +120,8 @@ window.FA.renderFooter = function () {
         '<div>' +
           '<strong style="color:#fff;">' + (isEn ? "Demo note" : "ملاحظة عن العرض") + '</strong>' +
           '<p style="font-size:0.84rem;color:#94a3b8;margin-top:10px;">' +
-            (isEn ? "This is a demo: the data is sample data saved in your browser only, and every verification step is simulated and labelled."
-                  : 'دي نسخة تجريبية: البيانات كلها أمثلة وبتتحفظ في المتصفح بتاعك بس، وكل خطوات التحقق محاكاة ومكتوب عليها.') +
+            (isEn ? "This is a demo: everything is sample data, saved in your browser only."
+                  : 'دي نسخة تجريبية: كل البيانات أمثلة وبتتحفظ في المتصفح بتاعك بس.') +
           '</p>' +
           '<button type="button" class="btn btn-outline-light btn-sm" data-action="reset-demo">' +
             (isEn ? "Reset sample data" : "إعادة ضبط البيانات التجريبية") +
@@ -130,7 +130,6 @@ window.FA.renderFooter = function () {
       '</div>' +
       '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding-top:20px;font-size:0.82rem;color:#64748b;">' +
         '<span>© 2026 Forsatak Aqrab — ' + (isEn ? "All rights reserved" : "جميع الحقوق محفوظة لمنصة فرصتك أقرب") + '</span>' +
-        '<span>' + (isEn ? "Phase 1: factories pay • workers free" : "المرحلة الأولى: المصانع بس بتدفع • العامل مجاناً") + '</span>' +
       '</div>' +
     '</div>';
 };
