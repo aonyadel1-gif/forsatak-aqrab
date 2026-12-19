@@ -33,8 +33,8 @@ window.FA.navGroups = function (isEn) {
     primary: [
       { view: "landing", ar: "الرئيسية", en: "Home" },
       { view: "jobs", ar: "الوظائف", en: "Jobs" },
-      { view: "worker", ar: "أنا عامل", en: "I want a job", icon: "userCheck" },
-      { view: "factory", ar: "أنا صاحب مصنع", en: "I own a factory", icon: "briefcase" }
+      { view: "worker", ar: "بدور على شغل", en: "Looking for work", icon: "userCheck" },
+      { view: "factory", ar: "أنا منشأة", en: "I am an establishment", icon: "briefcase" }
     ],
     /* Demo-only pages are reachable by /#demo alone: no menu, no footer link */
     sections: []
@@ -72,8 +72,9 @@ window.FA.renderNavbar = function () {
     '</div>' +
     '<div class="mobile-drawer" id="mobile-drawer">' +
       '<div class="drawer-roles">' +
-        '<button type="button" class="btn btn-primary btn-block" data-nav="factory">' + (isEn ? "I own a factory" : "أنا صاحب مصنع") + '</button>' +
-        '<button type="button" class="btn btn-amber btn-block" data-nav="worker">' + (isEn ? "I want a job" : "أنا عامل بدوّر على شغل") + '</button>' +
+        '<button type="button" class="btn btn-primary btn-block" data-nav="factory">' + (isEn ? "I am an establishment" : "أنا منشأة") + '</button>' +
+        '<button type="button" class="btn btn-amber btn-block" data-nav="worker">' + (isEn ? "Looking for work" : "بدور على شغل") + '</button>' +
+        '<button type="button" class="btn btn-outline-light btn-block" data-nav="problem">' + (isEn ? "A problem report" : "مشكلة بين منشأة وموظف") + '</button>' +
       '</div>' +
       g.primary.filter(function (n) { return n.view === "landing" || n.view === "jobs"; }).map(function (n) {
         return '<button type="button" class="drawer-link ' + (state.view === n.view ? "active" : "") + '" data-nav="' + n.view + '">' + (isEn ? n.en : n.ar) + '</button>';
@@ -98,14 +99,15 @@ window.FA.renderFooter = function () {
           '<p style="font-size:0.9rem;color:#94a3b8;max-width:340px;">' +
             (isEn
               ? "A site that connects a factory owner in Sohag with the worker who lives nearest to him."
-              : 'موقع بيوصّل صاحب المصنع بالعامل اللي ساكن قريب منه.') +
+              : 'موقع بيوصّل المنشأة بالموظف اللي ساكن قريب منها.') +
           '</p>' +
         '</div>' +
         '<div>' +
           '<strong style="color:#fff;">' + (isEn ? "Start here" : "ابدأ من هنا") + '</strong>' +
           '<ul class="footer-links">' +
-            '<li><button type="button" data-nav="factory">' + (isEn ? "I own a factory" : "أنا صاحب مصنع") + '</button></li>' +
-            '<li><button type="button" data-nav="worker">' + (isEn ? "I want a job" : "أنا عامل") + '</button></li>' +
+            '<li><button type="button" data-nav="factory">' + (isEn ? "I am an establishment" : "أنا منشأة") + '</button></li>' +
+            '<li><button type="button" data-nav="worker">' + (isEn ? "Looking for work" : "بدور على شغل") + '</button></li>' +
+            '<li><button type="button" data-nav="problem">' + (isEn ? "A problem report" : "مشكلة بين منشأة وموظف") + '</button></li>' +
             '<li><button type="button" data-nav="jobs">' + (isEn ? "Open jobs" : "الوظائف المتاحة") + '</button></li>' +
           '</ul>' +
         '</div>' +

@@ -35,31 +35,43 @@ window.FA.renderLandingView = function () {
       '<div class="container hero-stack">' +
         '<h1 class="hero-title hero-title-plain">' +
           (isEn ? 'Your factory needs workers? Or work <span class="hl">near home</span>?'
-                : 'مصنعك محتاج عمال؟ ولا بتدوّر على شغل <span class="hl">قريب منك</span>؟') +
+                : 'منشأتك محتاجة موظفين؟ ولا بتدوّر على شغل <span class="hl">قريب منك</span>؟') +
         '</h1>' +
-        '<div class="role-grid" data-stagger>' +
+        '<div class="role-grid role-grid-3" data-stagger>' +
           '<article class="role-card role-card-factory" data-spot>' +
             '<div class="role-head">' +
               '<span class="role-icon">' + icons.factory + '</span>' +
               '<div>' +
-                '<h2>' + (isEn ? "I own a factory" : "أنا صاحب مصنع") + '</h2>' +
-                '<p>' + (isEn ? "Post what you need and see the nearest workers." : "انشر طلبك، وشوف أقرب العمال المناسبين.") + '</p>' +
+                '<h2>' + (isEn ? "I am an establishment" : "أنا منشأة") + '</h2>' +
+                '<p>' + (isEn ? "Post the job and see the nearest people to it." : "أنشر طلب الشغل وأشوف أقرب الناس ليه.") + '</p>' +
               '</div>' +
             '</div>' +
             '<button type="button" class="btn btn-primary btn-lg btn-block" data-action="start-factory">' +
-              (isEn ? "Register my factory" : "سجّل مصنعك") +
+              (isEn ? "Register my establishment" : "سجّل منشأتك") +
             '</button>' +
           '</article>' +
           '<article class="role-card role-card-worker" data-spot>' +
             '<div class="role-head">' +
               '<span class="role-icon">' + icons.userCheck + '</span>' +
               '<div>' +
-                '<h2>' + (isEn ? "I want work" : "عايز شغل") + '</h2>' +
-                '<p>' + (isEn ? "Factory, shop, restaurant or by the day." : "مصنع، محل، مطعم، أو باليومية.") + '</p>' +
+                '<h2>' + (isEn ? "Looking for work" : "بدور على شغل") + '</h2>' +
+                '<p>' + (isEn ? "Register your file once." : "سجّل ملفك مرة واحدة.") + '</p>' +
               '</div>' +
             '</div>' +
             '<button type="button" class="btn btn-amber btn-lg btn-block" data-nav="worker">' +
-              (isEn ? "Register my profile" : "سجّل ملفك") +
+              (isEn ? "Register my file" : "سجّل ملفك") +
+            '</button>' +
+          '</article>' +
+          '<article class="role-card role-card-problem" data-spot>' +
+            '<div class="role-head">' +
+              '<span class="role-icon">' + icons.alert + '</span>' +
+              '<div>' +
+                '<h2>' + (isEn ? "A problem between an establishment and an employee" : "مشكلة بين منشأة وموظف") + '</h2>' +
+                '<p>' + (isEn ? "Report it, and the platform acts." : "نبلّغ والمنصة تتصرف.") + '</p>' +
+              '</div>' +
+            '</div>' +
+            '<button type="button" class="btn btn-outline btn-lg btn-block" data-nav="problem">' +
+              (isEn ? "Open a report" : "افتح بلاغ") +
             '</button>' +
           '</article>' +
         '</div>' +
@@ -126,14 +138,14 @@ window.FA.renderAboutView = function () {
           '<h1 class="page-title">' + (isEn ? "About Forsatak Aqrab — the full explanation" : "عن فرصتك أقرب — الشرح الكامل") + '</h1>' +
           '<p class="page-sub">' + (isEn
             ? "This page is the long version for partners and reviewers. The short version is on the home page: the factory posts a request, the worker registers once, and we match them by trade and distance."
-            : 'الصفحة دي هي الشرح الطويل للشركاء ولجنة التقييم. الشرح القصير موجود في الصفحة الرئيسية: المصنع ينشر طلبه، العامل يسجّل ملفه مرة واحدة، وإحنا بنرشّح بالمهارة والمسافة.') + '</p>' +
+            : 'الصفحة دي هي الشرح الطويل للشركاء ولجنة التقييم. الشرح القصير موجود في الصفحة الرئيسية: المنشأة بتنشر طلبها، والموظف بيسجّل ملفه مرة واحدة، وإحنا بنرشّح بالمهارة والمسافة.') + '</p>' +
         '</div>' +
         '<div class="glossary">' +
           '<strong>' + (isEn ? "Words used on this page, in plain Arabic:" : "كلمات مستخدمة في الصفحة دي، ومعناها بالبسيط:") + '</strong>' +
           '<ul>' +
-            '<li><span>B2B</span>' + (isEn ? "Business sells to business — here: factories pay, not workers." : "شركة بتتعامل مع شركات — هنا يعني المصانع هي اللي بتدفع، مش العمال.") + '</li>' +
-            '<li><span>' + (isEn ? "SME" : "SMEs (منشآت صغيرة ومتوسطة)") + '</span>' + (isEn ? "Small and medium factories." : "مصانع صغيرة أو متوسطة الحجم.") + '</li>' +
-            '<li><span>' + (isEn ? "Matching" : "المطابقة") + '</span>' + (isEn ? "Ranking the workers who fit a request best, by skill, distance and shift." : "ترتيب العمال اللي يناسبوا الطلب، بالمهارة والمسافة والوردية.") + '</li>' +
+            '<li><span>B2B</span>' + (isEn ? "Business sells to business — here: factories pay, not workers." : "شركة بتتعامل مع شركات — هنا يعني المنشآت هي اللي بتدفع، مش الموظفين.") + '</li>' +
+            '<li><span>' + (isEn ? "SME" : "SMEs (منشآت صغيرة ومتوسطة)") + '</span>' + (isEn ? "Small and medium factories." : "منشآت صغيرة أو متوسطة الحجم.") + '</li>' +
+            '<li><span>' + (isEn ? "Matching" : "المطابقة") + '</span>' + (isEn ? "Ranking the workers who fit a request best, by skill, distance and shift." : "ترتيب الموظفين اللي يناسبوا الطلب، بالمهارة والمسافة والوردية.") + '</li>' +
             '<li><span>' + (isEn ? "Pipeline" : "مسار التوظيف") + '</span>' + (isEn ? "The steps from first contact to signing: contacted, interviewed, hired." : "مراحل من أول تواصل لحد التعيين: تواصلنا، قابلناه، اتعبّن.") + '</li>' +
             '<li><span>' + (isEn ? "BMC" : "نموذج العمل (BMC)") + '</span>' + (isEn ? "A one-page map of how the business makes money and what it costs." : "خريطة في صفحة واحدة بتوضح المشروع بيكسب منين ومصروفاته إيه.") + '</li>' +
           '</ul>' +
@@ -238,7 +250,7 @@ window.FA.renderAboutView = function () {
             '<div style="font-weight:800;font-size:1.05rem;color:var(--navy-900);">' + (isEn ? activeStepObj.enOutput : activeStepObj.arOutput) + '</div>' +
           '</div>' +
           '<button type="button" class="btn btn-primary btn-sm" data-nav="factory">' +
-            (isEn ? "Experience this workflow" : "جرّب هذا المسار في بوابة المصانع") +
+            (isEn ? "Experience this workflow" : "جرّب هذا المسار في بوابة المنشآت") +
           '</button>' +
         '</div>' +
       '</div>' +
@@ -258,8 +270,8 @@ window.FA.renderAboutView = function () {
         '</div>' +
         window.FA.vfy.comparisonTable(isEn) +
         '<div class="btn-row" style="margin-top:18px;justify-content:center;">' +
-          '<button type="button" class="btn btn-primary" data-nav="worker">' + (isEn ? "Worker verification flow" : "مسار تحقق العامل") + '</button>' +
-          '<button type="button" class="btn btn-outline" data-nav="factory">' + (isEn ? "Factory verification flow" : "مسار تحقق المصنع") + '</button>' +
+          '<button type="button" class="btn btn-primary" data-nav="worker">' + (isEn ? "Worker verification flow" : "مسار تحقق الموظف") + '</button>' +
+          '<button type="button" class="btn btn-outline" data-nav="factory">' + (isEn ? "Factory verification flow" : "مسار تحقق المنشأة") + '</button>' +
           '<button type="button" class="btn btn-outline" data-nav="trust">' + (isEn ? "How verification works" : "الثقة والتحقق") + '</button>' +
         '</div>' +
       '</div>' +
@@ -275,13 +287,13 @@ window.FA.renderAboutView = function () {
         '</div>' +
         faqItem(isEn, isEn ? "Is registration really free?" : "التسجيل مجاني فعلاً؟",
           isEn ? "For the worker, yes: free registration, free applying, and no commission taken from the salary. For the factory there are paid packages, starting at 450 EGP for a single post."
-               : "للعامل: أيوه، التسجيل مجاني والتقديم مجاني ومفيش أي عمولة على المرتب. للمصنع: فيه باقات مدفوعة، أقل واحدة ٤٥٠ جنيه للإعلان الواحد.") +
+               : "للموظف: أيوه، التسجيل مجاني والتقديم مجاني ومفيش أي عمولة على المرتب. للمنشأة: فيه باقات مدفوعة، أقل واحدة ٤٥٠ جنيه للإعلان الواحد.") +
         faqItem(isEn, isEn ? "What papers do I need?" : "محتاج أوراق إيه؟",
           isEn ? "Worker: the national ID card (front and back). An experience certificate or a short work video helps you get picked faster. Factory: commercial registry, tax card and the factory address."
-               : "العامل: بطاقة الرقم القومي (وش وضهر). وشهادة خبرة أو فيديو قصير للشغل بيساعد إنه يتختار أسرع. المصنع: السجل التجاري والبطاقة الضريبية وتاريخ سريانهم وعنوان المصنع.") +
+               : "الموظف: بطاقة الرقم القومي (وش وضهر). وشهادة خبرة أو فيديو قصير للشغل بيساعد إنه يتختار أسرع. المنشأة: السجل التجاري والبطاقة الضريبية وتاريخ سريانهم وعنوان المنشأة.") +
         faqItem(isEn, isEn ? "How do I know the other side is real?" : "إزاي أعرف إن الطرف التاني حقيقي؟",
           isEn ? "We check the factory's registry and address, and the worker's ID and phone number. Whoever finishes the checks gets a green “Verified” badge, and every post shows it. The detail is on the trust page."
-               : "إحنا بنراجع سجل المصنع وعنوانه، وبنراجع هوية العامل ورقم تليفونه. اللي يخلّص الفحص بياخد شارة «موثّق» الخضراء، وبتظهر على كل إعلان. والتفاصيل في صفحة الثقة والتحقق.") +
+               : "إحنا بنراجع سجل المنشأة وعنوانها، وبنراجع هوية الموظف ورقم تليفونه. اللي يخلّص الفحص بياخد شارة «موثّق» الخضراء، وبتظهر على كل إعلان. والتفاصيل في صفحة الثقة والتحقق.") +
         faqItem(isEn, isEn ? "I own a small workshop or a new project. Can I use it?" : "عندي ورشة صغيرة أو مشروع جديد، ينفع؟",
           isEn ? "Yes. There is a pay-per-post package for occasional hiring, and a separate section for new projects that are still getting their papers."
                : "أيوه. فيه باقة «دفع للإعلان» لو احتياجك مش دايم، وفيه قسم مخصص للمشاريع الناشئة اللي لسه بتجهّز أوراقها.") +
@@ -290,7 +302,7 @@ window.FA.renderAboutView = function () {
                : "كل خطوة فيها أزرار وإجابات قصيرة، والكتابة قليلة جداً. ولو وقفت في حاجة، صفحة «الدعم» بتاخد مشكلتك وفريق المنصة بيرد عليك.") +
         faqItem(isEn, isEn ? "Where does my data go?" : "بياناتي بتروح فين؟",
           isEn ? "In this demo everything stays in your own browser and the “reset sample data” button clears it. On the real platform the data sits on the platform's server and is shown only to the factory you are matched with."
-               : "في النسخة التجريبية دي كل حاجة بتتحفظ في المتصفح بتاعك، وزر «إعادة ضبط البيانات التجريبية» بيمسحها. في المنصة الحقيقية البيانات بتتحفظ على سيرفر المنصة وبتظهر بس للمصنع اللي انت مرشح له.") +
+               : "في النسخة التجريبية دي كل حاجة بتتحفظ في المتصفح بتاعك، وزر «إعادة ضبط البيانات التجريبية» بيمسحها. في المنصة الحقيقية البيانات بتتحفظ على سيرفر المنصة وبتظهر بس للمنشأة اللي انت مرشح له.") +
       '</div>' +
     '</section>';
 
@@ -312,27 +324,27 @@ window.FA.pricingSection = function (isEn) {
       '<div class="container">' +
         '<div class="section-header">' +
           '<span class="section-eyebrow">' + (isEn ? "Cost" : "التكلفة") + '</span>' +
-          '<h2 class="section-title">' + (isEn ? "Simple and clear: the worker pays nothing" : "بسيطة وواضحة: العامل مش بيدفع حاجة") + '</h2>' +
+          '<h2 class="section-title">' + (isEn ? "Simple and clear: the worker pays nothing" : "بسيطة وواضحة: الموظف مش بيدفع حاجة") + '</h2>' +
           '<p class="section-subtitle">' + (isEn
             ? "Registering, applying and getting hired are free for the worker. Only the factory pays, and only for what it needs."
-            : 'التسجيل والتقديم والتعيين مجانيين للعامل. المصنع بس هو اللي بيدفع، وعلى قد احتياجه.') + '</p>' +
+            : 'التسجيل والتقديم والتعيين مجانيين للموظف. المنشأة بس هي اللي بتدفع، وعلى قد احتياجها.') + '</p>' +
         '</div>' +
         '<div class="free-workers-callout">' +
           '<div>' +
             '<strong style="font-size:1.05rem;color:var(--emerald-700);display:block;">' +
-              (isEn ? "Worker: 0 EGP — always" : "للعامل: صفر جنيه — دايماً") + '</strong>' +
+              (isEn ? "Worker: 0 EGP — always" : "للموظف: صفر جنيه — دايماً") + '</strong>' +
             '<span style="font-size:0.9rem;color:var(--navy-800);">' +
               (isEn ? "No registration fee, no commission on your salary, no broker in the middle." : "مفيش رسوم تسجيل، ولا عمولة على المرتب، ولا سمسار في النص.") + '</span>' +
           '</div>' +
-          '<button type="button" class="btn btn-navy btn-sm" data-nav="worker">' + (isEn ? "Register as a worker" : "سجّل كعامل") + '</button>' +
+          '<button type="button" class="btn btn-navy btn-sm" data-nav="worker">' + (isEn ? "Register as a worker" : "سجّل كموظف") + '</button>' +
         '</div>' +
-        '<h3 class="sub-head">' + (isEn ? "For the factory: pick the package that fits you" : "للمصنع: اختار الباقة اللي على قدّك") + '</h3>' +
+        '<h3 class="sub-head">' + (isEn ? "For the factory: pick the package that fits you" : "للمنشأة: اختار الباقة اللي على قدّك") + '</h3>' +
         '<div class="grid-4">' +
           data.pricingPlans.map(function (plan) {
             var features = isEn ? plan.featuresEn : plan.featuresAr;
             var priceText = plan.isBulk ? bulkTotal : plan.priceEgp;
             var periodText = plan.isBulk
-              ? (isEn ? "EGP / " + bulkCount + " workers" : "ج.م / باقة " + bulkCount + " عاملاً")
+              ? (isEn ? "EGP / " + bulkCount + " workers" : "ج.م / باقة " + bulkCount + " موظفاً")
               : (isEn ? plan.periodEn : plan.periodAr);
             return (
               '<div class="pricing-card ' + (plan.featured ? "featured" : "") + '">' +
@@ -344,12 +356,12 @@ window.FA.pricingSection = function (isEn) {
                   (plan.isBulk
                     ? '<div class="bulk-calculator">' +
                         '<label for="bulk-count" style="font-size:0.8rem;font-weight:700;display:block;margin-bottom:6px;">' +
-                          (isEn ? "How many workers?" : "عايز كام عامل؟") + '</label>' +
+                          (isEn ? "How many workers?" : "عايز كام موظف؟") + '</label>' +
                         '<div class="bulk-count-row">' +
                           '<input id="bulk-count" type="number" class="form-control" inputmode="numeric" min="1" max="500" step="1" value="' + bulkCount + '" />' +
-                          '<span class="bulk-count-unit">' + (isEn ? "workers" : "عامل") + '</span>' +
+                          '<span class="bulk-count-unit">' + (isEn ? "workers" : "موظف") + '</span>' +
                         '</div>' +
-                        '<span class="form-hint">' + unitRate + (isEn ? " EGP per worker at this count." : " ج.م للعامل في العدد ده.") + '</span>' +
+                        '<span class="form-hint">' + unitRate + (isEn ? " EGP per worker at this count." : " ج.م للموظف في العدد ده.") + '</span>' +
                       '</div>'
                     : '') +
                   '<ul class="pricing-list">' +
@@ -379,7 +391,7 @@ window.FA.renderPricingView = function () {
         '<h1 class="page-title">' + (isEn ? "Prices & plans" : "الأسعار والباقات") + '</h1>' +
         '<p class="page-sub">' + (isEn
           ? "The worker pays nothing. The factory pays for what it needs, and picks the count itself."
-          : 'العامل مش بيدفع حاجة. المصنع بيدفع على قد احتياجه، وهو اللي بيحدد العدد.') + '</p>' +
+          : 'الموظف مش بيدفع حاجة. المنشأة بتدفع على قد احتياجها، وهي اللي بتحدد العدد.') + '</p>' +
       '</div>' +
     '</div>' +
   '</section>' + window.FA.pricingSection(isEn);

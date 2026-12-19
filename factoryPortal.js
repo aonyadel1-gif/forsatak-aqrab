@@ -56,7 +56,7 @@ window.FA.renderFactoryPortal = function () {
           (isEn ? "+ Post a hiring request" : "+ انشر طلب عمالة") +
         '</button>' +
         '<button type="button" class="btn btn-outline-light" data-nav="worker">' +
-          (isEn ? "See the worker sign-up" : "شوف تسجيل العامل") +
+          (isEn ? "See the worker sign-up" : "شوف تسجيل الموظف") +
         '</button>' +
       '</div>' +
     '</div>';
@@ -89,7 +89,7 @@ window.FA.renderFactoryPortal = function () {
 
   var tabsHtml =
     '<div class="portal-tabs" role="tablist">' +
-      '<button type="button" class="portal-tab-btn ' + (state.factoryTab === "profile" ? "active" : "") + '" data-portal-tab="profile">' + (isEn ? "1. Factory details" : "1. بيانات المصنع") + '</button>' +
+      '<button type="button" class="portal-tab-btn ' + (state.factoryTab === "profile" ? "active" : "") + '" data-portal-tab="profile">' + (isEn ? "1. Factory details" : "1. بيانات المنشأة") + '</button>' +
       '<button type="button" class="portal-tab-btn ' + (state.factoryTab === "post" ? "active" : "") + '" data-portal-tab="post">' + (isEn ? "2. Post a request" : "2. انشر طلب عمالة") + '</button>' +
       '<button type="button" class="portal-tab-btn ' + (state.factoryTab === "matching" ? "active" : "") + '" data-portal-tab="matching">' + (isEn ? "3. Candidates" : "3. المرشحين") + '</button>' +
       '<button type="button" class="portal-tab-btn ' + (state.factoryTab === "pipeline" ? "active" : "") + '" data-portal-tab="pipeline">' + (isEn ? "4. Hiring follow-up" : "4. متابعة التوظيف") + '</button>' +
@@ -120,7 +120,7 @@ window.FA.renderFactoryPortal = function () {
   var startSteps = [
     {
       tab: "profile", num: 1,
-      ar: "كمّل بيانات المصنع", en: "Complete the factory details",
+      ar: "كمّل بيانات المنشأة", en: "Complete the factory details",
       arNote: missing === 0 ? "البيانات مكتملة" : "ناقص " + missing + " بند",
       enNote: missing === 0 ? "All details are in" : missing + " items missing",
       done: missing === 0
@@ -135,12 +135,12 @@ window.FA.renderFactoryPortal = function () {
     {
       tab: "matching", num: 3,
       ar: "شوف المرشحين وكلّمهم", en: "Review the candidates and call them",
-      arNote: state.workers.length + " عامل في القائمة", enNote: state.workers.length + " workers in the list",
+      arNote: state.workers.length + " موظف في القائمة", enNote: state.workers.length + " workers in the list",
       done: false
     },
     {
       tab: "followup", num: 4,
-      ar: "تابع العامل بعد التعيين", en: "Follow up after the hire",
+      ar: "تابع الموظف بعد التعيين", en: "Follow up after the hire",
       arNote: fuCounts.placements
         ? "في المتابعة: " + fuCounts.placements + (fuCounts.open ? " · بلاغات مفتوحة: " + fuCounts.open : "")
         : "لسه مفيش تعيين",
@@ -178,7 +178,7 @@ window.FA.renderFactoryPortal = function () {
         '<div><strong>' + (isEn ? "The follow-up needs you." : "المتابعة محتاجة منك حاجة.") + '</strong><br />' +
         (isEn
           ? fuCounts.open + " report(s) are waiting for the platform to act" + (fuUnrated ? ", and " + fuUnrated + " hired worker(s) have no rating from you yet." : ".")
-          : "بلاغات مستنية إجراء المنصة: " + fuCounts.open + (fuUnrated ? " · عمال معيّنين من غير تقييم منك: " + fuUnrated : "") + ".") + '</div>' +
+          : "بلاغات مستنية إجراء المنصة: " + fuCounts.open + (fuUnrated ? " · موظفين معيّنين من غير تقييم منك: " + fuUnrated : "") + ".") + '</div>' +
         '<button type="button" class="btn btn-sm btn-primary" data-portal-tab="followup">' +
           (isEn ? "Open the follow-up" : "افتح المتابعة") + '</button>' +
       '</div>'
@@ -267,7 +267,7 @@ function renderMatchingTab(state, activeReq, isEn) {
         '<select id="active-request-select" class="form-control">' +
           state.requests.map(function (r) {
             return '<option value="' + r.id + '" ' + (activeReq && r.id === activeReq.id ? "selected" : "") + '>' +
-              r.id + ' — ' + (isEn ? r.titleEn : r.titleAr) + ' (' + store.getZoneLabel(r.zoneId) + ' • ' + r.neededCount + ' ' + (isEn ? "workers" : "عمال") + ')' +
+              r.id + ' — ' + (isEn ? r.titleEn : r.titleAr) + ' (' + store.getZoneLabel(r.zoneId) + ' • ' + r.neededCount + ' ' + (isEn ? "workers" : "موظفين") + ')' +
             '</option>';
           }).join("") +
         '</select>' +
@@ -309,7 +309,7 @@ function renderMatchingTab(state, activeReq, isEn) {
         '<label class="form-label" for="filter-sort">' + (isEn ? "Sort By" : "ترتيب حسب") + '</label>' +
         '<select id="filter-sort" class="form-control">' +
           '<option value="match" ' + (f.sortBy === "match" ? "selected" : "") + '>' + (isEn ? "Highest Match %" : "أعلى نسبة تطابق %") + '</option>' +
-          '<option value="distance" ' + (f.sortBy === "distance" ? "selected" : "") + '>' + (isEn ? "Nearest to Factory" : "الأقرب جغرافياً للمصنع") + '</option>' +
+          '<option value="distance" ' + (f.sortBy === "distance" ? "selected" : "") + '>' + (isEn ? "Nearest to Factory" : "الأقرب جغرافياً للمنشأة") + '</option>' +
           '<option value="experience" ' + (f.sortBy === "experience" ? "selected" : "") + '>' + (isEn ? "Most Experienced" : "الأكثر سنوات خبرة") + '</option>' +
         '</select>' +
       '</div>' +
@@ -422,7 +422,7 @@ function renderMatchingTab(state, activeReq, isEn) {
     ? '<div class="alert alert-warn"><div><strong>' + (isEn ? "This request is held for review." : "هذا الطلب معلّق للمراجعة.") + '</strong><br />' +
       (isEn
         ? "The requested headcount (" + activeReq.neededCount + ") is out of proportion to the plant size (" + state.factoryProfile.currentWorkers + " workers), so it is not shown to workers yet."
-        : "العدد المطلوب (" + activeReq.neededCount + ") غير متناسب مع حجم المصنع (" + state.factoryProfile.currentWorkers + " عاملاً)، لذلك لا يظهر للعمال حتى الآن.") + '</div>' +
+        : "العدد المطلوب (" + activeReq.neededCount + ") غير متناسب مع حجم المنشأة (" + state.factoryProfile.currentWorkers + " موظفاً)، لذلك لا يظهر للموظفين حتى الآن.") + '</div>' +
       '<button type="button" class="btn btn-sm btn-primary" data-action="approve-request" data-request-id="' + activeReq.id + '">' +
       (isEn ? "Approve & publish (demo)" : "اعتماد ونشر (تجريبي)") + '</button></div>'
     : "";
@@ -446,9 +446,9 @@ function renderPostRequestTab(state, isEn) {
   return (
     '<div class="grid-2" style="align-items:start;">' +
       '<form id="post-request-form" class="card">' +
-        '<h2 style="margin:0 0 6px;font-size:1.3rem;">' + (isEn ? "Post Workforce Requirement" : "إضافة احتياج عمالة جديد للمصنع") + '</h2>' +
+        '<h2 style="margin:0 0 6px;font-size:1.3rem;">' + (isEn ? "Post Workforce Requirement" : "إضافة احتياج عمالة جديد للمنشأة") + '</h2>' +
         '<p style="color:var(--text-secondary);font-size:0.9rem;margin-bottom:20px;">' +
-          (isEn ? "Structured intake triggers instant smart matching against verified nearby workers." : "حدد مواصفات العمالة المطلوبة ليقوم المحرك بمطابقتها فوراً مع العمال الموثّقين القريبين من مصنعك.") +
+          (isEn ? "Structured intake triggers instant smart matching against verified nearby workers." : "حدد مواصفات العمالة المطلوبة ليقوم المحرك بمطابقتها فوراً مع الموظفين الموثّقين القريبين من منشأتك.") +
         '</p>' +
         '<div class="grid-2" style="gap:14px;">' +
           '<div class="form-group">' +
@@ -458,7 +458,7 @@ function renderPostRequestTab(state, isEn) {
             '</select>' +
           '</div>' +
           '<div class="form-group">' +
-            '<label class="form-label" for="req-count">' + (isEn ? "Workers Needed" : "عدد العمال المطلوب") + '</label>' +
+            '<label class="form-label" for="req-count">' + (isEn ? "Workers Needed" : "عدد الموظفين المطلوب") + '</label>' +
             '<input id="req-count" name="neededCount" type="number" min="1" max="150" value="4" class="form-control" required />' +
           '</div>' +
           '<div class="form-group">' +
@@ -474,7 +474,7 @@ function renderPostRequestTab(state, isEn) {
             '</select>' +
           '</div>' +
           '<div class="form-group">' +
-            '<label class="form-label" for="req-zone">' + (isEn ? "Markaz / plant location" : "المركز / موقع المصنع") + '</label>' +
+            '<label class="form-label" for="req-zone">' + (isEn ? "Markaz / plant location" : "المركز / موقع المنشأة") + '</label>' +
             '<select id="req-zone" name="zoneId" class="form-control" required>' +
               data.markaz.map(function (z) { return '<option value="' + z.id + '">' + (isEn ? z.en : z.ar) + '</option>'; }).join("") +
             '</select>' +
@@ -506,7 +506,7 @@ function renderPostRequestTab(state, isEn) {
         '<h3 style="color:#fff;margin-bottom:12px;">' + (isEn ? "4 Matching Weights Applied Automatically" : "معادلة المطابقة الذكية (4 معايير)") + '</h3>' +
         '<ul style="padding-inline-start:18px;color:#cbd5e1;display:flex;flex-direction:column;gap:10px;font-size:0.92rem;">' +
           '<li><strong style="color:#fff;">40% ' + (isEn ? "Skill & Trade Fit:" : "تطابق المهارة والتخصص:") + '</strong> ' + (isEn ? "Exact role and related industrial equipment experience." : "مطابقة التخصص الأساسي والخبرة على الماكينات المشابهة.") + '</li>' +
-          '<li><strong style="color:#fff;">25% ' + (isEn ? "Geographic Proximity:" : "القرب الجغرافي:") + '</strong> ' + (isEn ? "Same industrial zone and short commute distance (km)." : "الأولوية للعمال داخل نفس المركز أو نطاق ≤ 10 كم.") + '</li>' +
+          '<li><strong style="color:#fff;">25% ' + (isEn ? "Geographic Proximity:" : "القرب الجغرافي:") + '</strong> ' + (isEn ? "Same industrial zone and short commute distance (km)." : "الأولوية للموظفين داخل نفس المركز أو نطاق ≤ 10 كم.") + '</li>' +
           '<li><strong style="color:#fff;">20% ' + (isEn ? "Experience Level:" : "سنوات الخبرة:") + '</strong> ' + (isEn ? "Matching entry, mid-level, or senior technician years." : "تطابق سنوات الخبرة العملية مع متطلبات خط الإنتاج.") + '</li>' +
           '<li><strong style="color:#fff;">15% ' + (isEn ? "Availability & Verification:" : "التفرغ والتحقق:") + '</strong> ' + (isEn ? "Matching shift readiness and verified national ID status." : "التفرغ الفوري للوردية وامتلاك شارة التحقق من الهوية.") + '</li>' +
         '</ul>' +

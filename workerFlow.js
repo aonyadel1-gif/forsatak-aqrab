@@ -177,7 +177,7 @@ window.FA.renderWorkerFlow = function () {
     return '<section class="section-sm"><div class="container">' +
       '<div class="success-head">' +
         '<span class="icon-circle good" style="width:38px;height:38px;">' + window.FA.icons.check + '</span>' +
-        '<div><h2 class="step-title" style="margin:0;">' + (isTrial ? (isEn ? "These are your matches — trial only" : "دي المصانع المناسبة ليك — تجربة بس") : (isEn ? "Your profile is registered" : "ملفك اتسجل")) + '</h2>' +
+        '<div><h2 class="step-title" style="margin:0;">' + (isTrial ? (isEn ? "These are your matches — trial only" : "دي المنشآت المناسبة ليك — تجربة بس") : (isEn ? "Your profile is registered" : "ملفك اتسجل")) + '</h2>' +
         '<p style="margin:0;color:var(--text-secondary);font-size:0.9rem;">' +
           (isEn ? "That is everything. We match you with the work nearest to you." : "خلصنا. هنرشحلك أقرب شغل ليك.") + '</p></div>' +
       '</div>' +
@@ -191,7 +191,7 @@ window.FA.renderWorkerFlow = function () {
         ? '<div class="alert alert-warn"><div><strong>' + (isEn ? "Is your availability still right?" : "توافرك لسه زي ما هو؟") + '</strong><br />' +
           (isEn
             ? "It has been " + store.availabilityAge(submitted) + " days since you confirmed. Factories only see «available now» for 14 days, so confirm it again."
-            : "بقالك " + store.availabilityAge(submitted) + " يوم ما أكدتش. المصانع بتشوف «متاح فوراً» ١٤ يوم بس، فأكد تاني.") + '</div>' +
+            : "بقالك " + store.availabilityAge(submitted) + " يوم ما أكدتش. المنشآت بتشوف «متاح فوراً» ١٤ يوم بس، فأكد تاني.") + '</div>' +
           '<button type="button" class="btn btn-sm btn-primary" data-action="confirm-availability" data-worker-id="' + submitted.id + '">' +
           (isEn ? "I am still available" : "أنا لسه متاح") + '</button></div>'
         : "") +
@@ -208,10 +208,10 @@ window.FA.renderWorkerFlow = function () {
       '<div class="step-actions">' +
         '<button type="button" class="btn btn-primary" data-nav="jobs">' + (isEn ? "Browse open jobs" : "تصفح الوظائف المتاحة") + '</button>' +
         '<button type="button" class="btn btn-outline" data-action="go-my-work">' + (isEn ? "My job & follow-up" : "شغلي ومتابعتي") + '</button>' +
-        '<button type="button" class="btn btn-outline" data-nav="factory">' + (isEn ? "See yourself in the factory portal" : "شاهد ملفك في بوابة المصانع") + '</button>' +
+        '<button type="button" class="btn btn-outline" data-nav="factory">' + (isEn ? "See yourself in the factory portal" : "شاهد ملفك في بوابة المنشآت") + '</button>' +
         (isTrial
           ? '<button type="button" class="btn btn-ghost" data-action="exit-worker-trial">' + (isEn ? "End the trial" : "اخلص التجربة") + '</button>'
-          : '<button type="button" class="btn btn-ghost" data-action="reset-worker-flow">' + (isEn ? "Register another worker" : "تسجيل عامل آخر") + '</button>') +
+          : '<button type="button" class="btn btn-ghost" data-action="reset-worker-flow">' + (isEn ? "Register another worker" : "تسجيل موظف آخر") + '</button>') +
       '</div>' +
     '</div></section>';
   }
@@ -280,7 +280,7 @@ window.FA.renderWorkerFlow = function () {
     '<div class="form-group" style="margin-top:12px;">' +
       '<label class="form-label">' + (isEn ? "Your location on the map " : "مكانك على الخريطة ") + v.reqMark(false, isEn) + '</label>' +
       v.gpsBox({ isEn: isEn, draft: d, scope: "worker" }) +
-      '<span class="form-hint">' + (isEn ? "Optional, one tap. We only use it to bring the factories near you closer to the top." : "اختياري، ضغطة واحدة. بنستخدمه بس نقربلك المصانع اللي جنبك.") + '</span>' +
+      '<span class="form-hint">' + (isEn ? "Optional, one tap. We only use it to bring the factories near you closer to the top." : "اختياري، ضغطة واحدة. بنستخدمه بس نقربلك المنشآت اللي جنبك.") + '</span>' +
     '</div>'
   );
 
@@ -333,7 +333,7 @@ window.FA.renderWorkerFlow = function () {
       fg(isEn ? "What do you work in?" : "بتشتغل إيه؟", true,
         '<select id="w-role" class="form-control" data-worker-field="roleId">' +
           roles.map(function (r) { return '<option value="' + r.id + '" ' + (d.roleId === r.id ? "selected" : "") + '>' + (isEn ? r.en : r.ar) + '</option>'; }).join("") +
-        '</select>', "roleId", isEn ? "Factory, shop, restaurant, clinic — pick the closest to your work." : "مصنع، محل، مطعم، عيادة — اختار أقرب حاجة لشغلك.") +
+        '</select>', "roleId", isEn ? "Factory, shop, restaurant, clinic — pick the closest to your work." : "منشأة، محل، مطعم، عيادة — اختار أقرب حاجة لشغلك.") +
       fg(isEn ? "How long have you worked?" : "شغلت قبل كده قد إيه؟", true,
         '<select id="w-exp" class="form-control" data-worker-field="experienceYears">' +
           expOptions.map(function (o) {
@@ -363,7 +363,7 @@ window.FA.renderWorkerFlow = function () {
       '</div>' +
       (d.phoneVerified
         ? '<div class="step-actions" style="justify-content:flex-start;">' +
-            '<button type="button" class="btn btn-primary btn-lg" data-action="submit-worker">' + (isTrial ? (isEn ? "Show the matching factories (trial)" : "شوف المصانع المناسبة (تجربة)") : (isEn ? "Save my profile" : "سجّل ملفي")) + '</button>' +
+            '<button type="button" class="btn btn-primary btn-lg" data-action="submit-worker">' + (isTrial ? (isEn ? "Show the matching factories (trial)" : "شوف المنشآت المناسبة (تجربة)") : (isEn ? "Save my profile" : "سجّل ملفي")) + '</button>' +
           '</div>'
         : '<p class="form-hint" style="margin:8px 0 0;">' + (isEn ? "The moment the code is confirmed the profile is saved — no button after that." : "أول ما تأكد الكود، ملفك بيتسجل على طول — مفيش زرار بعد كده.") + '</p>') +
     '</div>'
@@ -378,7 +378,7 @@ window.FA.renderWorkerFlow = function () {
   var preview =
     '<div class="card profile-preview">' +
       '<div class="preview-top">' +
-        '<span class="badge badge-teal">' + (isEn ? "How factories see you" : "معاينة ملفك كما يراه المصنع") + '</span>' +
+        '<span class="badge badge-teal">' + (isEn ? "How factories see you" : "معاينة ملفك كما يراه المنشأة") + '</span>' +
         (d.idFront
           ? '<span class="badge badge-amber">' + (isEn ? "ID with us" : "البطاقة وصلتنا") + '</span>'
           : '<span class="badge badge-amber">' + (isEn ? "No ID photo yet" : "مفيش صورة بطاقة") + '</span>') +
@@ -388,7 +388,7 @@ window.FA.renderWorkerFlow = function () {
       '<div class="preview-rows">' +
         (d.workType
           ? '<div>🎯 ' + ({
-              factory: isEn ? "Factory work" : "شغل في مصنع",
+              factory: isEn ? "Factory work" : "شغل في منشأة",
               daily: isEn ? "Daily work" : "شغل باليومية",
               student: isEn ? "Work while studying" : "شغل وأنا طالب",
               disability: isEn ? "Work that fits me" : "شغل يناسب إعاقتي",
@@ -411,7 +411,7 @@ window.FA.renderWorkerFlow = function () {
 
   /* ======================= STEP ZERO — what kind of work ======================= */
   var workTypes = [
-    { id: "factory", icon: "factory", ar: "شغل في مصنع", en: "Factory work", subAr: "دوام ثابت في مصنع", subEn: "A steady shift in a factory" },
+    { id: "factory", icon: "factory", ar: "شغل في منشأة", en: "Factory work", subAr: "دوام ثابت في منشأة", subEn: "A steady shift in a factory" },
     { id: "daily", icon: "clock", ar: "شغل باليومية", en: "Daily work", subAr: "تشتغل الأيام اللي تحبها", subEn: "Work the days you choose" },
     { id: "student", icon: "layers", ar: "شغل وأنا طالب", en: "Work while I study", subAr: "مواعيد تناسب الدراسة", subEn: "Hours that fit your study" },
     { id: "disability", icon: "shield", ar: "شغل يناسب إعاقتي", en: "Work that fits my disability", subAr: "شغل تقدر تعمله براحتك", subEn: "Work you can do comfortably" },
@@ -448,12 +448,12 @@ window.FA.renderWorkerFlow = function () {
         '<h1 class="page-title">' + (isEn ? "Register in four steps" : "سجّل ملفك في ٤ خطوات") + '</h1>' +
         '<p class="page-sub">' + (isEn
           ? "Matters not whether you work in a factory, a shop, a restaurant or by the day: the form is the same four steps."
-          : 'سواء بتشتغل في مصنع، أو محل، أو مطعم، أو باليومية — الفورم هو نفسه أربع خطوات.') + '</p>' +
+          : 'سواء بتشتغل في منشأة، أو محل، أو مطعم، أو باليومية — الفورم هو نفسه أربع خطوات.') + '</p>' +
       '</div>' +
       (isTrial
         ? window.FA.demoNote(isEn, isEn
             ? "Trial run: the four steps are filled with sample data, and nothing is saved. Leave when you have seen the matches."
-            : 'تجربة: الخطوات الأربعة مليانة ببيانات أمثلة، ومفيش حاجة بتتحفظ. اخرج براحتك بعد ما تشوف المصانع.', "strong")
+            : 'تجربة: الخطوات الأربعة مليانة ببيانات أمثلة، ومفيش حاجة بتتحفظ. اخرج براحتك بعد ما تشوف المنشآت.', "strong")
         : "") +
       '<div class="worker-intro-side">' +
         '<span class="badge badge-teal">' + (isEn ? "Four steps" : "٤ خطوات") + '</span>' +

@@ -40,25 +40,25 @@ window.FA.data = {
 
   roles: [
     { id: "prod_operator", ar: "مشغل خط إنتاج", en: "Production Line Operator" },
-    { id: "packaging", ar: "عامل تعبئة وتغليف", en: "Packaging & Wrapping Worker" },
+    { id: "packaging", ar: "موظف تعبئة وتغليف", en: "Packaging & Wrapping Worker" },
     { id: "forklift", ar: "سائق كلارك / مخازن", en: "Forklift & Warehouse Operator" },
     { id: "maintenance", ar: "فني صيانة ميكانيكية وكهربائية", en: "Mechanical & Electrical Technician" },
     { id: "qc_tech", ar: "فني مراقبة جودة", en: "Quality Control Technician" },
     { id: "welder", ar: "فني لحام وخراطة معادن", en: "Welder & CNC Lathe Technician" },
     /* work outside the factory too: a shop, a restaurant, a clinic, a day's labour */
     { id: "shop_sales", ar: "بائع في محل", en: "Shop Sales Assistant" },
-    { id: "restaurant", ar: "عامل مطعم أو كافيه", en: "Restaurant / Café Worker" },
+    { id: "restaurant", ar: "موظف مطعم أو كافيه", en: "Restaurant / Café Worker" },
     { id: "clinic_asst", ar: "مساعد في عيادة أو صيدلية", en: "Clinic / Pharmacy Assistant" },
     { id: "driver", ar: "سواق توصيل", en: "Delivery Driver" },
     { id: "warehouse_keeper", ar: "أمين مخزن", en: "Storekeeper" },
-    { id: "cleaner", ar: "عامل نظافة", en: "Cleaner" },
+    { id: "cleaner", ar: "موظف نظافة", en: "Cleaner" },
     { id: "security_guard", ar: "أمن وبواب", en: "Security Guard" },
     { id: "tailor", ar: "خياط", en: "Tailor" },
     { id: "carpenter", ar: "نجار", en: "Carpenter" },
     { id: "plumber", ar: "سباك", en: "Plumber" },
     { id: "house_electrician", ar: "كهربائي", en: "Electrician" },
-    { id: "farm_worker", ar: "عامل زراعة", en: "Farm Worker" },
-    { id: "loader", ar: "عامل تحميل وتنزيل", en: "Loader / Porter" }
+    { id: "farm_worker", ar: "موظف زراعة", en: "Farm Worker" },
+    { id: "loader", ar: "موظف تحميل وتنزيل", en: "Loader / Porter" }
   ],
 
   shifts: [
@@ -103,7 +103,7 @@ window.FA.data = {
     ],
     solutions: [
       {
-        arTitle: "استمارة احتياج رقمية منظمة للمصنع",
+        arTitle: "استمارة احتياج رقمية منظمة للمنشأة",
         enTitle: "Structured Digital Workforce Intake",
         arDesc: "تحديد المهارة المطلوبة، مستوى الخبرة، الوردية، والمنطقة الصناعية في أقل من دقيقتين.",
         enDesc: "Specify trade, experience tier, shift schedule, and industrial zone in under two minutes."
@@ -117,7 +117,7 @@ window.FA.data = {
       {
         arTitle: "أولوية القرب الجغرافي من المنطقة الصناعية",
         enTitle: "Proximity-First Industrial Clustering",
-        arDesc: "ترشيح العمال الأقرب لموقع المصنع لتقليل تكلفة الانتقالات وضمان الالتزام بمواعيد الورديات.",
+        arDesc: "ترشيح الموظفين الأقرب لموقع المنشأة لتقليل تكلفة الانتقالات وضمان الالتزام بمواعيد الورديات.",
         enDesc: "Prioritizes workers living near the industrial zone to reduce commute costs and tardiness."
       },
       {
@@ -151,7 +151,7 @@ window.FA.data = {
       color: "teal",
       arTitle: "قرب جغرافي دقيق",
       enTitle: "Geographic Proximity",
-      arDesc: "ربط المصنع بالعمالة القريبة من نفس المدينة أو النطاق الصناعي لرفع الاستقرار وتقليل التسرب.",
+      arDesc: "ربط المنشأة بالعمالة القريبة من نفس المدينة أو النطاق الصناعي لرفع الاستقرار وتقليل التسرب.",
       enDesc: "Match factories with nearby workers to stabilize attendance and cut transport expenses."
     },
     {
@@ -168,17 +168,17 @@ window.FA.data = {
     {
       tagAr: "العميل الرئيسي",
       tagEn: "Core Segment",
-      arTitle: "المصانع الصغيرة (SMEs)",
+      arTitle: "المنشآت الصغيرة (SMEs)",
       enTitle: "Small Factories (SMEs)",
-      arDesc: "مصانع من 10 إلى 50 عاملاً تحتاج عمالة فورية دون وجود قسم موارد بشرية كبير.",
+      arDesc: "منشآت من 10 إلى 50 موظفاً تحتاج عمالة فورية دون وجود قسم موارد بشرية كبير.",
       enDesc: "10–50 worker plants needing fast staffing without a dedicated large HR department."
     },
     {
       tagAr: "نمو وتوسع",
       tagEn: "Expansion",
-      arTitle: "المصانع المتوسطة والتوسعات",
+      arTitle: "المنشآت المتوسطة والتوسعات",
       enTitle: "Medium & Expanding Plants",
-      arDesc: "منشآت تفتتح خطوط إنتاج جديدة وتحتاج باقات توظيف جماعي لـ 15–100 عامل دفعة واحدة.",
+      arDesc: "منشآت تفتتح خطوط إنتاج جديدة وتحتاج باقات توظيف جماعي لـ 15–100 موظف دفعة واحدة.",
       enDesc: "Facilities launching new lines needing bulk hiring packages for 15–100 workers."
     },
     {
@@ -192,9 +192,9 @@ window.FA.data = {
     {
       tagAr: "صنّاع القرار",
       tagEn: "Decision Makers",
-      arTitle: "أصحاب المصانع والمشروعات الصغيرة",
+      arTitle: "أصحاب المنشآت والمشروعات الصغيرة",
       enTitle: "Factory & Small Project Owners",
-      arDesc: "أصحاب الورش والمشروعات الإنتاجية الباحثون عن فنيين وعمال موثوقين بأقل تكلفة إدارية.",
+      arDesc: "أصحاب الورش والمشروعات الإنتاجية الباحثون عن فنيين وموظفين موثوقين بأقل تكلفة إدارية.",
       enDesc: "Workshop and micro-project owners seeking trusted tradespeople with minimal overhead."
     }
   ],
@@ -202,11 +202,11 @@ window.FA.data = {
   howItWorks: [
     {
       step: 1,
-      arTitle: "تسجيل المصانع وتحديد الاحتياجات",
+      arTitle: "تسجيل المنشآت وتحديد الاحتياجات",
       enTitle: "Factory Registration & Needs Intake",
-      arDesc: "يسجّل المصنع موقعه في المنطقة الصناعية ويحدد التخصصات المطلوبة ومستوى الخبرة والورديات.",
+      arDesc: "المنشأة بتسجّل موقعها في المنطقة الصناعية ويحدد التخصصات المطلوبة ومستوى الخبرة والورديات.",
       enDesc: "Factories register their industrial zone, required trades, experience tiers, and shift schedules.",
-      arOutput: "المخرج: ملف مصنع معتمد + مواصفات وظيفية رقمية واضحة",
+      arOutput: "المخرج: ملف منشأة معتمد + مواصفات وظيفية رقمية واضحة",
       enOutput: "Output: Verified factory profile + structured digital job spec"
     },
     {
@@ -215,7 +215,7 @@ window.FA.data = {
       enTitle: "Receiving Hiring Requests",
       arDesc: "استقبال طلبات التوظيف الفردية أو الجماعية وتصنيفها حسب درجة الاستعجال (عادي / عاجل).",
       enDesc: "Intake single or bulk hiring requests categorized by urgency tier and target headcount.",
-      arOutput: "المخرج: تذكرة طلب توظيف نشطة مرتبطة بباقة المصنع",
+      arOutput: "المخرج: تذكرة طلب توظيف نشطة مرتبطة بباقة المنشأة",
       enOutput: "Output: Active hiring ticket linked to factory plan"
     },
     {
@@ -231,7 +231,7 @@ window.FA.data = {
       step: 4,
       arTitle: "التحقق من بيانات المتقدمين",
       enTitle: "Data & Identity Verification",
-      arDesc: "مراجعة الهوية الوطنية، رقم الهاتف، ومؤشرات الخبرة العملية ومنح شارة «موثّق» قبل الإرسال للمصنع.",
+      arDesc: "مراجعة الهوية الوطنية، رقم الهاتف، ومؤشرات الخبرة العملية ومنح شارة «موثّق» قبل الإرسال للمنشأة.",
       enDesc: "Verify national ID, phone contact, and trade history, awarding a Verified badge prior to referral.",
       arOutput: "المخرج: مرشحون ببيانات موثّقة جاهزون للمقابلة الفورية",
       enOutput: "Output: Verified candidates ready for immediate interview"
@@ -240,7 +240,7 @@ window.FA.data = {
       step: 5,
       arTitle: "متابعة عمليات التوظيف وضمان الجودة",
       enTitle: "Recruitment Follow-up & Quality Tracking",
-      arDesc: "تتبع مراحل المقابلة والتعيين الفعلي وتقييم رضا المصنع واستقرار العامل بعد التعيين.",
+      arDesc: "تتبع مراحل المقابلة والتعيين الفعلي وتقييم رضا المنشأة واستقرار الموظف بعد التعيين.",
       enDesc: "Track interview-to-hire stages and log post-hire factory satisfaction & retention ratings.",
       arOutput: "المخرج: تقارير أداء التوظيف وتحسين دقة المطابقة المستمر",
       enOutput: "Output: Recruitment KPIs and continuous matching accuracy loop"
@@ -258,10 +258,10 @@ window.FA.data = {
       priceEgp: "450",
       periodAr: "ج.م / إعلان واحد (30 يوماً)",
       periodEn: "EGP / single post (30 days)",
-      arDesc: "مناسب للمصانع أو المشروعات ذات الاحتياج المتقطع أو التعيين الفردي السريع.",
+      arDesc: "مناسب للمنشآت أو المشروعات ذات الاحتياج المتقطع أو التعيين الفردي السريع.",
       enDesc: "Ideal for micro-projects or plants with occasional single-role openings.",
       featuresAr: [
-        "نشر طلب توظيف واحد حتى 3 عمال",
+        "نشر طلب توظيف واحد حتى 3 موظفين",
         "ترشيح ذكي حسب القرب والمهارة",
         "التحقق الأساسي من بيانات المتقدمين",
         "متابعة حالة الطلب حتى التعيين"
@@ -276,14 +276,14 @@ window.FA.data = {
     {
       id: "monthly_basic",
       featured: true,
-      badgeAr: "الأكثر طلباً للمصانع SMEs",
+      badgeAr: "الأكثر طلباً للمنشآت SMEs",
       badgeEn: "Most Popular for SMEs",
       arTitle: "الاشتراك الشهري الأساسي",
       enTitle: "Monthly Basic Subscription",
       priceEgp: "1,450",
       periodAr: "ج.م / شهرياً",
       periodEn: "EGP / month",
-      arDesc: "حل متكامل للمصانع الصغيرة والمتوسطة لتأمين تدفق مستمر من العمالة الموثوقة.",
+      arDesc: "حل متكامل للمنشآت الصغيرة والمتوسطة لتأمين تدفق مستمر من العمالة الموثوقة.",
       enDesc: "Complete monthly plan for SME factories needing ongoing verified staffing.",
       featuresAr: [
         "حتى 5 طلبات توظيف نشطة شهرياً",
@@ -306,13 +306,13 @@ window.FA.data = {
       arTitle: "باقات التوظيف الجماعي",
       enTitle: "Bulk / Group Hiring Packages",
       priceEgp: "3,800",
-      periodAr: "ج.م / باقة 20 عاملاً",
+      periodAr: "ج.م / باقة 20 موظفاً",
       periodEn: "EGP / 20-worker pack",
       isBulk: true,
-      arDesc: "تسعير متدرج حسب عدد العمال المطلوب لتشغيل وردية جديدة أو توسع مصنع.",
+      arDesc: "تسعير متدرج حسب عدد الموظفين المطلوب لتشغيل وردية جديدة أو توسع منشأة.",
       enDesc: "Volume-tiered hiring packages scaled by headcount for new shifts or plant expansions.",
       featuresAr: [
-        "تغطية 10 إلى 100+ عامل بتكلفة مخفضة للعامل",
+        "تغطية 10 إلى 100+ موظف بتكلفة مخفضة للموظف",
         "حملة استقطاب موجهة بالمنطقة الصناعية",
         "منسق متابعة مخصص لفرز المجموعات",
         "ضمان استبدال مجاني خلال أول 14 يوماً"
@@ -337,8 +337,8 @@ window.FA.data = {
       arDesc: "تُضاف لأي خطة عند الحاجة لملء شواغر حرجة على خط الإنتاج خلال 24-48 ساعة.",
       enDesc: "Attach to any plan when critical production line vacancies must be filled in 24–48 hrs.",
       featuresAr: [
-        "أولوية قصوى لظهور الإعلان للعمال القريبين",
-        "تنبيهات فورية للعمال المطابقين Verified",
+        "أولوية قصوى لظهور الإعلان للموظفين القريبين",
+        "تنبيهات فورية للموظفين المطابقين Verified",
         "تحقق هاتفي سريع من الجاهزية الفورية",
         "شارة «توظيف عاجل» لرفع معدل الاستجابة"
       ],
@@ -369,7 +369,7 @@ window.FA.data = {
         "Digital identity & data verification providers",
         "Regional HR & industrial service partners"
       ],
-      arDetail: "تعمل الشراكات مع المناطق الصناعية ومراكز التدريب على توريد عمالة فنية مؤهلة وبناء ثقة مباشرة مع أصحاب المصانع.",
+      arDetail: "تعمل الشراكات مع المناطق الصناعية ومراكز التدريب على توريد عمالة فنية مؤهلة وبناء ثقة مباشرة مع أصحاب المنشآت.",
       enDetail: "Partnerships with industrial zone associations and training institutes ensure trusted B2B access and steady skilled worker supply."
     },
     {
@@ -378,7 +378,7 @@ window.FA.data = {
       arTitle: "الأنشطة الرئيسية (Key Activities)",
       enTitle: "Key Activities",
       arItems: [
-        "تسجيل المصانع وتحديد الاحتياجات بدقة",
+        "تسجيل المنشآت وتحديد الاحتياجات بدقة",
         "استقبال طلبات التوظيف وتصنيفها",
         "تشغيل خوارزمية المطابقة الذكية",
         "التحقق من بيانات وهوية المتقدمين",
@@ -391,7 +391,7 @@ window.FA.data = {
         "Applicant ID & profile verification",
         "Recruitment follow-up & quality assurance"
       ],
-      arDetail: "تمثل هذه الأنشطة الخمسة العمود الفقري للتشغيل اليومي، وتتحول بالكامل إلى خطوات رقمية قابلة للقياس داخل بوابة المصانع.",
+      arDetail: "تمثل هذه الأنشطة الخمسة العمود الفقري للتشغيل اليومي، وتتحول بالكامل إلى خطوات رقمية قابلة للقياس داخل بوابة المنشآت.",
       enDetail: "These 5 core activities drive daily operations and map directly to measurable workflows inside the Factory Portal."
     },
     {
@@ -411,7 +411,7 @@ window.FA.data = {
         "Verification & recruitment quality team",
         "Brand trust & industrial zone network"
       ],
-      arDetail: "الأصل الأعلى قيمة هو قاعدة بيانات العمال الموثّقين جغرافياً والتي تتزايد دقتها مع كل دورة تقييم جودة بعد التعيين.",
+      arDetail: "الأصل الأعلى قيمة هو قاعدة بيانات الموظفين الموثّقين جغرافياً والتي تتزايد دقتها مع كل دورة تقييم جودة بعد التعيين.",
       enDetail: "Our strongest moat is the verified, geo-indexed industrial worker pool enriched by post-hire quality feedback."
     },
     {
@@ -431,7 +431,7 @@ window.FA.data = {
         "Geographic proximity reducing turnover",
         "Verified candidates matched accurately by skill"
       ],
-      arDetail: "للمصانع: استقرار تشغيل بأقل تكلفة ووقت. للعمال: وصول مجاني وعادل لفرص قريبة من السكن بدون سماسرة.",
+      arDetail: "للمنشآت: استقرار تشغيل بأقل تكلفة ووقت. للموظفين: وصول مجاني وعادل لفرص قريبة من السكن بدون سماسرة.",
       enDetail: "For factories: reliable, fast staffing at lower cost. For workers: free access to nearby, verified jobs without brokers."
     },
     {
@@ -440,10 +440,10 @@ window.FA.data = {
       arTitle: "علاقات العملاء (Customer Relationships)",
       enTitle: "Customer Relationships",
       arItems: [
-        "خدمة ذاتية رقمية مرنة عبر بوابة المصانع",
+        "خدمة ذاتية رقمية مرنة عبر بوابة المنشآت",
         "متابعة استباقية لطلبات التوظيف العاجلة والجماعية",
         "استبيانات جودة ما بعد التعيين وبناء الثقة",
-        "تحديثات فورية مجانية للعمال عبر الهاتف"
+        "تحديثات فورية مجانية للموظفين عبر الهاتف"
       ],
       enItems: [
         "Self-serve digital workspace via Factory Portal",
@@ -451,7 +451,7 @@ window.FA.data = {
         "Post-hire quality tracking & retention checks",
         "Instant free status updates for workers"
       ],
-      arDetail: "نوازن بين الأتمتة الرقمية للمطابقة وبين المتابعة البشرية لضمان إغلاق الطلبات الحرجة والحفاظ على رضا المصانع.",
+      arDetail: "نوازن بين الأتمتة الرقمية للمطابقة وبين المتابعة البشرية لضمان إغلاق الطلبات الحرجة والحفاظ على رضا المنشآت.",
       enDetail: "Combining automated matching with proactive human follow-up for urgent and bulk factory hiring."
     },
     {
@@ -460,10 +460,10 @@ window.FA.data = {
       arTitle: "القنوات (Channels)",
       enTitle: "Channels",
       arItems: [
-        "منصة الويب وتطبيق الويب المتجاوب للمصانع والعمال",
+        "منصة الويب وتطبيق الويب المتجاوب للمنشآت والموظفين",
         "فريق مبيعات ميداني B2B داخل المناطق الصناعية",
-        "التنسيق مع جمعيات المصانع ومراكز التدريب",
-        "قنوات التواصل المباشر والواتساب للعمال"
+        "التنسيق مع جمعيات المنشآت ومراكز التدريب",
+        "قنوات التواصل المباشر والواتساب للموظفين"
       ],
       enItems: [
         "Responsive B2B web platform & worker onboarding portal",
@@ -471,7 +471,7 @@ window.FA.data = {
         "Industrial associations & vocational centers",
         "Direct mobile & messaging notifications for workers"
       ],
-      arDetail: "الوصول للمصانع يتم عبر المبيعات المباشرة والشراكات الصناعية، بينما يصل العمال عبر تسجيل مجاني سريع عبر الهاتف.",
+      arDetail: "الوصول للمنشآت يتم عبر المبيعات المباشرة والشراكات الصناعية، بينما يصل الموظفين عبر تسجيل مجاني سريع عبر الهاتف.",
       enDetail: "B2B acquisition combines zone-level outreach and associations, while workers onboard via mobile-friendly free registration."
     },
     {
@@ -480,11 +480,11 @@ window.FA.data = {
       arTitle: "شرائح العملاء (Customer Segments)",
       enTitle: "Customer Segments",
       arItems: [
-        "المصانع الصغيرة والمتوسطة (SMEs) — العميل الدافع",
-        "المصانع المتوسطة ذات التوسعات الإنتاجية",
-        "إدارات الموارد البشرية وأصحاب المصانع",
+        "المنشآت الصغيرة والمتوسطة (SMEs) — العميل الدافع",
+        "المنشآت المتوسطة ذات التوسعات الإنتاجية",
+        "إدارات الموارد البشرية وأصحاب المنشآت",
         "أصحاب المشروعات الصغيرة والورش",
-        "العمال والباحثون عن عمل (تسجيل مجاني بالكامل)"
+        "الموظفين والباحثون عن عمل (تسجيل مجاني بالكامل)"
       ],
       enItems: [
         "Small & medium factories (SMEs) — primary payers",
@@ -493,7 +493,7 @@ window.FA.data = {
         "Small project & workshop owners",
         "Workers & job seekers (100% free access)"
       ],
-      arDetail: "نموذج سوق ثنائي الجانب في المرحلة الأولى: المصانع وأصحاب المشروعات يدفعون مقابل التوظيف الدقيق، والعمال ينضمون مجاناً.",
+      arDetail: "نموذج سوق ثنائي الجانب في المرحلة الأولى: المنشآت وأصحاب المشروعات يدفعون مقابل التوظيف الدقيق، والموظفين ينضمون مجاناً.",
       enDetail: "Two-sided industrial marketplace where factories pay in Phase 1 and workers register completely free."
     },
     {
@@ -504,7 +504,7 @@ window.FA.data = {
       arItems: [
         "تطوير وصيانة المنصة الرقمية والبنية السحابية",
         "تكلفة عمليات التحقق من الهوية والبيانات",
-        "فريق العمليات والمبيعات الميدانية للمصانع",
+        "فريق العمليات والمبيعات الميدانية للمنشآت",
         "التسويق واستقطاب العمالة في المناطق الصناعية"
       ],
       enItems: [
@@ -513,7 +513,7 @@ window.FA.data = {
         "B2B sales & factory account management team",
         "Targeted worker acquisition in industrial zones"
       ],
-      arDetail: "هيكل تكاليف رشيق يركز على الكفاءة التشغيلية مع انخفاض تكلفة الاستحواذ المتكررة عند تجديد اشتراكات المصانع.",
+      arDetail: "هيكل تكاليف رشيق يركز على الكفاءة التشغيلية مع انخفاض تكلفة الاستحواذ المتكررة عند تجديد اشتراكات المنشآت.",
       enDetail: "Lean operational cost structure with improving unit economics as factories renew monthly and bulk plans."
     },
     {
@@ -522,9 +522,9 @@ window.FA.data = {
       arTitle: "مصادر الإيرادات (Revenue Streams)",
       enTitle: "Revenue Streams (Factories Only)",
       arItems: [
-        "الاشتراك الشهري الأساسي للمصانع (B2B SaaS)",
+        "الاشتراك الشهري الأساسي للمنشآت (B2B SaaS)",
         "الدفع لكل إعلان توظيف لغير المشتركين",
-        "باقات التوظيف الجماعي حسب عدد العمال",
+        "باقات التوظيف الجماعي حسب عدد الموظفين",
         "خدمات إضافية: التوظيف العاجل وأولوية الظهور"
       ],
       enItems: [
@@ -533,7 +533,7 @@ window.FA.data = {
         "Bulk hiring packages scaled by worker count",
         "Add-on urgent hiring & priority listing services"
       ],
-      arDetail: "تنويع مصادر الدخل يتيح استيعاب المصنع الصغير ذي الطلب المتقطع والمصنع المتوسع ذي التعيين الجماعي دون فرض أي رسوم على العمال.",
+      arDetail: "تنويع مصادر الدخل يتيح استيعاب المنشأة الصغير ذي الطلب المتقطع والمنشأة المتوسع ذي التعيين الجماعي دون فرض أي رسوم على الموظفين.",
       enDetail: "Diversified B2B monetization serves both occasional single hires and high-volume plant expansions while keeping worker access free."
     }
   ],

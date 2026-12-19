@@ -105,6 +105,7 @@ window.FA = window.FA || {};
       case "trust": main.innerHTML = window.FA.renderTrustView(); break;
       case "numbers": main.innerHTML = window.FA.renderNumbersView(); break;
       case "demo": main.innerHTML = window.FA.renderDemoView(); break;
+      case "problem": main.innerHTML = window.FA.renderProblemView(); break;
       case "pricing": main.innerHTML = window.FA.renderPricingView(); break;
       case "admin": main.innerHTML = window.FA.renderAdminView(); break;
       case "bmc": main.innerHTML = window.FA.renderBmcSection(true); break;
@@ -222,7 +223,7 @@ window.FA = window.FA || {};
     if (planBtn) {
       store.setFactoryTab("post");
       store.setView("factory");
-      toast(isEn() ? "Plan selected — complete the factory file, then publish." : "تم اختيار الباقة — أكمل ملف المصنع ثم انشر الطلب.");
+      toast(isEn() ? "Plan selected — complete the factory file, then publish." : "تم اختيار الباقة — أكمل ملف المنشأة ثم انشر الطلب.");
       return;
     }
 
@@ -255,7 +256,7 @@ window.FA = window.FA || {};
     }
 
     var verifyBtn = t.closest('[data-action="verify-worker"]');
-    if (verifyBtn) { store.verifyWorker(verifyBtn.getAttribute("data-worker-id")); toast(isEn() ? "Worker ID verified." : "تم التحقق من هوية العامل."); return; }
+    if (verifyBtn) { store.verifyWorker(verifyBtn.getAttribute("data-worker-id")); toast(isEn() ? "Worker ID verified." : "تم التحقق من هوية الموظف."); return; }
 
     var pipeBtn = t.closest("[data-pipeline-action]");
     if (pipeBtn) {
@@ -406,7 +407,7 @@ window.FA = window.FA || {};
       if (w) window.scrollTo({ top: 0, behavior: "smooth" });
       toast(w
         ? (trialNow
-            ? (isEn() ? "Trial: these matches are examples, nothing was saved." : "تجربة: المصانع دي أمثلة، ومفيش حاجة اتحفظت.")
+            ? (isEn() ? "Trial: these matches are examples, nothing was saved." : "تجربة: المنشآت دي أمثلة، ومفيش حاجة اتحفظت.")
             : (isEn() ? "Profile saved and matched." : "تم حفظ الملف وتشغيل المطابقة."))
         : (isEn() ? "Fix the highlighted fields first." : "يرجى تصحيح الحقول المحددة أولاً."));
       return;
@@ -546,7 +547,7 @@ window.FA = window.FA || {};
     var approveBtn = t.closest('[data-action="approve-request"]');
     if (approveBtn) {
       store.setRequestStatus(approveBtn.getAttribute("data-request-id"), "matching");
-      toast(isEn() ? "Request approved and published to workers (simulated review)." : "تم اعتماد الطلب ونشره للعمال (مراجعة محاكاة).");
+      toast(isEn() ? "Request approved and published to workers (simulated review)." : "تم اعتماد الطلب ونشره للموظفين (مراجعة محاكاة).");
       return;
     }
 
@@ -586,7 +587,7 @@ window.FA = window.FA || {};
         return;
       }
       var app = store.applyToJob(applyBtn.getAttribute("data-apply-job"));
-      toast(app ? (isEn() ? "Application sent to the factory." : "تم إرسال الطلب إلى المصنع.") : (isEn() ? "Already applied." : "تم التقديم مسبقاً."));
+      toast(app ? (isEn() ? "Application sent to the factory." : "تم إرسال الطلب إلى المنشأة.") : (isEn() ? "Already applied." : "تم التقديم مسبقاً."));
       return;
     }
 
@@ -613,7 +614,7 @@ window.FA = window.FA || {};
         needed: listing.surplus,
         note: ""
       });
-      toast(isEn() ? "Request sent to the offering plant." : "تم إرسال الطلب إلى المصنع المعروض.");
+      toast(isEn() ? "Request sent to the offering plant." : "تم إرسال الطلب إلى المنشأة المعروض.");
       return;
     }
   });
@@ -840,13 +841,13 @@ window.FA = window.FA || {};
     var s = store.sanityCheck(p, count);
     var en = isEn();
     box.classList.toggle("warn", s.status === "review");
-    box.innerHTML = '<strong>' + (en ? "Headcount sanity check" : "فحص نسبة التناسب بين حجم المصنع والعدد المطلوب") + ' ' + window.FA.vfy.simBadge(en, en ? "Auto check" : "فحص آلي") + '</strong>' +
-      '<p>' + (en ? "Current workers: " : "عدد العمال الحالي: ") + (p.currentWorkers || 0) +
+    box.innerHTML = '<strong>' + (en ? "Headcount sanity check" : "فحص نسبة التناسب بين حجم المنشأة والعدد المطلوب") + ' ' + window.FA.vfy.simBadge(en, en ? "Auto check" : "فحص آلي") + '</strong>' +
+      '<p>' + (en ? "Current workers: " : "عدد الموظفين الحالي: ") + (p.currentWorkers || 0) +
       (en ? " — requested now: " : " — المطلوب في هذا الطلب: ") + (count || 0) +
       (en ? " — ratio " : " — النسبة ") + (s.ratio === 99 ? "—" : s.ratio.toFixed(1) + "×") + '</p>' +
       '<p class="muted-sm">' + (s.status === "review"
         ? (en ? "This request exceeds the plant-size ratio and will be held for review before publishing."
-              : "هذا الطلب يتجاوز نسبة التناسب مع حجم المصنع، وسيُعلَّق للمراجعة قبل النشر.")
+              : "هذا الطلب يتجاوز نسبة التناسب مع حجم المنشأة، وسيُعلَّق للمراجعة قبل النشر.")
         : (en ? "Within the normal ratio — the request can be published."
               : "داخل النسبة الطبيعية — يمكن نشر الطلب.")) + '</p>';
   }
@@ -896,7 +897,7 @@ window.FA = window.FA || {};
       var notReady = store.validateFactory(state.factoryProfile);
       if (notReady.length) {
         state.factoryErrorsShown = true;
-        toast(en ? "Complete the factory file and verification first (" + notReady.length + " items)." : "أكمل ملف المصنع والتحقق أولاً (" + notReady.length + " بنود).");
+        toast(en ? "Complete the factory file and verification first (" + notReady.length + " items)." : "أكمل ملف المنشأة والتحقق أولاً (" + notReady.length + " بنود).");
         store.setFactoryTab("profile");
         return;
       }
@@ -924,7 +925,7 @@ window.FA = window.FA || {};
         receiver: fd.get("receiver")
       });
       if (req.status === "held") {
-        toast(en ? "Request " + req.id + " held for review: headcount is out of proportion to plant size." : "الطلب " + req.id + " معلّق للمراجعة: العدد المطلوب غير متناسب مع حجم المصنع.");
+        toast(en ? "Request " + req.id + " held for review: headcount is out of proportion to plant size." : "الطلب " + req.id + " معلّق للمراجعة: العدد المطلوب غير متناسب مع حجم المنشأة.");
       } else {
         toast(en ? "Request " + req.id + " published — matching now." : "تم نشر الطلب " + req.id + " — جاري المطابقة.");
       }
@@ -1005,7 +1006,7 @@ window.FA = window.FA || {};
 
   /* Deep links: #trust, #worker, #jobs … open that view straight away, so a
      link can be sent to someone instead of telling them where to click. */
-  var HASH_VIEWS = ["landing", "about", "trust", "bmc", "factory", "worker", "jobs", "numbers", "admin", "demo", "pricing",
+  var HASH_VIEWS = ["landing", "about", "trust", "bmc", "factory", "worker", "jobs", "numbers", "admin", "demo", "pricing", "problem",
     "governorates", "idverify", "training", "support", "accessibility", "exchange", "startups"];
   var hashView = (location.hash || "").replace(/^#/, "");
   /* A cold visit starts on the home page: the last view is not carried over,

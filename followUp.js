@@ -37,7 +37,7 @@ window.FA.fu = (function () {
     '</span>';
   }
 
-  function workerName(w, isEn) { return w ? (isEn ? w.nameEn : w.nameAr) : (isEn ? "Worker" : "عامل"); }
+  function workerName(w, isEn) { return w ? (isEn ? w.nameEn : w.nameAr) : (isEn ? "Worker" : "موظف"); }
 
   function initials(name) {
     return String(name || "").split(" ").slice(0, 2).map(function (p) { return p.charAt(0); }).join("");
@@ -56,7 +56,7 @@ window.FA.fu = (function () {
         '<strong>' + (isEn ? "Our promise after the hire" : "وعدنا بعد التعيين") + '</strong>' +
         '<p>' + (isEn
           ? "If the worker is not committed, the factory tells us and we act. If the worker has a problem with the place, he tells us and we act. Every report is tied to one placement, and the platform's move shows as a status both of them follow."
-          : 'لو العامل مش ملتزم، المصنع بيقولنا وإحنا بنتحرك. ولو العامل عنده مشكلة في المكان، هو بيقولنا وإحنا بنتحرك. كل بلاغ مربوط بتعيين واحد بالاسم، وإجراء المنصة بيظهر كحالة الطرفين بيتابعوها.') + '</p>' +
+          : 'لو الموظف مش ملتزم، المنشأة بتقولنا وإحنا بنتحرك. ولو الموظف عنده مشكلة في المكان، هو بيقولنا وإحنا بنتحرك. كل بلاغ مربوط بتعيين واحد بالاسم، وإجراء المنصة بيظهر كحالة الطرفين بيتابعوها.') + '</p>' +
       '</div>' +
     '</div>';
   }
@@ -67,7 +67,7 @@ window.FA.fu = (function () {
     var draft = (state.followUpUI.rateDraft || {})[p.id] || {};
     var dims = FU.dimsFor(side);
     var complete = dims.every(function (d) { return Number(draft[d.id]) > 0; });
-    var who = side === "factory" ? (isEn ? "the worker" : "العامل") : (isEn ? "the workplace" : "المكان");
+    var who = side === "factory" ? (isEn ? "the worker" : "الموظف") : (isEn ? "the workplace" : "المكان");
     var rows = dims.map(function (d) {
       var cur = Number(draft[d.id]) || 0;
       var btns = "";
@@ -107,7 +107,7 @@ window.FA.fu = (function () {
     var reasons = FU.reasonsFor(side);
     var w = state.workers.find(function (x) { return x.id === p.workerId; });
     var subject = side === "factory"
-      ? (isEn ? "worker " + workerName(w, isEn) : "العامل " + workerName(w, isEn))
+      ? (isEn ? "worker " + workerName(w, isEn) : "الموظف " + workerName(w, isEn))
       : (isEn ? "the workplace " : "المكان ");
     return '<form class="fu-panel fu-form" data-fu-report="' + p.id + '" data-fu-side="' + side + '">' +
       '<div class="fu-panel-head">' +
@@ -144,7 +144,7 @@ window.FA.fu = (function () {
     var reason = FU.reasonById(r.reasonId);
     var meta = FU.statusMeta(r.status);
     var mine = r.by === side;
-    var reporter = r.by === "factory" ? (isEn ? "the factory" : "المصنع") : (isEn ? "the worker" : "العامل");
+    var reporter = r.by === "factory" ? (isEn ? "the factory" : "المنشأة") : (isEn ? "the worker" : "الموظف");
     var acted = r.status !== "review";
 
     var timeline =
@@ -276,14 +276,14 @@ window.FA.fu = (function () {
       '<div class="fu-rating-grid">' +
         '<div class="fu-rating-block">' +
           '<div class="fu-block-head">' +
-            '<strong>' + (side === "factory" ? (isEn ? "Your rating of the worker" : "تقييمك للعامل") : (isEn ? "Your rating of the place" : "تقييمك للمكان")) + '</strong>' +
+            '<strong>' + (side === "factory" ? (isEn ? "Your rating of the worker" : "تقييمك للموظف") : (isEn ? "Your rating of the place" : "تقييمك للمكان")) + '</strong>' +
             (myRating ? '<span class="muted-sm">' + (isEn ? "saved " : "اتحفظ ") + myRating.at + '</span>' : '') +
           '</div>' +
           dimsRead(myRating, myDims, isEn, isEn ? "You have not rated yet" : "لسه ما قيّمتش") +
         '</div>' +
         '<div class="fu-rating-block">' +
           '<div class="fu-block-head">' +
-            '<strong>' + (side === "factory" ? (isEn ? "The worker's rating of the place" : "تقييم العامل للمكان") : (isEn ? "The factory's rating of you" : "تقييم المصنع ليك")) + '</strong>' +
+            '<strong>' + (side === "factory" ? (isEn ? "The worker's rating of the place" : "تقييم الموظف للمكان") : (isEn ? "The factory's rating of you" : "تقييم المنشأة ليك")) + '</strong>' +
             (theirRating ? '<span class="muted-sm">' + (isEn ? "saved " : "اتحفظ ") + theirRating.at + '</span>' : '') +
           '</div>' +
           dimsRead(theirRating, theirDims, isEn, isEn ? "Waiting for their rating" : "مستنيين تقييم الطرف التاني") +
@@ -294,7 +294,7 @@ window.FA.fu = (function () {
         '<button type="button" class="btn ' + (myRating ? "btn-outline" : "btn-primary") + ' btn-sm" data-fu-open-rate="' + p.id + '" data-fu-side="' + side + '">' +
           (myRating ? (isEn ? "Edit my rating" : "عدّل تقييمي") : (isEn ? "Rate now" : "قيّم دلوقتي")) + '</button>' +
         '<button type="button" class="btn btn-outline btn-sm" data-fu-open-report="' + p.id + '" data-fu-side="' + side + '">' +
-          (side === "factory" ? (isEn ? "Report a problem with the worker" : "بلّغ عن مشكلة مع العامل") : (isEn ? "Report a problem with the place" : "بلّغ عن مشكلة في المكان")) + '</button>' +
+          (side === "factory" ? (isEn ? "Report a problem with the worker" : "بلّغ عن مشكلة مع الموظف") : (isEn ? "Report a problem with the place" : "بلّغ عن مشكلة في المكان")) + '</button>' +
         '<span class="muted-sm fu-tie-note">' + (isEn
           ? "Every rating and report here is tied to this placement."
           : "كل تقييم وبلاغ هنا مربوط بالتعيين ده بالاسم.") + '</span>' +
@@ -312,17 +312,17 @@ window.FA.fu = (function () {
     var lvl = FU.levelFor(st.score);
     var rows = [
       {
-        label: isEn ? "What its workers said about the place" : "تقييم العمال للمكان",
+        label: isEn ? "What its workers said about the place" : "تقييم الموظفين للمكان",
         value: st.avg !== null ? st.avg.toFixed(1) + " / 5" : (isEn ? "no ratings yet" : "لسه مفيش تقييم"),
-        sub: isEn ? st.rated + " worker rating(s)" : st.rated + " تقييم من العمال"
+        sub: isEn ? st.rated + " worker rating(s)" : st.rated + " تقييم من الموظفين"
       },
       {
-        label: isEn ? "Complaints from workers about the place" : "شكاوى العمال على المكان",
+        label: isEn ? "Complaints from workers about the place" : "شكاوى الموظفين على المكان",
         value: st.against,
         sub: isEn ? st.againstOpen + " open · " + st.againstUpheld + " upheld" : st.againstOpen + " مفتوحة · " + st.againstUpheld + " اتأكدت"
       },
       {
-        label: isEn ? "Reports the factory filed on workers" : "بلاغات المصنع على العمال",
+        label: isEn ? "Reports the factory filed on workers" : "بلاغات المنشأة على الموظفين",
         value: st.filed,
         sub: isEn ? st.filedUpheld + " upheld · " + st.filedDismissed + " closed with no fault" : st.filedUpheld + " اتأكدت · " + st.filedDismissed + " اتقفلت من غير مخالفة"
       }
@@ -330,8 +330,8 @@ window.FA.fu = (function () {
     return '<div class="card fu-rep">' +
       '<div class="fu-rep-head">' +
         '<div>' +
-          '<span class="badge badge-navy">' + (isEn ? "The factory's record" : "سجل المصنع") + '</span>' +
-          '<h3>' + (isEn ? "The platform holds the factory to the same standard" : "المنصة بتحاسب المصنع بنفس المعيار") + '</h3>' +
+          '<span class="badge badge-navy">' + (isEn ? "The factory's record" : "سجل المنشأة") + '</span>' +
+          '<h3>' + (isEn ? "The platform holds the factory to the same standard" : "المنصة بتحاسب المنشأة بنفس المعيار") + '</h3>' +
         '</div>' +
         scoreChip(st.score, isEn, "lg") +
       '</div>' +
@@ -343,14 +343,14 @@ window.FA.fu = (function () {
       (st.flag
         ? '<div class="alert alert-warn" style="margin:0;">' + (isEn
             ? "Repeated reporting pattern: this factory filed " + st.filed + " reports, and " + st.filedDismissed + " of them were closed with no fault. The operations team follows up on the pattern itself."
-            : "نمط بلاغات متكررة: المصنع قدّم " + st.filed + " بلاغات، منهم " + st.filedDismissed + " اتقفلوا من غير مخالفة على العامل. فريق التشغيل بيتابع النمط نفسه، مش البلاغ لوحده.") + '</div>'
+            : "نمط بلاغات متكررة: المنشأة قدّم " + st.filed + " بلاغات، منهم " + st.filedDismissed + " اتقفلوا من غير مخالفة على الموظف. فريق التشغيل بيتابع النمط نفسه، مش البلاغ لوحده.") + '</div>'
         : '<p class="muted-sm" style="margin:0;">' + (isEn
             ? "A plant that keeps filing reports that go nowhere shows it here, the same way a worker who keeps getting reported shows it."
-            : "المصنع اللي بيكرر بلاغات مبتوصلش لحاجة بيظهر هنا، بنفس الطريقة اللي العامل اللي بيتكرر عليه البلاغ بيظهر بيها.") + '</p>') +
+            : "المنشأة اللي بيكرر بلاغات مبتوصلش لحاجة بيظهر هنا، بنفس الطريقة اللي الموظف اللي بيتكرر عليه البلاغ بيظهر بيها.") + '</p>') +
       '<div class="fu-rep-foot"><span class="badge ' + lvl.cls + '">' + (isEn ? lvl.en : lvl.ar) + '</span>' +
         '<span class="muted-sm">' + (isEn
           ? "Built from the workers' ratings, upheld complaints, and reports the factory filed that were closed."
-          : "محسوب من تقييم العمال، والشكاوى اللي اتأكدت، والبلاغات اللي المصنع قدّمها واتقفلت.") + '</span></div>' +
+          : "محسوب من تقييم العمال، والشكاوى اللي اتأكدت، والبلاغات اللي المنشأة قدّمها واتقفلت.") + '</span></div>' +
     '</div>';
   }
 
@@ -362,12 +362,12 @@ window.FA.fu = (function () {
       '<div class="fu-rep-head">' +
         '<div>' +
           '<span class="badge badge-teal">' + (isEn ? "Your record" : "سجلك") + '</span>' +
-          '<h3>' + (isEn ? "What factories see about you after the hire" : "المصنع بيشوف عنك إيه بعد التعيين") + '</h3>' +
+          '<h3>' + (isEn ? "What factories see about you after the hire" : "المنشأة بتشوف عنك إيه بعد التعيين") + '</h3>' +
         '</div>' +
         scoreChip(st.score, isEn, "lg") +
       '</div>' +
       '<div class="fu-rep-rows">' +
-        '<div class="fu-rep-row"><span>' + (isEn ? "Average of the factories' four marks" : "متوسط تقييم المصانع (الأربع علامات)") + '</span>' +
+        '<div class="fu-rep-row"><span>' + (isEn ? "Average of the factories' four marks" : "متوسط تقييم المنشآت (الأربع علامات)") + '</span>' +
           '<strong>' + (st.avg !== null ? st.avg.toFixed(1) + " / 5" : (isEn ? "—" : "—")) + '</strong>' +
           '<span class="muted-sm">' + (isEn ? st.rated + " rating(s)" : st.rated + " تقييم") + '</span></div>' +
         '<div class="fu-rep-row"><span>' + (isEn ? "Reports filed on you" : "بلاغات اتقدمت عليك") + '</span>' +

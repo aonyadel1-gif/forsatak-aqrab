@@ -1224,3 +1224,12 @@ html[dir="ltr"] .door:hover .door-arrow { transform: rotate(-90deg) translateX(2
   .job-card .job-factory { font-size: 0.82rem; }
   .job-card .job-facts strong { font-size: 0.86rem; }
 }
+
+/* --------------------------------------------------------------------------
+   26. Home: three doors side by side, stacked on a phone
+   -------------------------------------------------------------------------- */
+.role-grid.role-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 980px) {
+  .role-grid.role-grid-3 { grid-template-columns: 1fr; }
+}
+.role-card-problem .role-icon { color: #b45309; }

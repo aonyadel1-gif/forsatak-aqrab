@@ -121,7 +121,7 @@ window.FA.renderDemoView = function () {
         door("numbers", "chart",
           isEn ? "The platform in numbers" : "أرقام المنصة",
           isEn ? "Workers, factories, hires and average days, counted from the sample rows."
-               : 'العمال والمصانع والتعيينات ومتوسط الأيام، محسوبين من الصفوف التجريبية.',
+               : 'الموظفين والمنشآت والتعيينات ومتوسط الأيام، محسوبين من الصفوف التجريبية.',
           isEn ? "Open the numbers" : "افتح الأرقام") +
         door("admin", "users",
           isEn ? "Admin (mock-up)" : "لوحة الإدارة (عرض)",
@@ -155,7 +155,7 @@ window.FA.fieldStory = function (isEn) {
             : 'الإجابة كانت واحدة في كل مكان: اسم من صاحب أو بوست على فيسبوك. مفيش حد بيفتح موقع وظائف. ولما حد بيسيب الشغل من غير ما يقول، البحث بيرجع من الأول، والوظيفة المستعجلة بتاخد أسبوع أو اتنين لحد ما تتملا. واللي مخلّي صاحب المكان مش مرتاح مش أول أسبوع، ده اللي بيبطّل يجي أو بيتأخر كل يوم ومش بيقول حاجة.') + '</p>' +
           '<p class="story-note">' + (isEn
             ? "These are the team's own interviews with owners of places in Sohag, not factory data and not a statistic. The names stay out of it."
-            : 'دي مقابلات الفريق نفسه مع أصحاب أماكن في سوهاج، مش بيانات مصانع ومش إحصائية. والأسماء مش منشورة.') + '</p>' +
+            : 'دي مقابلات الفريق نفسه مع أصحاب أماكن في سوهاج، مش بيانات منشآت ومش إحصائية. والأسماء مش منشورة.') + '</p>' +
         '</div>' +
       '</div>' +
     '</section>';
@@ -167,7 +167,7 @@ window.FA.fieldStory = function (isEn) {
         '<h2 class="story-title">اللي سمعناه من أصحاب أماكن في سوهاج</h2>' +
         '<p class="story-lead">الفريق قعد مع أصحاب أماكن في سوهاج — مطاعم ومحلات وعيادة — وسأل سؤال واحد: إنتو بتوظّفوا إزاي فعلاً؟</p>' +
         '<p class="story-body">الإجابة كانت واحدة في كل مكان: اسم من صاحب أو بوست على فيسبوك. مفيش حد بيفتح موقع وظائف. ولما حد بيسيب الشغل من غير ما يقول، البحث بيرجع من الأول، والوظيفة المستعجلة بتاخد أسبوع أو اتنين لحد ما تتملا. واللي مخلّي صاحب المكان مش مرتاح مش أول أسبوع، ده اللي بيبطّل يجي أو بيتأخر كل يوم ومش بيقول حاجة.</p>' +
-        '<p class="story-note">دي مقابلات الفريق نفسه مع أصحاب أماكن في سوهاج، مش بيانات مصانع ومش إحصائية. والأسماء مش منشورة.</p>' +
+        '<p class="story-note">دي مقابلات الفريق نفسه مع أصحاب أماكن في سوهاج، مش بيانات منشآت ومش إحصائية. والأسماء مش منشورة.</p>' +
       '</div>' +
     '</div>' +
   '</section>';
@@ -216,8 +216,8 @@ window.FA.renderNumbersView = function () {
   var n = window.FA.numbers(state);
 
   var kpis = [
-    { label: isEn ? "registered workers" : "عامل مسجّل", value: (state.workers || []).length, icon: "users" },
-    { label: isEn ? "factories with a request" : "مصنع له طلب", value: n.factories, icon: "factory" },
+    { label: isEn ? "registered workers" : "موظف مسجّل", value: (state.workers || []).length, icon: "users" },
+    { label: isEn ? "factories with a request" : "منشأة له طلب", value: n.factories, icon: "factory" },
     { label: isEn ? "completed hires" : "تعيين تم", value: n.hires, icon: "userCheck" },
     { label: isEn ? "average days to hire" : "متوسط أيام التوظيف", value: n.avgDays === null ? "—" : n.avgDays, icon: "clock" }
   ];
@@ -225,7 +225,7 @@ window.FA.renderNumbersView = function () {
   return '<section class="section-sm">' +
     '<div class="container">' +
       '<div class="page-head">' +
-        '<span class="section-eyebrow">' + (isEn ? "For factories" : "للمصنع") + '</span>' +
+        '<span class="section-eyebrow">' + (isEn ? "For factories" : "للمنشأة") + '</span>' +
         '<h1 class="page-title">' + (isEn ? "The platform in numbers" : "أرقام المنصة") + '</h1>' +
         '<p class="page-sub">' + (isEn
           ? "Everything below is counted from the sample data that ships inside this demo. It is an example of what the platform would report, not a measured result."
@@ -233,7 +233,7 @@ window.FA.renderNumbersView = function () {
       '</div>' +
       window.FA.demoNote(isEn, isEn
         ? "Sample data only: the workers, factories and hires below are examples built into the demo."
-        : 'بيانات تجريبية بس: العمال والمصانع والتعيينات اللي تحت أمثلة موجودة جوه النسخة.') +
+        : 'بيانات تجريبية بس: الموظفين والمنشآت والتعيينات اللي تحت أمثلة موجودة جوه النسخة.') +
       '<div class="kpi-cards">' +
         kpis.map(function (k) {
           return '<div class="kpi-card" data-spot>' +
@@ -246,7 +246,7 @@ window.FA.renderNumbersView = function () {
       '</div>' +
       '<div class="grid-2" style="margin-top:22px;align-items:start;">' +
         '<div class="card">' +
-          '<h2 class="card-title">' + (isEn ? "Workers by markaz (sample)" : "العمال حسب المركز (أمثلة)") + '</h2>' +
+          '<h2 class="card-title">' + (isEn ? "Workers by markaz (sample)" : "الموظفين حسب المركز (أمثلة)") + '</h2>' +
           '<ul class="bar-list">' +
             n.zoneRows.map(function (z) {
               return '<li><span class="bar-label">' + z.label + '</span>' +
@@ -258,15 +258,15 @@ window.FA.renderNumbersView = function () {
         '<div class="card">' +
           '<h2 class="card-title">' + (isEn ? "How these numbers were counted" : "الأرقام دي اتحسبت إزاي") + '</h2>' +
           '<ul class="tick-list">' +
-            '<li><span class="tick">' + window.FA.icons.check + '</span><span>' + (isEn ? "Workers: rows in the demo's worker list." : "العمال: عدد الصفوف في قائمة العمال التجريبية.") + '</span></li>' +
-            '<li><span class="tick">' + window.FA.icons.check + '</span><span>' + (isEn ? "Factories: distinct factory names across the demo requests." : "المصانع: أسماء المصانع المختلفة في الطلبات التجريبية.") + '</span></li>' +
+            '<li><span class="tick">' + window.FA.icons.check + '</span><span>' + (isEn ? "Workers: rows in the demo's worker list." : "الموظفين: عدد الصفوف في قائمة الموظفين التجريبية.") + '</span></li>' +
+            '<li><span class="tick">' + window.FA.icons.check + '</span><span>' + (isEn ? "Factories: distinct factory names across the demo requests." : "المنشآت: أسماء المنشآت المختلفة في الطلبات التجريبية.") + '</span></li>' +
             '<li><span class="tick">' + window.FA.icons.check + '</span><span>' + (isEn ? "Hires: placements that exist in the demo." : "التعيينات: التعيينات الموجودة في النسخة التجريبية.") + '</span></li>' +
             '<li><span class="tick">' + window.FA.icons.check + '</span><span>' + (isEn ? "Average days: from the request date to the start date, over the demo placements only." : "متوسط الأيام: من تاريخ الطلب لتاريخ بدء العمل، على تعيينات النسخة بس.") + '</span></li>' +
           '</ul>' +
         '</div>' +
       '</div>' +
       '<div class="btn-row" style="margin-top:22px;">' +
-        '<button type="button" class="btn btn-primary" data-nav="factory">' + (isEn ? "Open the factory portal" : "افتح بوابة المصنع") + '</button>' +
+        '<button type="button" class="btn btn-primary" data-nav="factory">' + (isEn ? "Open the factory portal" : "افتح بوابة المنشأة") + '</button>' +
         '<button type="button" class="btn btn-outline" data-nav="trust">' + (isEn ? "How the checks work" : "الثقة والتحقق") + '</button>' +
       '</div>' +
     '</div>' +
@@ -326,11 +326,11 @@ window.FA.renderAdminView = function () {
         ? "Mock-up: these are the demo's sample rows, not real registrations. Nothing here can approve, delete or change anyone."
         : 'شاشة عرض: دي الصفوف التجريبية اللي جوه النسخة، مش تسجيلات حقيقية. مفيش هنا أي موافقة أو حذف أو تعديل لأي حد.') +
       '<div class="kpi-cards kpi-cards-3" style="margin-top:18px;">' +
-        '<div class="kpi-card"><strong class="kpi-num">' + (state.workers || []).length + '</strong><span class="kpi-label">' + (isEn ? "workers" : "عامل") + '</span><span class="kpi-tag">' + (isEn ? "example" : "مثال") + '</span></div>' +
-        '<div class="kpi-card"><strong class="kpi-num">' + factories.length + '</strong><span class="kpi-label">' + (isEn ? "factories" : "مصنع") + '</span><span class="kpi-tag">' + (isEn ? "example" : "مثال") + '</span></div>' +
+        '<div class="kpi-card"><strong class="kpi-num">' + (state.workers || []).length + '</strong><span class="kpi-label">' + (isEn ? "workers" : "موظف") + '</span><span class="kpi-tag">' + (isEn ? "example" : "مثال") + '</span></div>' +
+        '<div class="kpi-card"><strong class="kpi-num">' + factories.length + '</strong><span class="kpi-label">' + (isEn ? "factories" : "منشأة") + '</span><span class="kpi-tag">' + (isEn ? "example" : "مثال") + '</span></div>' +
         '<div class="kpi-card"><strong class="kpi-num">' + (state.placements || []).length + '</strong><span class="kpi-label">' + (isEn ? "placements" : "تعيين") + '</span><span class="kpi-tag">' + (isEn ? "example" : "مثال") + '</span></div>' +
       '</div>' +
-      '<h2 class="card-title" style="margin-top:24px;">' + (isEn ? "Workers" : "العمال") + '</h2>' +
+      '<h2 class="card-title" style="margin-top:24px;">' + (isEn ? "Workers" : "الموظفين") + '</h2>' +
       '<div class="table-wrap"><table class="compare-table admin-table">' +
         '<thead><tr><th>' + (isEn ? "Name" : "الاسم") + '</th><th>' + (isEn ? "Trade" : "الصنعة") + '</th><th>' + (isEn ? "Markaz" : "المركز") + '</th><th>' + (isEn ? "Badge" : "الشارة") + '</th></tr></thead><tbody>' +
         workers.map(function (w) {
@@ -338,13 +338,74 @@ window.FA.renderAdminView = function () {
             (w.verified ? (isEn ? "Verified · sample" : "موثّق · مثال") : (isEn ? "Not yet · sample" : "لسه · مثال")) + '</td></tr>';
         }).join("") +
       '</tbody></table></div>' +
-      '<h2 class="card-title" style="margin-top:24px;">' + (isEn ? "Factories" : "المصانع") + '</h2>' +
+      '<h2 class="card-title" style="margin-top:24px;">' + (isEn ? "Factories" : "المنشآت") + '</h2>' +
       '<div class="table-wrap"><table class="compare-table admin-table">' +
-        '<thead><tr><th>' + (isEn ? "Factory" : "المصنع") + '</th><th>' + (isEn ? "Area" : "المنطقة") + '</th><th>' + (isEn ? "Request" : "الطلب") + '</th></tr></thead><tbody>' +
+        '<thead><tr><th>' + (isEn ? "Factory" : "المنشأة") + '</th><th>' + (isEn ? "Area" : "المنطقة") + '</th><th>' + (isEn ? "Request" : "الطلب") + '</th></tr></thead><tbody>' +
         factories.map(function (f) {
           return '<tr><td>' + f.name + '</td><td>' + f.zone + '</td><td>' + f.id + '</td></tr>';
         }).join("") +
       '</tbody></table></div>' +
+    '</div>' +
+  '</section>';
+};
+
+/* ---------------- the public problem page: both sides report, we act ---------------- */
+window.FA.renderProblemView = function () {
+  var state = window.FA.store.getState();
+  var isEn = state.lang === "en";
+  var fu = window.FA.follow;
+  var icons = window.FA.icons;
+
+  function list(items) {
+    return '<ul class="tick-list">' + items.map(function (t) {
+      return '<li><span class="tick">' + icons.check + '</span><span>' + t + '</span></li>';
+    }).join("") + '</ul>';
+  }
+
+  var factoryReasons = fu.reasonsFor("factory").map(function (r) { return isEn ? r.en : r.ar; });
+  var workerReasons = fu.reasonsFor("worker").map(function (r) { return isEn ? r.en : r.ar; });
+  var actions = fu.actions.map(function (a) { return isEn ? a.en : a.ar; });
+
+  return '<section class="section-sm">' +
+    '<div class="container container-narrow">' +
+      '<div class="page-head">' +
+        '<span class="section-eyebrow">' + (isEn ? "Problem report" : "بلاغ") + '</span>' +
+        '<h1 class="page-title">' + (isEn ? "A problem between an establishment and an employee" : "مشكلة بين منشأة وموظف") + '</h1>' +
+        '<p class="page-sub">' + (isEn
+          ? "Both sides report here, and the platform acts on the report."
+          : 'الطرفين بيبلّغوا هنا، والمنصة بتتحرك على البلاغ.') + '</p>' +
+      '</div>' +
+      window.FA.demoNote(isEn, isEn
+        ? "Demo: the reports and placements below are sample rows inside this build."
+        : 'تجريبي: البلاغات والتعيينات اللي تحت صفوف أمثلة جوه النسخة.') +
+
+      '<div class="grid-2" style="margin-top:18px;align-items:start;">' +
+        '<div class="card" data-spot>' +
+          '<h2 class="card-title">' + (isEn ? "What the establishment reports" : "المنشأة بتبلّغ عن إيه؟") + '</h2>' +
+          '<p class="muted-sm">' + (isEn ? "Anything that breaks the agreement after the hire." : 'أي حاجة بتكسر الاتفاق بعد التعيين.') + '</p>' +
+          list(factoryReasons) +
+        '</div>' +
+        '<div class="card" data-spot>' +
+          '<h2 class="card-title">' + (isEn ? "What the employee reports" : "الموظف بيبلّغ عن إيه؟") + '</h2>' +
+          '<p class="muted-sm">' + (isEn ? "Anything wrong with the place or the deal." : 'أي مشكلة في المكان أو في الاتفاق.') + '</p>' +
+          list(workerReasons) +
+        '</div>' +
+      '</div>' +
+
+      '<div class="card" style="margin-top:18px;" data-spot>' +
+        '<h2 class="card-title">' + (isEn ? "What the platform does" : "المنصة بتعمل إيه؟") + '</h2>' +
+        '<p class="muted-sm">' + (isEn ? "One of four defined moves, and both sides see it." : 'واحد من أربع إجراءات محددة، والطرفين بيشوفوه.') + '</p>' +
+        list(actions) +
+      '</div>' +
+
+      '<p class="muted-sm" style="margin-top:14px;">' + (isEn
+        ? "Every report is tied to one placement, so the other side sees that a report exists and what it is about."
+        : 'كل بلاغ مربوط بتعيين واحد، فالطرف التاني بيعرف إن فيه بلاغ وموضوعه إيه.') + '</p>' +
+
+      '<div class="btn-row" style="margin-top:18px;">' +
+        '<button type="button" class="btn btn-primary" data-action="go-factory-followup">' + (isEn ? "Report from the establishment" : "بلاغ من ناحية المنشأة") + '</button>' +
+        '<button type="button" class="btn btn-amber" data-action="go-my-work">' + (isEn ? "Report as the employee" : "بلاغ من ناحية الموظف") + '</button>' +
+      '</div>' +
     '</div>' +
   '</section>';
 };

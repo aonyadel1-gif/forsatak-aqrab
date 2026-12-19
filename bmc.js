@@ -78,7 +78,7 @@ window.FA.renderBmcSection = function (isStandalone) {
           '</div>' +
           '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">' +
             '<button type="button" class="btn btn-primary btn-sm" data-nav="factory">' +
-              (isEn ? "Test in Factory Portal" : "معاينة التطبيق في بوابة المصانع") +
+              (isEn ? "Test in Factory Portal" : "معاينة التطبيق في بوابة المنشآت") +
             '</button>' +
             (isStandalone
               ? '<button type="button" class="btn btn-outline-light btn-sm" data-nav="landing">' + (isEn ? "Back to Overview" : "العودة للرئيسية") + '</button>'

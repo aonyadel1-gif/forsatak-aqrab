@@ -118,8 +118,8 @@ window.FA.vfy = {
       '<table class="compare-table">' +
         '<thead><tr>' +
           '<th>' + (isEn ? "Verification axis" : "محور الإثبات") + '</th>' +
-          '<th>' + (isEn ? "Worker" : "العامل") + '</th>' +
-          '<th>' + (isEn ? "Factory" : "المصنع") + '</th>' +
+          '<th>' + (isEn ? "Worker" : "الموظف") + '</th>' +
+          '<th>' + (isEn ? "Factory" : "المنشأة") + '</th>' +
         '</tr></thead><tbody>' +
         rows.map(function (r) {
           return '<tr>' +

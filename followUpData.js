@@ -56,7 +56,7 @@ window.FA.follow = {
     },
     {
       id: "replace", ar: "طلب استبدال", en: "Request a replacement", cls: "badge-navy",
-      arNote: "المنصة طلبت استبدال في التعيين ده وبتبحث عن بديل مناسب من نفس المنطقة. مفيش فلوس زيادة على المصنع.",
+      arNote: "المنصة طلبت استبدال في التعيين ده وبتبحث عن بديل مناسب من نفس المنطقة. مفيش فلوس زيادة على المنشأة.",
       enNote: "The platform asked for a replacement on this placement and is looking for a suitable worker in the same area. No extra cost to the factory.",
       arEffect: "التعيين بيتحوّل لحالة «استبدال»، والمنصة بتفتح الترشيح من جديد.",
       enEffect: "The placement moves to “replacing” and the platform reopens the shortlist."
@@ -201,7 +201,7 @@ window.FA.follow = {
         reports: [{
           id: "RPT-4203", by: "factory", reasonId: "no_show", at: "2026-12-13",
           status: "replace", actionAt: "2026-12-14",
-          detailAr: "غاب يومين متتاليين من غير إشعار ومردش على التليفون، والمشرف اضطر يشغّل عامل تاني على مكنته.",
+          detailAr: "غاب يومين متتاليين من غير إشعار ومردش على التليفون، والمشرف اضطر يشغّل موظف تاني على مكنته.",
           detailEn: "He missed two days in a row without a word and did not answer his phone; the supervisor had to move another worker onto his machine.",
           log: [{ at: "2026-12-13", kind: "filed" }, { at: "2026-12-14", kind: "replace" }]
         }]

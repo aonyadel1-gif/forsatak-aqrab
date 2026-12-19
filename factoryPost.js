@@ -29,7 +29,7 @@ window.FA = window.FA || {};
     var v = window.FA.vfy;
     var photos = p.photos || [];
     return '<div class="form-group ' + (v.hasError(errs, "photos") ? "has-error" : "") + '">' +
-      '<label class="form-label">' + (isEn ? "Plant photos (outside / production line)" : "صور للمصنع (من الخارج وخط الإنتاج)") + ' ' + v.reqMark(true, isEn) + '</label>' +
+      '<label class="form-label">' + (isEn ? "Plant photos (outside / production line)" : "صور للمنشأة (من الخارج وخط الإنتاج)") + ' ' + v.reqMark(true, isEn) + '</label>' +
       '<div class="photo-grid">' +
         photos.map(function (ph, i) {
           return '<div class="photo-cell">' +
@@ -42,7 +42,7 @@ window.FA = window.FA || {};
           '<span>+</span><small>' + (isEn ? "Add a photo" : "ضيف صورة") + '</small>' +
         '</label>' +
       '</div>' +
-      '<span class="form-hint">' + (isEn ? "At least one photo of the plant itself — outside, gate, production line." : "صورة واحدة على الأقل للمصنع نفسه — من بره، البوابة، خط الإنتاج.") + '</span>' +
+      '<span class="form-hint">' + (isEn ? "At least one photo of the plant itself — outside, gate, production line." : "صورة واحدة على الأقل للمنشأة نفسه — من بره، البوابة، خط الإنتاج.") + '</span>' +
       v.fieldError(errs, "photos", isEn) +
     '</div>';
   }
@@ -62,12 +62,12 @@ window.FA = window.FA || {};
     }
 
     var gateBanner = notReady.length
-      ? '<div class="alert alert-warn"><div><strong>' + (isEn ? "Factory data is incomplete." : "بيانات المصنع غير مكتملة.") + '</strong><br />' +
+      ? '<div class="alert alert-warn"><div><strong>' + (isEn ? "Factory data is incomplete." : "بيانات المنشأة غير مكتملة.") + '</strong><br />' +
         (isEn ? "A request can only be published after the factory file and its verification are complete. "
-              : "لا يمكن نشر الطلب إلا بعد استكمال ملف المصنع وخطوات التحقق. ") + '</div>' +
+              : "لا يمكن نشر الطلب إلا بعد استكمال ملف المنشأة وخطوات التحقق. ") + '</div>' +
         '<button type="button" class="btn btn-sm btn-primary" data-portal-tab="profile">' +
-        (isEn ? "Complete factory data" : "استكمال بيانات المصنع") + '</button></div>'
-      : '<div class="alert alert-ok"><strong>' + (isEn ? "Factory file complete." : "ملف المصنع مكتمل.") + '</strong> ' +
+        (isEn ? "Complete factory data" : "استكمال بيانات المنشأة") + '</button></div>'
+      : '<div class="alert alert-ok"><strong>' + (isEn ? "Factory file complete." : "ملف المنشأة مكتمل.") + '</strong> ' +
         (isEn ? "Requests you publish go to matching immediately." : "الطلبات التي تنشرها تدخل المطابقة فوراً.") + '</div>';
 
     var form =
@@ -75,7 +75,7 @@ window.FA = window.FA || {};
         '<h2 class="card-title">' + (isEn ? "New workforce requirement" : "إضافة احتياج عمالة جديد") + '</h2>' +
         '<p class="muted-sm">' + (isEn
           ? "Every field below is part of the published post, so workers see pay, shift and interview details before applying."
-          : "كل حقل هنا يظهر في الإعلان المنشور، ليرى العامل الأجر والوردية وبيانات المقابلة قبل التقديم.") + '</p>' +
+          : "كل حقل هنا يظهر في الإعلان المنشور، ليرى الموظف الأجر والوردية وبيانات المقابلة قبل التقديم.") + '</p>' +
         gateBanner +
         '<div class="form-section-title">' + (isEn ? "Job details & exact headcount" : "تفاصيل الوظيفة والعدد المطلوب") + '</div>' +
         '<div class="grid-2" style="gap:14px;">' +
@@ -87,7 +87,7 @@ window.FA = window.FA || {};
         '</div>' +
         f(isEn ? "Core skills required" : "المهارات الأساسية المطلوبة", true,
           '<input id="req-skills" name="skills" type="text" class="form-control" required placeholder="' + (isEn ? "e.g. packaging line operation, PLC basics" : "مثال: تشغيل خطوط تعبئة، أساسيات PLC") + '" />', "skills") +
-        '<div class="form-group" style="margin-top:14px;"><label class="form-label">' + (isEn ? "Reason for hiring" : "سبب الحاجة للعمال") + ' <span class="req-mark">*</span></label>' +
+        '<div class="form-group" style="margin-top:14px;"><label class="form-label">' + (isEn ? "Reason for hiring" : "سبب الحاجة للموظفين") + ' <span class="req-mark">*</span></label>' +
           '<div class="choice-row">' + spec.needReasons.map(function (r) {
             return '<button type="button" class="choice-pill" data-action="set-need-reason" data-value="' + r.id + '">' + (isEn ? r.en : r.ar) + '</button>';
           }).join("") + '</div>' +
@@ -121,17 +121,17 @@ window.FA = window.FA || {};
         '<div class="form-group" style="margin-top:14px;"><label class="form-label" for="req-notes">' + (isEn ? "Extra notes" : "ملاحظات إضافية") + ' ' + v.reqMark(false, isEn) + '</label>' +
           '<textarea id="req-notes" name="notes" rows="3" class="form-control" placeholder="' + (isEn ? "Machine types, safety rules, canteen..." : "نوع الماكينات، اشتراطات السلامة، كانتين...") + '"></textarea></div>' +
         '<div class="sanity-box ' + (sanity.status === "review" ? "warn" : "") + '">' +
-          '<strong>' + (isEn ? "Headcount sanity check" : "فحص نسبة التناسب بين حجم المصنع والعدد المطلوب") + ' ' + v.simBadge(isEn, isEn ? "Auto check" : "فحص آلي") + '</strong>' +
+          '<strong>' + (isEn ? "Headcount sanity check" : "فحص نسبة التناسب بين حجم المنشأة والعدد المطلوب") + ' ' + v.simBadge(isEn, isEn ? "Auto check" : "فحص آلي") + '</strong>' +
           '<p>' + (isEn
             ? "Current workers: " + (p.currentWorkers || 0) + " — requested now: 4 → ratio updates as you type."
-            : "عدد العمال الحالي: " + (p.currentWorkers || 0) + " — المطلوب في هذا الطلب: 4 → تتحدث النسبة أثناء الكتابة.") + '</p>' +
+            : "عدد الموظفين الحالي: " + (p.currentWorkers || 0) + " — المطلوب في هذا الطلب: 4 → تتحدث النسبة أثناء الكتابة.") + '</p>' +
           '<p class="muted-sm">' + (isEn
             ? "If the request is 20+ workers and double the plant size, or 10+ and triple, the platform holds it for review before publishing."
-            : "إذا كان الطلب 20 عاملاً أو أكثر ويساوي ضعف حجم المصنع، أو 10 أو أكثر ويساوي ثلاثة أضعافه، يعلّق النظام الطلب للمراجعة قبل النشر.") + '</p>' +
+            : "إذا كان الطلب 20 موظفاً أو أكثر ويساوي ضعف حجم المنشأة، أو 10 أو أكثر ويساوي ثلاثة أضعافه، يعلّق النظام الطلب للمراجعة قبل النشر.") + '</p>' +
         '</div>' +
         '<div class="btn-row" style="margin-top:16px;">' +
           '<button type="submit" class="btn btn-primary btn-lg">' + (isEn ? "Publish request & match" : "نشر الطلب وتشغيل المطابقة") + '</button>' +
-          '<span class="muted-sm">' + (isEn ? "Publishing requires a complete factory file." : "النشر يتطلب ملف مصنع مكتملاً.") + '</span>' +
+          '<span class="muted-sm">' + (isEn ? "Publishing requires a complete factory file." : "النشر يتطلب ملف منشأة مكتملاً.") + '</span>' +
         '</div>' +
       '</form>';
 
@@ -141,13 +141,13 @@ window.FA = window.FA || {};
         '<h3 style="color:#fff;margin-bottom:12px;font-size:1.1rem;">' + (isEn ? "4 matching weights" : "معادلة المطابقة (4 معايير)") + '</h3>' +
         '<ul class="dark-list">' +
           '<li><strong>40%</strong> ' + (isEn ? "Trade & skill fit" : "تطابق التخصص والمهارة") + '</li>' +
-          '<li><strong>25%</strong> ' + (isEn ? "Distance to the plant" : "القرب الجغرافي من المصنع") + '</li>' +
+          '<li><strong>25%</strong> ' + (isEn ? "Distance to the plant" : "القرب الجغرافي من المنشأة") + '</li>' +
           '<li><strong>20%</strong> ' + (isEn ? "Years of experience" : "سنوات الخبرة") + '</li>' +
           '<li><strong>15%</strong> ' + (isEn ? "Shift availability & verified ID" : "التفرغ للوردية وتوثيق الهوية") + '</li>' +
         '</ul>' +
         '<div class="side-note">' + (isEn
           ? "Expected pay and shift acceptance from the worker profile are used to filter nominations, so pay below their expectation is never offered silently."
-          : "الراتب المتوقع وقبول الورديات في ملف العامل يُستخدمان لفلترة الترشيحات، فلا يُعرض عليه أجر أقل من توقعه دون علمه.") + '</div>' +
+          : "الراتب المتوقع وقبول الورديات في ملف الموظف يُستخدمان لفلترة الترشيحات، فلا يُعرض عليه أجر أقل من توقعه دون علمه.") + '</div>' +
       '</div>';
 
     return '<div class="grid-2" style="align-items:start;gap:20px;">' + form + side + '</div>';
@@ -191,12 +191,12 @@ window.FA = window.FA || {};
     var body =
       '<div class="grid-2" style="align-items:start;gap:20px;">' +
         '<div class="card">' +
-          '<h2 class="card-title">' + (isEn ? "Factory file" : "ملف المصنع") + '</h2>' +
+          '<h2 class="card-title">' + (isEn ? "Factory file" : "ملف المنشأة") + '</h2>' +
           '<div class="form-section-title">' + (isEn ? "1. Trade name & logo" : "1. الاسم التجاري والشعار") + '</div>' +
           '<div class="grid-2" style="gap:14px;">' +
             f(isEn ? "Registered trade name" : "الاسم التجاري كما هو مسجل رسمياً", true,
               '<input type="text" class="form-control" data-factory-field="nameAr" value="' + p.nameAr + '" />', "nameAr") +
-            v.upload({ isEn: isEn, id: "f-logo", name: "logo", value: p.logo, label: isEn ? "Factory logo" : "شعار المصنع", hint: isEn ? "Optional image" : "صورة اختيارية", accept: "image/*" }) +
+            v.upload({ isEn: isEn, id: "f-logo", name: "logo", value: p.logo, label: isEn ? "Factory logo" : "شعار المنشأة", hint: isEn ? "Optional image" : "صورة اختيارية", accept: "image/*" }) +
           '</div>' +
           '<div class="form-section-title">' + (isEn ? "2. Commercial registry & tax card" : "2. السجل التجاري والبطاقة الضريبية") + '</div>' +
           f(isEn ? "Commercial / industrial registry number" : "رقم السجل التجاري / الصناعي", true,
@@ -216,11 +216,11 @@ window.FA = window.FA || {};
             '<button type="button" class="btn btn-outline btn-sm" data-action="run-registry-check">' + (isEn ? "Check registry & activity" : "فحص السجل والنشاط") + ' ' + v.simBadge(isEn) + '</button>' +
             (p.registryChecked ? '<span class="badge badge-emerald">' + (isEn ? "Matched (simulated)" : "مطابق (محاكاة)") + '</span>' : '') +
           '</div>' +
-          '<div class="form-section-title">' + (isEn ? "3. Industrial activity & plant size" : "3. النشاط الصناعي وحجم المصنع") + '</div>' +
+          '<div class="form-section-title">' + (isEn ? "3. Industrial activity & plant size" : "3. النشاط الصناعي وحجم المنشأة") + '</div>' +
           '<div class="grid-2" style="gap:14px;">' +
             f(isEn ? "Production field" : "مجال الإنتاج", true,
               '<input type="text" class="form-control" data-factory-field="activityAr" value="' + (p.activityAr || "") + '" placeholder="' + (isEn ? "e.g. engineering & packaging" : "مثال: صناعات هندسية وتعبئة") + '" />', "activityAr") +
-            f(isEn ? "Current number of workers" : "عدد العمال الحالي", true,
+            f(isEn ? "Current number of workers" : "عدد الموظفين الحالي", true,
               '<input type="number" min="1" max="5000" class="form-control" data-factory-field="currentWorkers" value="' + (p.currentWorkers || "") + '" />', "currentWorkers") +
           '</div>' +
           '<div class="form-section-title">' + (isEn ? "4. Actual address & map pin" : "4. العنوان الفعلي ودبوس الخريطة") + '</div>' +
@@ -249,7 +249,7 @@ window.FA = window.FA || {};
             ? '<div class="alert alert-ok" style="margin-top:10px;"><strong>' + (isEn ? "HR officer verified" : "مسؤول التوظيف موثق") + '</strong> ' + v.simBadge(isEn) +
               '<br /><span class="muted-sm">' + (isEn ? "Mobile confirmed with a code" : "الجوال اتأكد بالكود") + ' — ' + (p.officerName || "—") + ' • ' + (p.officerTitle || "—") + ' • ' + (p.officerPhone || "—") + '</span></div>'
             : '') +
-          v.upload({ isEn: isEn, id: "f-auth", name: "authorizationLetter", value: p.authorizationLetter, label: isEn ? "Authorization letter (optional)" : "خطاب تفويض من المصنع (اختياري)", hint: isEn ? "Replaces the confirmation call" : "يُغني عن مكالمة التأكيد", accept: "image/*,application/pdf" }) +
+          v.upload({ isEn: isEn, id: "f-auth", name: "authorizationLetter", value: p.authorizationLetter, label: isEn ? "Authorization letter (optional)" : "خطاب تفويض من المنشأة (اختياري)", hint: isEn ? "Replaces the confirmation call" : "يُغني عن مكالمة التأكيد", accept: "image/*,application/pdf" }) +
           '<div class="form-section-title">' + (isEn ? "6. Financial link & publishing" : "6. الربط المالي والنشر") + '</div>' +
           '<div class="pay-box">' +
             '<div><strong>' + (isEn ? "Monthly ad package" : "باقة الإعلان الشهرية") + '</strong>' +

@@ -19,7 +19,7 @@ window.FA.spec = {
     { id: "cnc", ar: "خراطة وتشغيل CNC", en: "CNC & Lathe Operator" },
     { id: "food_proc", ar: "تصنيع غذائي وتعبئة مواد غذائية", en: "Food Processing & Packing" },
     { id: "electrical", ar: "فني كهرباء لوحات وتحكم", en: "Electrical Panel Technician" },
-    { id: "textile_ops", ar: "عامل غزل ونسيج", en: "Spinning & Weaving Operator" }
+    { id: "textile_ops", ar: "موظف غزل ونسيج", en: "Spinning & Weaving Operator" }
   ],
 
   availabilityStatuses: [
@@ -43,7 +43,7 @@ window.FA.spec = {
   leaveReasons: [
     { id: "salary", ar: "تدني الراتب", en: "Low pay" },
     { id: "distance", ar: "بُعد المسافة والانتقالات", en: "Long commute" },
-    { id: "closing", ar: "إغلاق المصنع أو تقليص العمالة", en: "Plant closure / downsizing" },
+    { id: "closing", ar: "إغلاق المنشأة أو تقليص العمالة", en: "Plant closure / downsizing" },
     { id: "shift", ar: "عدم تناسب الوردية", en: "Shift mismatch" },
     { id: "health", ar: "ظروف صحية", en: "Health reasons" },
     { id: "better", ar: "فرصة أفضل", en: "Better opportunity" }
@@ -80,10 +80,10 @@ window.FA.spec = {
       { id: "f_registry", ar: "مطابقة السجل التجاري والبطاقة الضريبية", en: "Commercial registry & tax card match", method: "api" },
       { id: "f_activity", ar: "تطابق النشاط مع التصنيع وسريان السجل", en: "Manufacturing activity + registry validity", method: "auto" },
       { id: "f_otp", ar: "رمز تحقق OTP لمسؤول التوظيف", en: "HR officer OTP verification", method: "sms" },
-      { id: "f_call", ar: "مكالمة تأكيد أو خطاب تفويض من المصنع", en: "Confirmation call or authorization letter", method: "call" },
-      { id: "f_site", ar: "تثبيت موقع المصنع على الخريطة", en: "Factory GPS pin on map", method: "gps" },
-      { id: "f_visit", ar: "زيارة ميدانية أو صور للمصنع وخط الإنتاج", en: "Field visit or plant photos", method: "manual" },
-      { id: "f_sanity", ar: "فحص نسبة التناسب بين حجم المصنع والعدد المطلوب", en: "Worker-count sanity ratio check", method: "auto" },
+      { id: "f_call", ar: "مكالمة تأكيد أو خطاب تفويض من المنشأة", en: "Confirmation call or authorization letter", method: "call" },
+      { id: "f_site", ar: "تثبيت موقع المنشأة على الخريطة", en: "Factory GPS pin on map", method: "gps" },
+      { id: "f_visit", ar: "زيارة ميدانية أو صور للمنشأة وخط الإنتاج", en: "Field visit or plant photos", method: "manual" },
+      { id: "f_sanity", ar: "فحص نسبة التناسب بين حجم المنشأة والعدد المطلوب", en: "Worker-count sanity ratio check", method: "auto" },
       { id: "f_pay", ar: "الربط المالي ودفع باقة الإعلان", en: "Ad package payment", method: "payment" },
       { id: "f_confirm", ar: "تأكيد الطلب هاتفياً قبل النشر", en: "Phone confirmation before publishing", method: "call" }
     ]
@@ -103,7 +103,7 @@ window.FA.spec = {
       enTitle: "Geographic location proof",
       workerAr: "عنوان السكن الحالي + إحداثيات GPS",
       workerEn: "Current home address + GPS coordinates",
-      factoryAr: "عنوان المصنع والمنطقة الصناعية + دبوس الخريطة",
+      factoryAr: "عنوان المنشأة والمنطقة الصناعية + دبوس الخريطة",
       factoryEn: "Plant address, industrial zone + map pin"
     },
     {
@@ -111,7 +111,7 @@ window.FA.spec = {
       enTitle: "Practical credibility proof",
       workerAr: "إقرار مهام الصنعة، سبب ترك آخر شغل، وبيانات التوافر",
       workerEn: "Trade task checklist, reason for leaving the last job, availability",
-      factoryAr: "صور فعلية للمصنع، سبب الحاجة للعمال، ودفع باقة الاشتراك",
+      factoryAr: "صور فعلية للمنشأة، سبب الحاجة للموظفين، ودفع باقة الاشتراك",
       factoryEn: "Actual plant photos, hiring reason, and paid ad package"
     },
     {
@@ -222,8 +222,8 @@ window.FA.spec = {
       skillsEn: ["Injection machine maintenance", "Control panels", "Preventive maintenance"],
       reason: "expand",
       startDate: "2027-01-04",
-      interviewAddress: "سوهاج — المنطقة الصناعية، شارع المصانع، قطعة 21",
-      receiverAr: "أ. سامي فؤاد — مدير المصنع",
+      interviewAddress: "سوهاج — المنطقة الصناعية، شارع المنشآت، قطعة 21",
+      receiverAr: "أ. سامي فؤاد — مدير المنشأة",
       receiverEn: "Sami Fouad — Plant Manager",
       verified: true,
       postedAt: "2026-12-14"
@@ -247,7 +247,7 @@ window.FA.spec = {
       skillsEn: ["Packing & palletizing", "Barcode labels"],
       reason: "replace",
       startDate: "2026-12-26",
-      interviewAddress: "المراغة — طريق سوهاج/أسيوط، مصنع 6",
+      interviewAddress: "المراغة — طريق سوهاج/أسيوط، منشأة 6",
       receiverAr: "أ. منى صابر — مسؤول التوظيف",
       receiverEn: "Mona Saber — Recruitment Officer",
       verified: true,
@@ -300,7 +300,7 @@ window.FA.spec = {
       id: "TR-02",
       arTitle: "سلامة الغذاء والتعبئة الصحية",
       enTitle: "Food Safety & Hygienic Packing",
-      arDesc: "اشتراطات HACCP الأساسية، نظافة الخط، والتوثيق اليومي لمصانع الأغذية.",
+      arDesc: "اشتراطات HACCP الأساسية، نظافة الخط، والتوثيق اليومي لمنشآت الأغذية.",
       enDesc: "Basic HACCP requirements, line sanitation and daily documentation.",
       weeks: 2,
       levelAr: "مبتدئ", levelEn: "Beginner",
@@ -370,7 +370,7 @@ window.FA.spec = {
       surplus: 14,
       arPeriod: "فائض موسمي — شهر",
       enPeriod: "Seasonal surplus — one month",
-      arNote: "انتهاء موسم الأوردرات الكبير، متاح عمال تعبئة غذائية بخبرة لجهات أخرى في سوهاج.",
+      arNote: "انتهاء موسم الأوردرات الكبير، متاح موظفين تعبئة غذائية بخبرة لجهات أخرى في سوهاج.",
       enNote: "Large order season ended; experienced food-packing workers available to other plants in Sohag.",
       verified: true
     },
@@ -400,7 +400,7 @@ window.FA.spec = {
       ownerAr: "أ. سلمى عبد الله",
       ownerEn: "Salma Abdallah",
       zoneId: "girga",
-      arScope: "تصنيع مربات ومخللات بترخيص مؤقت — 4 عمال",
+      arScope: "تصنيع مربات ومخللات بترخيص مؤقت — 4 موظفين",
       enScope: "Jams and pickles with temporary license — 4 workers",
       idVerified: true,
       locationVerified: true,
@@ -413,7 +413,7 @@ window.FA.spec = {
       ownerAr: "أ. مؤمن رشاد",
       ownerEn: "Mo'men Rashad",
       zoneId: "el_balyana",
-      arScope: "غزل ونسيج بسيط — 6 عمال",
+      arScope: "غزل ونسيج بسيط — 6 موظفين",
       enScope: "Basic spinning & weaving — 6 workers",
       idVerified: true,
       locationVerified: false,
@@ -426,7 +426,7 @@ window.FA.spec = {
       ownerAr: "أ. نورا حسن",
       ownerEn: "Noura Hassan",
       zoneId: "sohag_city",
-      arScope: "تعبئة منتجات لمشروعات ناشئة — 5 عمال",
+      arScope: "تعبئة منتجات لمشروعات ناشئة — 5 موظفين",
       enScope: "Packing for small brands — 5 workers",
       idVerified: true,
       locationVerified: true,
@@ -452,7 +452,7 @@ window.FA.spec = {
 
   supportCategories: [
     { id: "account", ar: "مشكلة في الحساب أو التحقق", en: "Account or verification issue" },
-    { id: "application", ar: "شكوى على إعلان وظيفة أو مصنع", en: "Complaint about a job post or factory" },
+    { id: "application", ar: "شكوى على إعلان وظيفة أو منشأة", en: "Complaint about a job post or factory" },
     { id: "payment", ar: "مشكلة في الاشتراك أو الدفع", en: "Subscription or payment issue" },
     { id: "technical", ar: "عطل تقني في المنصة", en: "Technical platform issue" },
     { id: "other", ar: "استفسار آخر", en: "Other inquiry" }

@@ -24,7 +24,7 @@ window.FA.renderTrustView = function () {
           : 'إزاي بنتأكد إن الطرف التاني حقيقي') + '</h1>' +
         '<p class="page-hero-sub">' + (isEn
           ? "What gets checked on the worker, what gets checked on the factory, and what happens after the hire."
-          : 'إيه اللي بيتفحص في العامل، وإيه اللي بيتفحص في المصنع، وإيه اللي بيحصل بعد التعيين.') + '</p>' +
+          : 'إيه اللي بيتفحص في الموظف، وإيه اللي بيتفحص في المنشأة، وإيه اللي بيحصل بعد التعيين.') + '</p>' +
         '<div class="jump-chips">' +
           '<button type="button" class="jump-chip" data-jump="what-we-check">' + (isEn ? "What we check" : "إيه اللي بنفحصه") + '</button>' +
           '<button type="button" class="jump-chip" data-jump="proof-table">' + (isEn ? "Who proves what" : "مين بيثبت إيه") + '</button>' +
@@ -40,10 +40,10 @@ window.FA.renderTrustView = function () {
     { icon: "userCheck", title: "The worker's trade", text: "The trade and the years of experience, and the last factory he worked in. That is what feeds the ranking." },
     { icon: "factory", title: "The factory itself", text: "Commercial registry and tax card with their expiry dates, the factory address and photos, and the HR officer's code. The request is not shown to workers before that review." }
   ] : [
-    { icon: "shield", title: "هوية العامل", text: "بطاقة الرقم القومي وش وضهر. الرقم بيتقرأ من الصورة وبيتسجل مرة واحدة بس — لو نفس الرقم اتسجل قبل كده، التسجيل بيقف." },
-    { icon: "pin", title: "العامل ساكن فين", text: "المركز، وأقرب منطقة صناعية، وتثبيت على الخريطة لو حب. المصنع بيشوف المسافة قبل ما يرشّح حد." },
-    { icon: "userCheck", title: "صنعة العامل", text: "الصنعة وسنين الخبرة وآخر مصنع اشتغل فيه. دي الحاجات اللي بيدخل بيها في ترتيب المرشحين." },
-    { icon: "factory", title: "المصنع نفسه", text: "السجل التجاري والبطاقة الضريبية وتاريخ سريانهم، وعنوان المصنع وصوره، وكود مسؤول التوظيف. الطلب مش بيظهر للعمال غير بعد المراجعة دي." }
+    { icon: "shield", title: "هوية الموظف", text: "بطاقة الرقم القومي وش وضهر. الرقم بيتقرأ من الصورة وبيتسجل مرة واحدة بس — لو نفس الرقم اتسجل قبل كده، التسجيل بيقف." },
+    { icon: "pin", title: "الموظف ساكن فين", text: "المركز، وأقرب منطقة صناعية، وتثبيت على الخريطة لو حب. المنشأة بيشوف المسافة قبل ما يرشّح حد." },
+    { icon: "userCheck", title: "صنعة الموظف", text: "الصنعة وسنين الخبرة وآخر منشأة اشتغل فيه. دي الحاجات اللي بيدخل بيها في ترتيب المرشحين." },
+    { icon: "factory", title: "المنشأة نفسه", text: "السجل التجاري والبطاقة الضريبية وتاريخ سريانهم، وعنوان المنشأة وصوره، وكود مسؤول التوظيف. الطلب مش بيظهر للموظفين غير بعد المراجعة دي." }
   ];
 
   var checksHtml =
@@ -108,8 +108,8 @@ window.FA.renderTrustView = function () {
               }).join("") +
             '</ul>' +
             '<div class="verify-side-actions">' +
-              '<button type="button" class="btn btn-primary btn-sm" data-nav="worker">' + (isEn ? "Worker verification" : "تحقق العامل") + '</button>' +
-              '<button type="button" class="btn btn-outline btn-sm" data-nav="factory">' + (isEn ? "Factory verification" : "تحقق المصنع") + '</button>' +
+              '<button type="button" class="btn btn-primary btn-sm" data-nav="worker">' + (isEn ? "Worker verification" : "تحقق الموظف") + '</button>' +
+              '<button type="button" class="btn btn-outline btn-sm" data-nav="factory">' + (isEn ? "Factory verification" : "تحقق المنشأة") + '</button>' +
               '<button type="button" class="link-btn" data-nav="idverify">' + (isEn ? "ID card step by step" : "توثيق البطاقة خطوة بخطوة") + '</button>' +
             '</div>' +
           '</aside>' +
@@ -140,14 +140,14 @@ window.FA.renderTrustView = function () {
   ] : [
     {
       icon: "factory",
-      tag: "ناحية المصنع",
-      title: "المصنع بيقيّم العامل، وبيقولنا",
-      text: "أربع علامات بعد كل تعيين: الالتزام، الاهتمام، المهارة، الحضور. ولو العامل مش ملتزم، المصنع بيبلّغ بسبب واضح على التعيين ده بالذات."
+      tag: "ناحية المنشأة",
+      title: "المنشأة بتقيّم الموظف، وبتقولنا",
+      text: "أربع علامات بعد كل تعيين: الالتزام، الاهتمام، المهارة، الحضور. ولو الموظف مش ملتزم، المنشأة بيبلّغ بسبب واضح على التعيين ده بالذات."
     },
     {
       icon: "userCheck",
-      tag: "ناحية العامل",
-      title: "العامل بيقيّم المكان، وبيقولنا",
+      tag: "ناحية الموظف",
+      title: "الموظف بيقيّم المكان، وبيقولنا",
       text: "وأربع علامات كمان: المرتب في ميعاده، السلامة، المعاملة، والالتزام بالاتفاق. ولو فيه مشكلة، بيبلّغ عنها على نفس التعيين."
     },
     {
@@ -186,8 +186,8 @@ window.FA.renderTrustView = function () {
           ? "Each side sees that a report exists and what it is about. Neither reads the other's own words, and nothing gets lost in a chat."
           : 'كل طرف بيعرف إن فيه بلاغ مفتوح وموضوعه إيه، ومحدش بيقرا كلام التاني، ومفيش حاجة بتضيع في الشات.') + '</p>' +
         '<div class="btn-row btn-row-center">' +
-          '<button type="button" class="btn btn-primary" data-action="go-factory-followup">' + (isEn ? "Try it in the factory portal" : "جرّبها في بوابة المصنع") + '</button>' +
-          '<button type="button" class="btn btn-outline" data-action="go-my-work">' + (isEn ? "See it as a worker" : "شوفها كعامل") + '</button>' +
+          '<button type="button" class="btn btn-primary" data-action="go-factory-followup">' + (isEn ? "Try it in the factory portal" : "جرّبها في بوابة المنشأة") + '</button>' +
+          '<button type="button" class="btn btn-outline" data-action="go-my-work">' + (isEn ? "See it as a worker" : "شوفها كموظف") + '</button>' +
         '</div>' +
       '</div>' +
     '</section>';
@@ -201,11 +201,11 @@ window.FA.renderTrustView = function () {
             '<strong>' + (isEn ? "Ready when you are" : "لو خلصت قراية، ابدأ") + '</strong>' +
             '<span>' + (isEn
               ? "The worker form is four steps and the phone number comes last."
-              : 'فورم العامل أربع خطوات، ورقم التليفون آخر خطوة.') + '</span>' +
+              : 'فورم الموظف أربع خطوات، ورقم التليفون آخر خطوة.') + '</span>' +
           '</div>' +
           '<div class="btn-row">' +
-            '<button type="button" class="btn btn-amber" data-nav="worker">' + (isEn ? "Register as a worker" : "سجّل كعامل") + '</button>' +
-            '<button type="button" class="btn btn-primary" data-nav="factory">' + (isEn ? "Register a factory" : "سجّل مصنعك") + '</button>' +
+            '<button type="button" class="btn btn-amber" data-nav="worker">' + (isEn ? "Register as a worker" : "سجّل كموظف") + '</button>' +
+            '<button type="button" class="btn btn-primary" data-nav="factory">' + (isEn ? "Register a factory" : "سجّل منشأتك") + '</button>' +
           '</div>' +
         '</div>' +
       '</div>' +

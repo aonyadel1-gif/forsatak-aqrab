@@ -251,7 +251,7 @@ window.FA = window.FA || {};
     if (step === 3) {
       req("roleId", "اختر التخصص الرئيسي.", "Select the main trade.");
       if (d.experienceYears === "" || d.experienceYears === null || Number(d.experienceYears) < 0) errs.push({ field: "experienceYears", msg: isEn ? "Enter years of experience (0 or more)." : "أدخل سنوات الخبرة (صفر أو أكثر)." });
-      if (Number(d.experienceYears) > 0 && !d.lastFactory.trim()) errs.push({ field: "lastFactory", msg: isEn ? "Name the last factory you worked in." : "اذكر آخر مصنع عملت به." });
+      if (Number(d.experienceYears) > 0 && !d.lastFactory.trim()) errs.push({ field: "lastFactory", msg: isEn ? "Name the last factory you worked in." : "اذكر آخر منشأة عملت به." });
       if (Number(d.experienceYears) > 0 && !d.leaveReason) errs.push({ field: "leaveReason", msg: isEn ? "Select why you left the last job." : "اختر سبب ترك العمل السابق." });
       if (!d.skillsInput.trim()) errs.push({ field: "skillsInput", msg: isEn ? "List at least one skill." : "اكتب مهارة واحدة على الأقل." });
       if (d.referencePhone && !/^01[0125][0-9]{8}$/.test(String(d.referencePhone).replace(/\s/g, ""))) errs.push({ field: "referencePhone", msg: isEn ? "Reference mobile must be a valid Egyptian number." : "رقم المرجع الوظيفي يجب أن يكون رقماً مصرياً صحيحاً." });
@@ -304,7 +304,7 @@ window.FA = window.FA || {};
     var errs = [];
     var isEn = state.lang === "en";
     function need(val, field, ar, en) { if (!val || String(val).trim() === "") errs.push({ field: field, msg: isEn ? en : ar }); }
-    need(profile.nameAr, "nameAr", "أدخل الاسم التجاري للمصنع كما هو مسجل رسمياً.", "Enter the registered trade name.");
+    need(profile.nameAr, "nameAr", "أدخل الاسم التجاري للمنشأة كما هو مسجل رسمياً.", "Enter the registered trade name.");
     if (!/^[0-9]{6,}$/.test(String(profile.registryNo || "").trim())) errs.push({ field: "registryNo", msg: isEn ? "Commercial registry number must be at least 6 digits." : "رقم السجل التجاري يجب أن يكون 6 أرقام على الأقل." });
     if (!profile.registryFile) errs.push({ field: "registryFile", msg: isEn ? "Attach the commercial registry file (image or PDF)." : "أرفق صورة أو PDF للسجل التجاري." });
     if (!profile.taxFile) errs.push({ field: "taxFile", msg: isEn ? "Attach the tax card file." : "أرفق صورة البطاقة الضريبية." });
@@ -314,10 +314,10 @@ window.FA = window.FA || {};
     if (!profile.taxExpiry) errs.push({ field: "taxExpiry", msg: isEn ? "Write the tax card expiry date." : "اكتب تاريخ انتهاء البطاقة الضريبية." });
     else if (String(profile.taxExpiry) < today) errs.push({ field: "taxExpiry", msg: isEn ? "The tax card has expired — it must still be valid." : "البطاقة الضريبية منتهية — لازم تكون سارية." });
     need(profile.activityAr, "activityAr", "اكتب مجال الإنتاج الصناعي.", "Describe the industrial production field.");
-    if (!profile.currentWorkers || Number(profile.currentWorkers) < 1) errs.push({ field: "currentWorkers", msg: isEn ? "Enter the current number of workers." : "أدخل عدد العمال الحالي بالمصنع." });
-    need(profile.address, "address", "أدخل العنوان الفعلي للمصنع.", "Enter the factory's actual address.");
-    if (!(profile.photos || []).length) errs.push({ field: "photos", msg: isEn ? "Add at least one photo of the plant itself." : "ضيف صورة واحدة على الأقل للمصنع نفسه." });
-    if (!profile.gpsCaptured) errs.push({ field: "gps", msg: isEn ? "Pin the factory location on the map (simulated)." : "ثبّت دبوس موقع المصنع على الخريطة (محاكاة)." });
+    if (!profile.currentWorkers || Number(profile.currentWorkers) < 1) errs.push({ field: "currentWorkers", msg: isEn ? "Enter the current number of workers." : "أدخل عدد الموظفين الحالي بالمنشأة." });
+    need(profile.address, "address", "أدخل العنوان الفعلي للمنشأة.", "Enter the factory's actual address.");
+    if (!(profile.photos || []).length) errs.push({ field: "photos", msg: isEn ? "Add at least one photo of the plant itself." : "ضيف صورة واحدة على الأقل للمنشأة نفسه." });
+    if (!profile.gpsCaptured) errs.push({ field: "gps", msg: isEn ? "Pin the factory location on the map (simulated)." : "ثبّت دبوس موقع المنشأة على الخريطة (محاكاة)." });
     need(profile.officerName, "officerName", "أدخل اسم مسؤول التوظيف.", "Enter the HR officer's name.");
     need(profile.officerTitle, "officerTitle", "أدخل المسمى الوظيفي للمسؤول.", "Enter the officer's job title.");
     if (!/^01[0125][0-9]{8}$/.test(String(profile.officerPhone || "").replace(/\s/g, ""))) errs.push({ field: "officerPhone", msg: isEn ? "Officer mobile must be a valid Egyptian number." : "رقم جوال المسؤول يجب أن يكون رقماً مصرياً صحيحاً." });
@@ -741,7 +741,7 @@ window.FA = window.FA || {};
       }
       var sample = {
         trial: true,
-        nameAr: "عامل تجريبي من سوهاج",
+        nameAr: "موظف تجريبي من سوهاج",
         nameEn: "Demo worker from Sohag",
         phone: "01000000000",
         phoneOtpSent: true,

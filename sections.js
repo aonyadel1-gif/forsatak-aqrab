@@ -122,7 +122,7 @@ window.FA.renderSupportView = function () {
   var form =
     '<form id="support-form" class="card">' +
       '<h2 class="card-title">' + (isEn ? "Open a support ticket" : "فتح تذكرة دعم") + '</h2>' +
-      '<p class="muted-sm">' + (isEn ? "Complaints about a factory or a job post are reviewed by the platform team." : "الشكاوى المتعلقة بمصنع أو إعلان وظيفة تُراجع من فريق المنصة.") + '</p>' +
+      '<p class="muted-sm">' + (isEn ? "Complaints about a factory or a job post are reviewed by the platform team." : "الشكاوى المتعلقة بمنشأة أو إعلان وظيفة تُراجع من فريق المنصة.") + '</p>' +
       '<div class="grid-2" style="gap:12px;">' +
         '<div class="form-group"><label class="form-label" for="sp-name">' + (isEn ? "Your name" : "الاسم") + ' <span class="req-mark">*</span></label>' +
           '<input id="sp-name" name="name" type="text" class="form-control" required /></div>' +
@@ -210,9 +210,9 @@ window.FA.renderExchangeView = function () {
   var cards = state.exchangeListings.map(function (l) {
     return '<article class="card ex-card">' +
       '<div class="train-head"><span class="badge badge-teal">' + store.getRoleLabel(l.roleId) + '</span>' +
-        (l.verified ? '<span class="badge badge-emerald">' + (isEn ? "Verified factory" : "مصنع موثق") + '</span>' : '<span class="badge badge-amber">' + (isEn ? "Pending check" : "قيد التحقق") + '</span>') + '</div>' +
+        (l.verified ? '<span class="badge badge-emerald">' + (isEn ? "Verified factory" : "منشأة موثق") + '</span>' : '<span class="badge badge-amber">' + (isEn ? "Pending check" : "قيد التحقق") + '</span>') + '</div>' +
       '<h3 class="card-title">' + (isEn ? l.factoryEn : l.factoryAr) + '</h3>' +
-      '<div class="ex-meta"><strong>' + l.surplus + '</strong> ' + (isEn ? "available workers" : "عامل متاح") + ' • ' + store.getZoneLabel(l.zoneId) + '</div>' +
+      '<div class="ex-meta"><strong>' + l.surplus + '</strong> ' + (isEn ? "available workers" : "موظف متاح") + ' • ' + store.getZoneLabel(l.zoneId) + '</div>' +
       '<p class="muted-sm">' + (isEn ? l.enPeriod : l.arPeriod) + '</p>' +
       '<p class="muted-sm">' + (isEn ? l.enNote : l.arNote) + '</p>' +
       '<button type="button" class="btn btn-outline btn-sm" data-exchange-request="' + l.id + '">' + (isEn ? "Request these workers" : "طلب هذه العمالة") + '</button>' +
@@ -222,13 +222,13 @@ window.FA.renderExchangeView = function () {
   var form =
     '<form id="exchange-form" class="card">' +
       '<h2 class="card-title">' + (isEn ? "Offer surplus labour" : "عرض فائض عمالة") + '</h2>' +
-      '<p class="muted-sm">' + (isEn ? "Only factories with a verified registry can publish a surplus listing." : "يُسمح بنشر عرض الفائض للمصانع ذات السجل الموثق فقط.") + '</p>' +
+      '<p class="muted-sm">' + (isEn ? "Only factories with a verified registry can publish a surplus listing." : "يُسمح بنشر عرض الفائض للمنشآت ذات السجل الموثق فقط.") + '</p>' +
       '<div class="form-group"><label class="form-label" for="ex-role">' + (isEn ? "Trade" : "التخصص") + ' <span class="req-mark">*</span></label>' +
         '<select id="ex-role" name="roleId" class="form-control" required>' +
           data.roles.concat(window.FA.spec.extraRoles).map(function (r) { return '<option value="' + r.id + '">' + (isEn ? r.en : r.ar) + '</option>'; }).join("") +
         '</select></div>' +
       '<div class="grid-2" style="gap:12px;margin-top:12px;">' +
-        '<div class="form-group"><label class="form-label" for="ex-count">' + (isEn ? "Workers available" : "عدد العمال المتاحين") + ' <span class="req-mark">*</span></label>' +
+        '<div class="form-group"><label class="form-label" for="ex-count">' + (isEn ? "Workers available" : "عدد الموظفين المتاحين") + ' <span class="req-mark">*</span></label>' +
           '<input id="ex-count" name="surplus" type="number" min="1" max="200" class="form-control" required /></div>' +
         '<div class="form-group"><label class="form-label" for="ex-zone">' + (isEn ? "Markaz" : "المركز") + ' <span class="req-mark">*</span></label>' +
           '<select id="ex-zone" name="zoneId" class="form-control" required>' +
@@ -246,16 +246,16 @@ window.FA.renderExchangeView = function () {
     ? '<div class="card" style="margin-top:18px;"><h2 class="card-title">' + (isEn ? "My requests" : "طلباتي على العمالة") + '</h2><div class="apps-list">' +
       state.exchangeRequests.map(function (r) {
         return '<div class="app-row"><div><strong>' + r.factoryName + '</strong>' +
-          '<span class="muted-sm">' + r.id + ' • ' + r.needed + (isEn ? " workers" : " عامل") + '</span></div>' +
+          '<span class="muted-sm">' + r.id + ' • ' + r.needed + (isEn ? " workers" : " موظف") + '</span></div>' +
           '<span class="badge badge-amber">' + (isEn ? "Pending approval" : "بانتظار الموافقة") + '</span></div>';
       }).join("") + '</div></div>'
     : "";
 
   return '<section class="section-sm"><div class="container">' +
-    '<div class="page-head"><h1 class="page-title">' + (isEn ? "Labour exchange between plants" : "تبادل العمالة بين المصانع والشركات") + '</h1>' +
+    '<div class="page-head"><h1 class="page-title">' + (isEn ? "Labour exchange between plants" : "تبادل العمالة بين المنشآت والشركات") + '</h1>' +
       '<p class="page-sub">' + (isEn
         ? "A plant with temporary surplus lends its workers to another plant instead of paying idle wages."
-        : "المصنع الذي لديه فائض مؤقت يعرض عمالته على مصنع آخر بدلاً من تحمل أجور بلا تشغيل.") + '</p></div>' +
+        : "المنشأة الذي لديه فائض مؤقت يعرض عمالته على منشأة آخر بدلاً من تحمل أجور بلا تشغيل.") + '</p></div>' +
     '<div class="grid-2" style="align-items:start;gap:20px;">' +
       '<div><div class="grid-2 ex-grid">' + cards + '</div>' + reqs + '</div>' +
       form +
