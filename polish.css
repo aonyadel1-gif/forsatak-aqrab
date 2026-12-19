@@ -1137,3 +1137,64 @@ html[dir="ltr"] .door:hover .door-arrow { transform: rotate(-90deg) translateX(2
 @media (max-width: 520px) {
   .kpi-cards, .kpi-cards-3 { grid-template-columns: 1fr; }
 }
+
+/* --------------------------------------------------------------------------
+   22. The demo area (/ #demo): two doors, nothing else
+   -------------------------------------------------------------------------- */
+.demo-door {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px;
+}
+.demo-door .card-title { margin: 0; }
+.demo-door .btn { margin-top: auto; }
+
+/* --------------------------------------------------------------------------
+   23. The first question on the worker side: what kind of work
+   -------------------------------------------------------------------------- */
+.type-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.type-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  text-align: start;
+  padding: 16px;
+  border: 1.5px solid var(--border-color);
+  border-radius: 16px;
+  background: var(--white);
+  cursor: pointer;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.type-card:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(15, 23, 42, .09); border-color: var(--emerald-600); }
+.type-card.active { border-color: var(--emerald-600); background: #f0fdf4; }
+.type-card .type-icon { color: var(--emerald-600); display: flex; }
+.type-card strong { font-size: 1rem; color: var(--navy-900); }
+.type-card .type-sub { font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5; }
+
+.type-chosen {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 16px 0;
+  padding: 12px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  background: var(--white);
+}
+.type-chosen div { display: flex; flex-direction: column; }
+.type-chosen .type-chosen-icon { color: var(--emerald-600); display: flex; }
+.type-chosen .link-btn { margin-inline-start: auto; }
+
+.bulk-count-row { display: flex; align-items: center; gap: 8px; }
+.bulk-count-row input { max-width: 110px; }
+.bulk-count-unit { font-size: 0.85rem; color: var(--text-secondary); }
+
+@media (max-width: 640px) {
+  .type-grid { grid-template-columns: 1fr; }
+}

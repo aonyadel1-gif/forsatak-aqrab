@@ -79,6 +79,11 @@ window.FA = window.FA || {};
 
   function renderViews() {
     var state = store.getState();
+    /* The demo screens stay shut unless /#demo was opened in this session. */
+    if ((state.view === "numbers" || state.view === "admin") && !window.FA.demoAccess()) {
+      store.setView("landing");
+      return;
+    }
     var freshView = state.view !== lastView;
     lastView = state.view;
     document.documentElement.lang = state.lang;
@@ -99,6 +104,8 @@ window.FA = window.FA || {};
       case "about": main.innerHTML = window.FA.renderAboutView(); break;
       case "trust": main.innerHTML = window.FA.renderTrustView(); break;
       case "numbers": main.innerHTML = window.FA.renderNumbersView(); break;
+      case "demo": main.innerHTML = window.FA.renderDemoView(); break;
+      case "pricing": main.innerHTML = window.FA.renderPricingView(); break;
       case "admin": main.innerHTML = window.FA.renderAdminView(); break;
       case "bmc": main.innerHTML = window.FA.renderBmcSection(true); break;
       case "factory": main.innerHTML = window.FA.renderFactoryPortal(); break;
@@ -357,6 +364,23 @@ window.FA = window.FA || {};
       return;
     }
 
+    var typeBtn = t.closest("[data-work-type]");
+    if (typeBtn) {
+      var picked = typeBtn.getAttribute("data-work-type");
+      var patch = { workType: picked };
+      /* each type starts from its own sensible default */
+      if (picked === "daily" && !store.getState().workerOnboarding.draft.daysPerWeek) patch.daysPerWeek = 3;
+      if (picked === "student" && !store.getState().workerOnboarding.draft.studyTime) patch.studyTime = "morning";
+      store.updateWorkerDraft(patch);
+      return;
+    }
+
+    if (t.closest('[data-action="change-work-type"]')) {
+      store.updateWorkerDraft({ workType: "" });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+
     if (t.closest('[data-action="exit-worker-trial"]')) {
       store.exitWorkerTrial();
       store.setView("landing");
@@ -591,7 +615,7 @@ window.FA = window.FA || {};
   document.addEventListener("input", function (e) {
     var t = e.target;
 
-    if (t.id === "bulk-slider") { store.setBulkWorkersCount(t.value); return; }
+    if (t.id === "bulk-count") { store.setBulkWorkersCount(t.value); return; }
     if (t.id === "filter-search") { store.updateFilters({ search: t.value }); return; }
     if (t.id === "job-search") { store.updateJobFilters({ search: t.value }); return; }
 
@@ -924,7 +948,7 @@ window.FA = window.FA || {};
 
   /* Deep links: #trust, #worker, #jobs … open that view straight away, so a
      link can be sent to someone instead of telling them where to click. */
-  var HASH_VIEWS = ["landing", "about", "trust", "bmc", "factory", "worker", "jobs", "numbers", "admin",
+  var HASH_VIEWS = ["landing", "about", "trust", "bmc", "factory", "worker", "jobs", "numbers", "admin", "demo", "pricing",
     "governorates", "idverify", "training", "support", "accessibility", "exchange", "startups"];
   var hashView = (location.hash || "").replace(/^#/, "");
   /* A cold visit starts on the home page: the last view is not carried over,
@@ -933,11 +957,16 @@ window.FA = window.FA || {};
     /* a link a judge can be sent: opens the four steps already filled */
     store.startWorkerTrial();
     store.setView("worker");
+  } else if (hashView === "demo") {
+    /* the owner/demo area: opens the two demo screens for this session only */
+    window.FA.openDemo();
+    store.setView("demo");
   } else {
     store.setView(hashView && HASH_VIEWS.indexOf(hashView) > -1 ? hashView : "landing");
   }
   window.addEventListener("hashchange", function () {
     var v = (location.hash || "").replace(/^#/, "");
+    if (v === "demo") window.FA.openDemo();
     if (v && HASH_VIEWS.indexOf(v) > -1) store.setView(v);
   });
 

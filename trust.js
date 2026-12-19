@@ -23,8 +23,8 @@ window.FA.renderTrustView = function () {
           ? "How we know the other side is real"
           : 'إزاي بنتأكد إن الطرف التاني حقيقي') + '</h1>' +
         '<p class="page-hero-sub">' + (isEn
-          ? "This page is the detail: what gets checked on the worker and on the factory, and what happens after the hire. No promises, just the steps as they are."
-          : 'الصفحة دي فيها التفاصيل: إيه اللي بيتفحص في العامل وإيه اللي بيتفحص في المصنع، وإيه اللي بيحصل بعد التعيين. مفيش وعود، دي الخطوات زي ما هي.') + '</p>' +
+          ? "What gets checked on the worker, what gets checked on the factory, and what happens after the hire."
+          : 'إيه اللي بيتفحص في العامل، وإيه اللي بيتفحص في المصنع، وإيه اللي بيحصل بعد التعيين.') + '</p>' +
         '<div class="jump-chips">' +
           '<button type="button" class="jump-chip" data-jump="what-we-check">' + (isEn ? "What we check" : "إيه اللي بنفحصه") + '</button>' +
           '<button type="button" class="jump-chip" data-jump="proof-table">' + (isEn ? "Who proves what" : "مين بيثبت إيه") + '</button>' +
@@ -167,8 +167,8 @@ window.FA.renderTrustView = function () {
             ? "Hiring is not the end of the story"
             : 'التعيين مش آخر الحكاية') + '</h2>' +
           '<p class="section-subtitle">' + (isEn
-            ? "Finding a name was never the hard part. Whether the person who came actually cares about the work is. So every placement stays open after the hire: the factory answers for it, the worker answers for it, and we move when either of them reports."
-            : 'لاقي الاسم عمره ما كان المشكلة. المشكلة هل اللي جه بيهتم بالشغل فعلاً. عشان كده كل تعيين بيفضل مفتوح بعد التعيين: المصنع مسؤول عنه، والعامل مسؤول عنه، وإحنا بنتحرك لما أي حد فيهم يبلّغ.') + '</p>' +
+            ? "Each placement stays open after the hire. Both sides answer for it, and we move when either one reports."
+            : 'كل تعيين بيفضل مفتوح بعد التعيين. الطرفين مسؤولين عنه، وإحنا بنتحرك لما حد فيهم يبلّغ.') + '</p>' +
         '</div>' +
         '<ol class="timeline" data-stagger>' +
           afterCards.map(function (c, i) {

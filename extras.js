@@ -13,6 +13,58 @@ window.FA.demoNote = function (isEn, text, variant) {
   '</div>';
 };
 
+/* ---------------- the owner / demo area, reachable only by /#demo ---------------- */
+window.FA.demoAccess = function () {
+  try { return sessionStorage.getItem("fa-demo") === "1"; } catch (e) { return false; }
+};
+window.FA.openDemo = function () {
+  try { sessionStorage.setItem("fa-demo", "1"); } catch (e) {}
+};
+
+window.FA.renderDemoView = function () {
+  var state = window.FA.store.getState();
+  var isEn = state.lang === "en";
+
+  function door(view, icon, title, text, btn) {
+    return '<div class="card demo-door" data-spot>' +
+      '<span class="feature-icon-box teal">' + (window.FA.icons[icon] || window.FA.icons.chart) + '</span>' +
+      '<h2 class="card-title">' + title + '</h2>' +
+      '<p class="muted-sm">' + text + '</p>' +
+      '<button type="button" class="btn btn-primary btn-block" data-nav="' + view + '">' + btn + '</button>' +
+    '</div>';
+  }
+
+  return '<section class="section-sm">' +
+    '<div class="container container-narrow">' +
+      '<div class="page-head">' +
+        '<span class="section-eyebrow">' + (isEn ? "Demo area" : "نسخة العرض") + '</span>' +
+        '<h1 class="page-title">' + (isEn ? "The two demo screens" : "شاشتين للعرض") + '</h1>' +
+        '<p class="page-sub">' + (isEn
+          ? "This link is for you and the judges. Nothing here appears in the menu or the footer."
+          : 'اللينك ده ليك انت واللجنة. مفيش حاجة من اللي هنا ظاهرة في القايمة ولا في الفوتر.') + '</p>' +
+      '</div>' +
+      window.FA.demoNote(isEn, isEn
+        ? "Both screens read the sample data inside this demo. Neither one holds a real record."
+        : 'الشاشتين قاريين البيانات التجريبية اللي جوه النسخة. مفيش فيهم سجل حقيقي.') +
+      '<div class="grid-2" style="margin-top:18px;align-items:stretch;">' +
+        door("numbers", "chart",
+          isEn ? "The platform in numbers" : "أرقام المنصة",
+          isEn ? "Workers, factories, hires and average days, counted from the sample rows."
+               : 'العمال والمصانع والتعيينات ومتوسط الأيام، محسوبين من الصفوف التجريبية.',
+          isEn ? "Open the numbers" : "افتح الأرقام") +
+        door("admin", "users",
+          isEn ? "Admin (mock-up)" : "لوحة الإدارة (عرض)",
+          isEn ? "Everyone registered, behind the code 2026. A view only: nothing can be changed."
+               : 'كل اللي سجلوا، ورا كود 2026. شاشة عرض بس: مفيش حاجة بتتغير.',
+          isEn ? "Open the admin view" : "افتح لوحة الإدارة") +
+      '</div>' +
+      '<p class="muted-sm" style="margin-top:18px;">' + (isEn
+        ? "Close the tab and both screens are out of reach again."
+        : 'اقفل التاب، والشاشتين يرجعوا مقفولين تاني.') + '</p>' +
+    '</div>' +
+  '</section>';
+};
+
 /* ---------------- field interviews, told as one short story ---------------- */
 window.FA.fieldStory = function (isEn) {
   if (isEn) {

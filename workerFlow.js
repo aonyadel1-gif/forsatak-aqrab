@@ -166,7 +166,7 @@ window.FA.renderWorkerFlow = function () {
         '<span class="icon-circle good" style="width:38px;height:38px;">' + window.FA.icons.check + '</span>' +
         '<div><h2 class="step-title" style="margin:0;">' + (isTrial ? (isEn ? "These are your matches — trial only" : "دي المصانع المناسبة ليك — تجربة بس") : (isEn ? "Your profile is registered" : "ملفك اتسجل")) + '</h2>' +
         '<p style="margin:0;color:var(--text-secondary);font-size:0.9rem;">' +
-          (isEn ? "That is everything. We match you with the factories nearest to you." : "خلصنا. هنرشحك لأقرب المصانع اللي محتاجة صنعتك.") + '</p></div>' +
+          (isEn ? "That is everything. We match you with the work nearest to you." : "خلصنا. هنرشحلك أقرب شغل ليك.") + '</p></div>' +
       '</div>' +
       '<div class="verify-summary">' +
         rows.map(function (r) {
@@ -182,7 +182,7 @@ window.FA.renderWorkerFlow = function () {
           '<button type="button" class="btn btn-sm btn-primary" data-action="confirm-availability" data-worker-id="' + submitted.id + '">' +
           (isEn ? "I am still available" : "أنا لسه متاح") + '</button></div>'
         : "") +
-      '<h3 class="step-title" style="font-size:1.05rem;margin-top:20px;">' + (isEn ? "Nearest factory requests that match you" : "أقرب طلبات مصانع مطابقة لملفك") + '</h3>' +
+      '<h3 class="step-title" style="font-size:1.05rem;margin-top:20px;">' + (isEn ? "Nearest work that matches your profile" : "أقرب شغل مطابق لملفك") + '</h3>' +
       '<div class="match-list">' +
         matched.map(function (it) {
           return '<div class="match-row">' +
@@ -280,20 +280,55 @@ window.FA.renderWorkerFlow = function () {
     { v: 8, ar: "أكتر من 5 سنين", en: "More than 5 years" }
   ];
 
+  /* the extra line each type needs — nothing more, nothing that blocks */
+  var extraBlock = "";
+  if (d.workType === "student") {
+    extraBlock = '<div style="margin-top:12px;">' +
+      fg(isEn ? "Do you study in the morning or the evening?" : "بتدرس صباحي ولا مسائي؟", true,
+        '<select id="w-study" class="form-control" data-worker-field="studyTime">' +
+          '<option value="morning" ' + (d.studyTime !== "evening" ? "selected" : "") + '>' + (isEn ? "Morning" : "صباحي") + '</option>' +
+          '<option value="evening" ' + (d.studyTime === "evening" ? "selected" : "") + '>' + (isEn ? "Evening" : "مسائي") + '</option>' +
+        '</select>', "studyTime",
+        isEn ? "So the shift we suggest does not clash with your classes." : "عشان الوردية اللي نقترحها متتعارضش مع محاضراتك.") +
+    '</div>';
+  } else if (d.workType === "daily") {
+    extraBlock = '<div style="margin-top:12px;">' +
+      fg(isEn ? "How many days a week do you want to work?" : "عايز تشتغل كام يوم في الأسبوع؟", true,
+        '<select id="w-days" class="form-control" data-worker-field="daysPerWeek">' +
+          [1, 2, 3, 4, 5, 6, 7].map(function (n) {
+            return '<option value="' + n + '" ' + (Number(d.daysPerWeek) === n ? "selected" : "") + '>' + n +
+              (n === 1 ? (isEn ? " day" : " يوم") : (isEn ? " days" : " أيام")) + '</option>';
+          }).join("") +
+        '</select>', "daysPerWeek",
+        isEn ? "No fixed shift is asked of you." : "مش هنسألك عن وردية ثابتة.") +
+    '</div>';
+  } else if (d.workType === "disability") {
+    extraBlock = '<div style="margin-top:12px;">' +
+      fg(isEn ? "What kind of work is comfortable for you?" : "إيه نوع الشغل اللي يريحك؟", false,
+        '<textarea id="w-comfort" class="form-control" rows="2" data-worker-field="comfortNote" placeholder="' +
+          (isEn ? "In your own words — sitting work, light carrying, quiet place…" : "بكلامك انت — شغل قعدة، شيل خفيف، مكان هادي…") + '">' +
+          esc(d.comfortNote || "") + '</textarea>', "comfortNote",
+        isEn ? "Optional, and it never blocks your registration. No medical details are asked for."
+             : 'اختياري، وعمره ما هيمنع تسجيلك. ومفيش أي بيانات طبية مطلوبة.',
+        isEn ? "(optional)" : "(اختياري)") +
+    '</div>';
+  }
+
   var sec3 = sec("٣", isEn ? "Your trade" : "صنعتك",
     isEn ? "Two taps: what you work in, and how long you have done it." : "ضغطتين: بتشتغل إيه، وشغلت قد إيه.",
     '<div class="grid-2" style="gap:14px;">' +
       fg(isEn ? "What do you work in?" : "بتشتغل إيه؟", true,
         '<select id="w-role" class="form-control" data-worker-field="roleId">' +
           roles.map(function (r) { return '<option value="' + r.id + '" ' + (d.roleId === r.id ? "selected" : "") + '>' + (isEn ? r.en : r.ar) + '</option>'; }).join("") +
-        '</select>', "roleId", isEn ? "Pick the closest one to your work." : "اختار أقرب حاجة لشغلك.") +
-      fg(isEn ? "How long have you worked in factories?" : "شغلت في المصانع قبل كده قد إيه؟", true,
+        '</select>', "roleId", isEn ? "Factory, shop, restaurant, clinic — pick the closest to your work." : "مصنع، محل، مطعم، عيادة — اختار أقرب حاجة لشغلك.") +
+      fg(isEn ? "How long have you worked?" : "شغلت قبل كده قد إيه؟", true,
         '<select id="w-exp" class="form-control" data-worker-field="experienceYears">' +
           expOptions.map(function (o) {
             return '<option value="' + o.v + '" ' + (Number(d.experienceYears) === o.v ? "selected" : "") + '>' + (isEn ? o.en : o.ar) + '</option>';
           }).join("") +
         '</select>', "experienceYears") +
-    '</div>'
+    '</div>' +
+    extraBlock
   );
 
   /* 4 — the mobile number and its code, last */
@@ -338,6 +373,15 @@ window.FA.renderWorkerFlow = function () {
       '<h3 class="preview-name">' + (d.nameAr || (isEn ? "Your name" : "اسمك يظهر هنا")) + '</h3>' +
       '<div class="preview-role">' + store.getRoleLabel(d.roleId) + '</div>' +
       '<div class="preview-rows">' +
+        (d.workType
+          ? '<div>🎯 ' + ({
+              factory: isEn ? "Factory work" : "شغل في مصنع",
+              daily: isEn ? "Daily work" : "شغل باليومية",
+              student: isEn ? "Work while studying" : "شغل وأنا طالب",
+              disability: isEn ? "Work that fits me" : "شغل يناسب إعاقتي",
+              any: isEn ? "Any work" : "أي شغل متاح"
+            }[d.workType] || "") + '</div>'
+          : "") +
         '<div>📍 ' + store.getGovLabel(d.govId) + ' — ' + store.getZoneLabel(d.zoneId) + '</div>' +
         '<div>🛠 ' + (d.experienceYears === "" ? "-" : d.experienceYears) + ' ' + (isEn ? "years of experience" : "سنوات خبرة") + '</div>' +
         (d.idFront
@@ -355,17 +399,50 @@ window.FA.renderWorkerFlow = function () {
         : "مجاني 100% للعمال دائماً — بدون عمولات أو وسطاء.") + '</p>' +
     '</div>';
 
-  return '<section class="section-sm"><div class="container">' +
+  /* ======================= STEP ZERO — what kind of work ======================= */
+  var workTypes = [
+    { id: "factory", icon: "factory", ar: "شغل في مصنع", en: "Factory work", subAr: "دوام ثابت في مصنع", subEn: "A steady shift in a factory" },
+    { id: "daily", icon: "clock", ar: "شغل باليومية", en: "Daily work", subAr: "تشتغل الأيام اللي تحبها", subEn: "Work the days you choose" },
+    { id: "student", icon: "layers", ar: "شغل وأنا طالب", en: "Work while I study", subAr: "مواعيد تناسب الدراسة", subEn: "Hours that fit your study" },
+    { id: "disability", icon: "shield", ar: "شغل يناسب إعاقتي", en: "Work that fits my disability", subAr: "شغل تقدر تعمله براحتك", subEn: "Work you can do comfortably" },
+    { id: "any", icon: "briefcase", ar: "أي شغل متاح", en: "Any work available", subAr: "ورّيني كل اللي موجود", subEn: "Show me everything open" }
+  ];
+  var chosenType = workTypes.filter(function (t) { return t.id === d.workType; })[0] || null;
+
+  var typeCards = '<div class="type-grid" data-stagger>' +
+    workTypes.map(function (t) {
+      return '<button type="button" class="type-card ' + (d.workType === t.id ? "active" : "") + '" data-work-type="' + t.id + '">' +
+        '<span class="type-icon">' + (window.FA.icons[t.icon] || window.FA.icons.briefcase) + '</span>' +
+        '<strong>' + (isEn ? t.en : t.ar) + '</strong>' +
+        '<span class="type-sub">' + (isEn ? t.subEn : t.subAr) + '</span>' +
+      '</button>';
+    }).join("") +
+  '</div>';
+
+  var typePick = sec("٠", isEn ? "What kind of work are you after?" : "بتدوّر على شغل إيه؟",
+    isEn ? "Pick one and the rest of the form fits itself to it." : "اختار واحدة، والباقي بيتظبط على اختيارك.",
+    typeCards);
+
+  var typeChosenStrip = chosenType
+    ? '<div class="type-chosen">' +
+        '<span class="type-chosen-icon">' + (window.FA.icons[chosenType.icon] || window.FA.icons.briefcase) + '</span>' +
+        '<div><span class="muted-sm">' + (isEn ? "You picked" : "اختارت") + '</span>' +
+        '<strong>' + (isEn ? chosenType.en : chosenType.ar) + '</strong></div>' +
+        '<button type="button" class="link-btn" data-action="change-work-type">' + (isEn ? "Change" : "غيّر") + '</button>' +
+      '</div>'
+    : "";
+
+  var introHtml =
     '<div class="worker-intro">' +
       '<div>' +
         '<span class="badge badge-emerald">' + (isEn ? "Free for the worker — 0 EGP" : "مجاني للعامل — صفر جنيه") + '</span>' +
         '<h1 class="page-title">' + (isEn ? "Register in four steps" : "سجّل ملفك في ٤ خطوات") + '</h1>' +
         '<p class="page-sub">' + (isEn
-          ? "Four steps on one page: the card, your place, your trade, and your mobile number last. No papers, no jumping between screens."
-          : "أربع خطوات في صفحة واحدة: البطاقة، مكانك، صنعتك، ورقم تليفونك في الآخر. مش محتاج ورق، ومش هتنقل بين شاشات.") + '</p>' +
+          ? "Matters not whether you work in a factory, a shop, a restaurant or by the day: the form is the same four steps."
+          : 'سواء بتشتغل في مصنع، أو محل، أو مطعم، أو باليومية — الفورم هو نفسه أربع خطوات.') + '</p>' +
         '<p class="worker-intro-note">' + (isEn
-          ? "About 2 minutes. What you write reaches the factories near you in Sohag, and it costs you nothing."
-          : "حوالي دقيقتين. اللي بتكتبه بيوصل للمصانع القريبة منك في سوهاج، ومجاني عليك.") + '</p>' +
+          ? "About 2 minutes, and it is free."
+          : 'حوالي دقيقتين، ومجاني عليك.') + '</p>' +
       '</div>' +
       (isTrial
         ? window.FA.demoNote(isEn, isEn
@@ -377,7 +454,19 @@ window.FA.renderWorkerFlow = function () {
         '<strong>' + (isEn ? "The number is the last step" : "الرقم آخر خطوة") + '</strong>' +
         '<span class="muted-sm">' + (isEn ? "ID front · markaz · trade · mobile" : "وش البطاقة · المركز · الصنعة · الموبايل") + '</span>' +
       '</div>' +
-    '</div>' +
+    '</div>';
+
+  /* Nothing else is asked until he picks a type: that is the first screen. */
+  if (!chosenType) {
+    return '<section class="section-sm"><div class="container">' +
+      introHtml +
+      '<div class="card wf-page">' + typePick + '</div>' +
+    '</div></section>';
+  }
+
+  return '<section class="section-sm"><div class="container">' +
+    introHtml +
+    typeChosenStrip +
     '<div class="worker-layout"><div class="card wf-page">' +
       sec1 + sec2 + sec3 + sec4 +
     '</div>' + preview + '</div>' +

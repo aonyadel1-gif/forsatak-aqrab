@@ -32,6 +32,8 @@ window.FA = window.FA || {};
       /* 4 expectations */
       expectedSalary: "", acceptShifts: true, healthNotes: "",
       declared: false,
+      /* what kind of work he is after — the first question on the form */
+      workType: "", studyTime: "morning", daysPerWeek: "", comfortNote: "",
       /* trial: the judge walk-through — prefilled, never saved */
       trial: false,
       /* legacy fields used by matching */
@@ -609,7 +611,11 @@ window.FA = window.FA || {};
     setHowStep: function (n) { state.activeHowStep = n; notify(); },
     setBmcMode: function (m) { state.bmcMode = m; notify(); },
     selectBmcBlock: function (id) { state.selectedBmcId = id; notify(); },
-    setBulkWorkersCount: function (c) { state.bulkWorkersCount = Number(c) || 20; notify(); },
+    setBulkWorkersCount: function (c) {
+      var n = Math.round(Number(c));
+      state.bulkWorkersCount = isFinite(n) && n > 0 ? Math.min(n, 500) : 1;
+      notify();
+    },
     selectRequest: function (id) { state.selectedRequestId = id; notify(); },
     updateFilters: function (p) { state.filters = Object.assign({}, state.filters, p); notify(); },
     resetFilters: function () { state.filters = buildDefaultState().filters; notify(); },
@@ -703,7 +709,11 @@ window.FA = window.FA || {};
         pipelineByReq: {},
         qualityRating: null,
         certificate: d.certificate,
-        skillVideo: d.skillVideo
+        skillVideo: d.skillVideo,
+        workType: d.workType || "any",
+        studyTime: d.workType === "student" ? (d.studyTime || "morning") : "",
+        daysPerWeek: d.workType === "daily" ? (Number(d.daysPerWeek) || 0) : 0,
+        comfortNote: String(d.comfortNote || "").trim()
       };
       if (previewOnly) {
         /* the trial: show the matches, save nothing */
@@ -748,6 +758,10 @@ window.FA = window.FA || {};
         city: "",
         roleId: "prod_operator",
         experienceYears: 3,
+        workType: "factory",
+        studyTime: "morning",
+        daysPerWeek: "",
+        comfortNote: "",
         shiftId: "morning",
         availability: "immediate",
         availableNow: true,

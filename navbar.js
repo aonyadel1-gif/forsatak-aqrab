@@ -29,28 +29,15 @@ window.FA.icons = {
 
 window.FA.navGroups = function (isEn) {
   return {
-    /* The four things a visitor actually needs */
+    /* The four things a visitor actually needs, in the order they need them */
     primary: [
       { view: "landing", ar: "الرئيسية", en: "Home" },
-      { view: "factory", ar: "أنا صاحب مصنع", en: "I own a factory", icon: "briefcase" },
+      { view: "jobs", ar: "الوظائف", en: "Jobs" },
       { view: "worker", ar: "أنا عامل", en: "I want a job", icon: "userCheck" },
-      { view: "jobs", ar: "الوظائف", en: "Jobs" }
+      { view: "factory", ar: "أنا صاحب مصنع", en: "I own a factory", icon: "briefcase" }
     ],
-    /* Everything else, behind "More" */
-    sections: [
-      { view: "trust", ar: "الثقة والتحقق", en: "Trust & verification" },
-      { view: "numbers", ar: "أرقام المنصة", en: "Numbers" },
-      { view: "admin", ar: "لوحة الإدارة (عرض)", en: "Admin (mock-up)" },
-      { view: "about", ar: "عن المنصة بالتفصيل", en: "About the platform" },
-      { view: "governorates", ar: "الوظائف حسب المركز", en: "Jobs by markaz" },
-      { view: "idverify", ar: "توثيق الهوية بالبطاقة", en: "ID verification" },
-      { view: "training", ar: "التدريب والشهادات", en: "Training & certificates" },
-      { view: "accessibility", ar: "ذوو الهمم", en: "Accessibility" },
-      { view: "exchange", ar: "تبادل العمالة بين المصانع", en: "Labour exchange" },
-      { view: "startups", ar: "المشاريع الناشئة", en: "Startups" },
-      { view: "support", ar: "الدعم والمشكلات", en: "Support" },
-      { view: "bmc", ar: "نموذج العمل (BMC)", en: "Business model (BMC)" }
-    ]
+    /* Demo-only pages are reachable by /#demo alone: no menu, no footer link */
+    sections: []
   };
 };
 
@@ -61,20 +48,13 @@ window.FA.renderNavbar = function () {
   var root = document.getElementById("navbar-root");
   if (!root) return;
   var g = window.FA.navGroups(isEn);
-  var inSections = g.sections.some(function (s) { return s.view === state.view; });
 
   var primary = g.primary.map(function (n) {
     return '<button type="button" class="nav-tab ' + (state.view === n.view ? "active" : "") + '" data-nav="' + n.view + '">' +
       (n.icon ? window.FA.icons[n.icon] : "") + '<span>' + (isEn ? n.en : n.ar) + '</span></button>';
   }).join("");
 
-  var drawerSections = g.sections.map(function (n) {
-    return '<button type="button" class="drawer-link ' + (state.view === n.view ? "active" : "") + '" data-nav="' + n.view + '">' + (isEn ? n.en : n.ar) + '</button>';
-  }).join("");
-
-  var dropdown = g.sections.map(function (n) {
-    return '<button type="button" class="nav-drop-link ' + (state.view === n.view ? "active" : "") + '" data-nav="' + n.view + '">' + (isEn ? n.en : n.ar) + '</button>';
-  }).join("");
+  var drawerSections = "";
 
   root.innerHTML =
     '<div class="container navbar-inner">' +
@@ -82,13 +62,7 @@ window.FA.renderNavbar = function () {
         '<img class="brand-logo" src="logo.png" alt="' + t("brandName") + ' — Forsatak Aqrab" />' +
         '<img class="brand-logo-mark" src="logo-mark.png" alt="' + t("brandName") + '" />' +
       '</div>' +
-      '<nav class="nav-links" aria-label="Main navigation">' + primary +
-        '<div class="nav-drop" id="nav-drop">' +
-          '<button type="button" class="nav-tab nav-drop-btn ' + (inSections ? "active" : "") + '" id="nav-drop-btn" aria-expanded="false">' +
-            '<span>' + (isEn ? "More" : "المزيد") + '</span>' + window.FA.icons.chevron + '</button>' +
-          '<div class="nav-drop-panel" id="nav-drop-panel">' + dropdown + '</div>' +
-        '</div>' +
-      '</nav>' +
+      '<nav class="nav-links" aria-label="Main navigation">' + primary + '</nav>' +
       '<div class="nav-actions">' +
         '<button type="button" class="lang-toggle" data-action="toggle-lang" aria-label="Switch language">' + t("langBtn") + '</button>' +
         '<button type="button" class="btn btn-primary btn-sm nav-start-btn" data-action="scroll-start">' +
@@ -104,7 +78,6 @@ window.FA.renderNavbar = function () {
       g.primary.filter(function (n) { return n.view === "landing" || n.view === "jobs"; }).map(function (n) {
         return '<button type="button" class="drawer-link ' + (state.view === n.view ? "active" : "") + '" data-nav="' + n.view + '">' + (isEn ? n.en : n.ar) + '</button>';
       }).join("") +
-      '<div class="drawer-sep">' + (isEn ? "More" : "المزيد") + '</div>' +
       drawerSections +
     '</div>';
 };
@@ -124,8 +97,8 @@ window.FA.renderFooter = function () {
           '</div>' +
           '<p style="font-size:0.9rem;color:#94a3b8;max-width:340px;">' +
             (isEn
-              ? "A site that connects a factory owner with the worker who lives nearest to him: the factory posts what it needs, the worker registers once, and we rank the closest and most suitable."
-              : 'موقع بيوصّل صاحب المصنع بالعامل اللي ساكن قريب منه: المصنع ينشر طلبه، والعامل يسجّل ملفه مرة واحدة، وإحنا بنرشّح الأقرب والأنسب.') +
+              ? "A site that connects a factory owner in Sohag with the worker who lives nearest to him."
+              : 'موقع بيوصّل صاحب المصنع في سوهاج بالعامل اللي ساكن قريب منه.') +
           '</p>' +
         '</div>' +
         '<div>' +
@@ -134,19 +107,14 @@ window.FA.renderFooter = function () {
             '<li><button type="button" data-nav="factory">' + (isEn ? "I own a factory" : "أنا صاحب مصنع") + '</button></li>' +
             '<li><button type="button" data-nav="worker">' + (isEn ? "I want a job (free)" : "أنا عامل (مجاناً)") + '</button></li>' +
             '<li><button type="button" data-nav="jobs">' + (isEn ? "Open jobs" : "الوظائف المتاحة") + '</button></li>' +
-            '<li><button type="button" data-nav="support">' + (isEn ? "Help & support" : "المساعدة والدعم") + '</button></li>' +
           '</ul>' +
         '</div>' +
         '<div>' +
-          '<strong style="color:#fff;">' + (isEn ? "More sections" : "أقسام أخرى") + '</strong>' +
+          '<strong style="color:#fff;">' + (isEn ? "About the platform" : "عن المنصة") + '</strong>' +
           '<ul class="footer-links">' +
+            '<li><button type="button" data-nav="pricing">' + (isEn ? "Prices & plans" : "الأسعار والباقات") + '</button></li>' +
             '<li><button type="button" data-nav="trust">' + (isEn ? "Trust & verification" : "الثقة والتحقق") + '</button></li>' +
-            '<li><button type="button" data-nav="about">' + (isEn ? "About the platform" : "عن المنصة") + '</button></li>' +
-            '<li><button type="button" data-nav="governorates">' + (isEn ? "Jobs by markaz" : "الوظائف حسب المركز") + '</button></li>' +
-            '<li><button type="button" data-nav="idverify">' + (isEn ? "ID verification" : "توثيق الهوية") + '</button></li>' +
-            '<li><button type="button" data-nav="training">' + (isEn ? "Training" : "التدريب") + '</button></li>' +
-            '<li><button type="button" data-nav="exchange">' + (isEn ? "Labour exchange" : "تبادل العمالة") + '</button></li>' +
-            '<li><button type="button" data-nav="bmc">' + (isEn ? "Business model" : "نموذج العمل") + '</button></li>' +
+            '<li><button type="button" data-nav="support">' + (isEn ? "Help & support" : "المساعدة والدعم") + '</button></li>' +
           '</ul>' +
         '</div>' +
         '<div>' +

@@ -44,7 +44,21 @@ window.FA.data = {
     { id: "forklift", ar: "سائق كلارك / مخازن", en: "Forklift & Warehouse Operator" },
     { id: "maintenance", ar: "فني صيانة ميكانيكية وكهربائية", en: "Mechanical & Electrical Technician" },
     { id: "qc_tech", ar: "فني مراقبة جودة", en: "Quality Control Technician" },
-    { id: "welder", ar: "فني لحام وخراطة معادن", en: "Welder & CNC Lathe Technician" }
+    { id: "welder", ar: "فني لحام وخراطة معادن", en: "Welder & CNC Lathe Technician" },
+    /* work outside the factory too: a shop, a restaurant, a clinic, a day's labour */
+    { id: "shop_sales", ar: "بائع في محل", en: "Shop Sales Assistant" },
+    { id: "restaurant", ar: "عامل مطعم أو كافيه", en: "Restaurant / Café Worker" },
+    { id: "clinic_asst", ar: "مساعد في عيادة أو صيدلية", en: "Clinic / Pharmacy Assistant" },
+    { id: "driver", ar: "سواق توصيل", en: "Delivery Driver" },
+    { id: "warehouse_keeper", ar: "أمين مخزن", en: "Storekeeper" },
+    { id: "cleaner", ar: "عامل نظافة", en: "Cleaner" },
+    { id: "security_guard", ar: "أمن وبواب", en: "Security Guard" },
+    { id: "tailor", ar: "خياط", en: "Tailor" },
+    { id: "carpenter", ar: "نجار", en: "Carpenter" },
+    { id: "plumber", ar: "سباك", en: "Plumber" },
+    { id: "house_electrician", ar: "كهربائي", en: "Electrician" },
+    { id: "farm_worker", ar: "عامل زراعة", en: "Farm Worker" },
+    { id: "loader", ar: "عامل تحميل وتنزيل", en: "Loader / Porter" }
   ],
 
   shifts: [

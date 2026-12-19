@@ -38,7 +38,7 @@ window.FA.renderLandingView = function () {
           '<button type="button" class="btn btn-outline-light" data-nav="governorates">' + icons.pin + (isEn ? "Jobs by markaz" : "الوظائف حسب المركز") + '</button>' +
         '</div>' +
         '<span class="hero-pill"><span class="pulse-dot"></span>' +
-          (isEn ? "Sohag first · factories and workers in the same governorate · free for workers" : "سوهاج الأول • مصانع وعمال في نفس المحافظة • مجاني للعمال") +
+          (isEn ? "Sohag first · free for workers" : "سوهاج الأول • مجاني للعمال") +
         '</span>' +
         '<h1 class="hero-title hero-title-plain">' +
           (isEn ? 'Your factory needs workers? Or a job <span class="hl">near home</span>?'
@@ -46,8 +46,8 @@ window.FA.renderLandingView = function () {
         '</h1>' +
         '<p class="hero-lead hero-lead-plain">' +
           (isEn
-            ? "The factory writes what it needs, the worker registers once, and we rank the nearest and the most suitable by trade and distance."
-            : 'المصنع يكتب محتاج إيه، والعامل يسجّل ملفه مرة واحدة، وإحنا نرشّح الأقرب والأنسب حسب الصنعة والمسافة.') +
+            ? "The factory writes what it needs. The worker registers once. We rank the nearest and the most suitable."
+            : 'المصنع يكتب طلبه، والعامل يسجّل مرة واحدة، وإحنا نرشّح الأقرب والأنسب.') +
         '</p>' +
         '<div class="hero-stats hero-stats-plain">' +
           '<div class="hero-stat"><strong data-count="' + nums.jobs + '">' + nums.jobs + '</strong><span>' + (isEn ? "open jobs" : "وظيفة متاحة") + '</span></div>' +
@@ -67,7 +67,7 @@ window.FA.renderLandingView = function () {
                 '<span class="role-icon">' + icons.factory + '</span>' +
                 '<div>' +
                   '<h3>' + (isEn ? "I own a factory" : "أنا صاحب مصنع") + '</h3>' +
-                  '<p>' + (isEn ? "Post a hiring request and see the nearest suitable workers." : "انشر طلب العمالة، وشوف أقرب العمال المناسبين ليك.") + '</p>' +
+                  '<p>' + (isEn ? "Post a request, see the nearest suitable workers." : "انشر طلبك، وشوف أقرب العمال المناسبين.") + '</p>' +
                 '</div>' +
               '</div>' +
               '<ul class="step-chips">' +
@@ -88,8 +88,8 @@ window.FA.renderLandingView = function () {
               '<div class="role-head">' +
                 '<span class="role-icon">' + icons.userCheck + '</span>' +
                 '<div>' +
-                  '<h3>' + (isEn ? "I am looking for a job" : "أنا عامل بدوّر على شغل") + '</h3>' +
-                  '<p>' + (isEn ? "Register free, and get jobs near your home on your phone." : "سجّل ملفك مجاناً، ووصلك شغل قريب من بيتك على الموبايل.") + '</p>' +
+                  '<h3>' + (isEn ? "I want work" : "عايز شغل") + '</h3>' +
+                  '<p>' + (isEn ? "Factory, shop, restaurant, clinic or daily work — register free." : "مصنع، محل، مطعم، عيادة، أو يومية — سجّل مجاناً.") + '</p>' +
                 '</div>' +
               '</div>' +
               '<ul class="step-chips step-chips-4">' +
@@ -113,11 +113,6 @@ window.FA.renderLandingView = function () {
               (isEn ? "Try as a worker — no sign-up" : "جرّب كعامل من غير تسجيل") + '</button>' +
             '<span class="muted-sm">' + (isEn ? "Sample data, nothing saved" : "بيانات أمثلة، ومفيش حاجة بتتحفظ") + '</span>' +
           '</div>' +
-          '<p class="start-here-foot">' +
-            (isEn
-              ? "No account and no password needed to look around: factory owner → the green button, looking for work → the orange one."
-              : 'مش محتاج حساب ولا كلمة سر عشان تتفرّج: صاحب مصنع → الزر الأخضر، بتدوّر على شغل → الزر البرتقالي.') +
-          '</p>' +
         '</div>' +
       '</div>' +
     '</section>';
@@ -132,8 +127,8 @@ window.FA.renderLandingView = function () {
             '<span class="section-eyebrow">' + (isEn ? "For workers" : "للعامل") + '</span>' +
             '<h2 class="section-title">' + (isEn ? "Jobs open right now" : "شغل متاح دلوقتي") + '</h2>' +
             '<p class="section-subtitle">' + (isEn
-              ? "Every post shows the pay, the shift and the area before you apply."
-              : 'كل إعلان مكتوب فيه الأجر والوردية والمنطقة قبل ما تقدّم.') + '</p>' +
+              ? "Pay, shift and area are written on every post."
+              : 'الأجر والوردية والمنطقة مكتوبين على كل إعلان.') + '</p>' +
           '</div>' +
           '<button type="button" class="btn btn-outline btn-sm" data-nav="jobs">' + (isEn ? "All jobs" : "كل الوظائف") + '</button>' +
         '</div>' +
@@ -334,69 +329,7 @@ window.FA.renderAboutView = function () {
     '</section>';
 
   /* ---------------- pricing (moved here from the home page) ---------------- */
-  var bulkCount = state.bulkWorkersCount;
-  var unitRate = bulkCount >= 50 ? 150 : bulkCount >= 30 ? 170 : 190;
-  var bulkTotal = (bulkCount * unitRate).toLocaleString("en-US");
-
-  var pricingHtml =
-    '<section id="pricing-section" class="section">' +
-      '<div class="container">' +
-        '<div class="section-header">' +
-          '<span class="section-eyebrow">' + (isEn ? "Cost" : "التكلفة") + '</span>' +
-          '<h2 class="section-title">' + (isEn ? "Simple and clear: the worker pays nothing" : "بسيطة وواضحة: العامل مش بيدفع حاجة") + '</h2>' +
-          '<p class="section-subtitle">' + (isEn
-            ? "Registering, applying and getting hired are free for the worker. Only the factory pays, and only for what it needs."
-            : 'التسجيل والتقديم والتعيين مجانيين للعامل. المصنع بس هو اللي بيدفع، وعلى قد احتياجه.') + '</p>' +
-        '</div>' +
-        '<div class="free-workers-callout">' +
-          '<div>' +
-            '<strong style="font-size:1.05rem;color:var(--emerald-700);display:block;">' +
-              (isEn ? "Worker: 0 EGP — always" : "للعامل: صفر جنيه — دايماً") + '</strong>' +
-            '<span style="font-size:0.9rem;color:var(--navy-800);">' +
-              (isEn ? "No registration fee, no commission on your salary, no broker in the middle." : "مفيش رسوم تسجيل، ولا عمولة على المرتب، ولا سمسار في النص.") + '</span>' +
-          '</div>' +
-          '<button type="button" class="btn btn-navy btn-sm" data-nav="worker">' + (isEn ? "Register as a worker" : "سجّل كعامل") + '</button>' +
-        '</div>' +
-        '<h3 class="sub-head">' + (isEn ? "For the factory: pick the package that fits you" : "للمصنع: اختار الباقة اللي على قدّك") + '</h3>' +
-        '<div class="grid-4">' +
-          data.pricingPlans.map(function (plan) {
-            var features = isEn ? plan.featuresEn : plan.featuresAr;
-            var priceText = plan.isBulk ? bulkTotal : plan.priceEgp;
-            var periodText = plan.isBulk
-              ? (isEn ? "EGP / " + bulkCount + " workers" : "ج.م / باقة " + bulkCount + " عاملاً")
-              : (isEn ? plan.periodEn : plan.periodAr);
-            return (
-              '<div class="pricing-card ' + (plan.featured ? "featured" : "") + '">' +
-                '<div>' +
-                  '<span class="badge ' + (plan.featured ? "badge-teal" : "badge-navy") + '">' + (isEn ? plan.badgeEn : plan.badgeAr) + '</span>' +
-                  '<h3 style="margin:12px 0 6px;font-size:1.12rem;">' + (isEn ? plan.enTitle : plan.arTitle) + '</h3>' +
-                  '<p style="margin:0;font-size:0.86rem;color:var(--text-secondary);">' + (isEn ? plan.enDesc : plan.arDesc) + '</p>' +
-                  '<div class="pricing-price">' + priceText + ' <span>' + periodText + '</span></div>' +
-                  (plan.isBulk
-                    ? '<div class="bulk-calculator">' +
-                        '<label for="bulk-slider" style="font-size:0.78rem;font-weight:700;display:flex;justify-content:space-between;">' +
-                          '<span>' + (isEn ? "Select workers count:" : "حدد عدد العمال:") + '</span>' +
-                          '<span>' + bulkCount + ' ' + (isEn ? "workers" : "عامل") + '</span>' +
-                        '</label>' +
-                        '<input id="bulk-slider" type="range" min="10" max="80" step="5" value="' + bulkCount + '" />' +
-                      '</div>'
-                    : '') +
-                  '<ul class="pricing-list">' +
-                    features.map(function (f) {
-                      return '<li><span style="color:var(--emerald-600);margin-top:2px;">' + window.FA.icons.check + '</span><span>' + f + '</span></li>';
-                    }).join('') +
-                  '</ul>' +
-                '</div>' +
-                '<button type="button" class="btn ' + (plan.featured ? "btn-primary" : "btn-outline") + '" data-action="select-plan" data-plan-id="' + plan.id + '">' +
-                  (isEn ? "Start with this plan" : "ابدأ بالباقة دي") +
-                '</button>' +
-              '</div>'
-            );
-          }).join("") +
-        '</div>' +
-      '</div>' +
-    '</section>';
-
+  var pricingHtml = window.FA.pricingSection(isEn);
   var verifyHtml =
     '<section class="section section-muted" id="verify-section">' +
       '<div class="container">' +
@@ -447,4 +380,91 @@ window.FA.renderAboutView = function () {
 
   return intro + problemSolutionHtml + valuePropsHtml + segmentsHtml + howItWorksHtml +
     pricingHtml + verifyHtml + faqHtml;
+};
+
+/* ==========================================================================
+   Prices & plans — one section, used on its own page and inside "about".
+   ========================================================================== */
+window.FA.pricingSection = function (isEn) {
+  var state = window.FA.store.getState();
+  var data = window.FA.data;
+  var bulkCount = Math.max(1, Math.min(500, Number(state.bulkWorkersCount) || 1));
+  var unitRate = bulkCount >= 50 ? 150 : bulkCount >= 30 ? 170 : 190;
+  var bulkTotal = (bulkCount * unitRate).toLocaleString("en-US");
+
+  return '<section id="pricing-section" class="section">' +
+      '<div class="container">' +
+        '<div class="section-header">' +
+          '<span class="section-eyebrow">' + (isEn ? "Cost" : "التكلفة") + '</span>' +
+          '<h2 class="section-title">' + (isEn ? "Simple and clear: the worker pays nothing" : "بسيطة وواضحة: العامل مش بيدفع حاجة") + '</h2>' +
+          '<p class="section-subtitle">' + (isEn
+            ? "Registering, applying and getting hired are free for the worker. Only the factory pays, and only for what it needs."
+            : 'التسجيل والتقديم والتعيين مجانيين للعامل. المصنع بس هو اللي بيدفع، وعلى قد احتياجه.') + '</p>' +
+        '</div>' +
+        '<div class="free-workers-callout">' +
+          '<div>' +
+            '<strong style="font-size:1.05rem;color:var(--emerald-700);display:block;">' +
+              (isEn ? "Worker: 0 EGP — always" : "للعامل: صفر جنيه — دايماً") + '</strong>' +
+            '<span style="font-size:0.9rem;color:var(--navy-800);">' +
+              (isEn ? "No registration fee, no commission on your salary, no broker in the middle." : "مفيش رسوم تسجيل، ولا عمولة على المرتب، ولا سمسار في النص.") + '</span>' +
+          '</div>' +
+          '<button type="button" class="btn btn-navy btn-sm" data-nav="worker">' + (isEn ? "Register as a worker" : "سجّل كعامل") + '</button>' +
+        '</div>' +
+        '<h3 class="sub-head">' + (isEn ? "For the factory: pick the package that fits you" : "للمصنع: اختار الباقة اللي على قدّك") + '</h3>' +
+        '<div class="grid-4">' +
+          data.pricingPlans.map(function (plan) {
+            var features = isEn ? plan.featuresEn : plan.featuresAr;
+            var priceText = plan.isBulk ? bulkTotal : plan.priceEgp;
+            var periodText = plan.isBulk
+              ? (isEn ? "EGP / " + bulkCount + " workers" : "ج.م / باقة " + bulkCount + " عاملاً")
+              : (isEn ? plan.periodEn : plan.periodAr);
+            return (
+              '<div class="pricing-card ' + (plan.featured ? "featured" : "") + '">' +
+                '<div>' +
+                  '<span class="badge ' + (plan.featured ? "badge-teal" : "badge-navy") + '">' + (isEn ? plan.badgeEn : plan.badgeAr) + '</span>' +
+                  '<h3 style="margin:12px 0 6px;font-size:1.12rem;">' + (isEn ? plan.enTitle : plan.arTitle) + '</h3>' +
+                  '<p style="margin:0;font-size:0.86rem;color:var(--text-secondary);">' + (isEn ? plan.enDesc : plan.arDesc) + '</p>' +
+                  '<div class="pricing-price">' + priceText + ' <span>' + periodText + '</span></div>' +
+                  (plan.isBulk
+                    ? '<div class="bulk-calculator">' +
+                        '<label for="bulk-count" style="font-size:0.8rem;font-weight:700;display:block;margin-bottom:6px;">' +
+                          (isEn ? "How many workers?" : "عايز كام عامل؟") + '</label>' +
+                        '<div class="bulk-count-row">' +
+                          '<input id="bulk-count" type="number" class="form-control" inputmode="numeric" min="1" max="500" step="1" value="' + bulkCount + '" />' +
+                          '<span class="bulk-count-unit">' + (isEn ? "workers" : "عامل") + '</span>' +
+                        '</div>' +
+                        '<span class="form-hint">' + unitRate + (isEn ? " EGP per worker at this count." : " ج.م للعامل في العدد ده.") + '</span>' +
+                      '</div>'
+                    : '') +
+                  '<ul class="pricing-list">' +
+                    features.map(function (f) {
+                      return '<li><span style="color:var(--emerald-600);margin-top:2px;">' + window.FA.icons.check + '</span><span>' + f + '</span></li>';
+                    }).join('') +
+                  '</ul>' +
+                '</div>' +
+                '<button type="button" class="btn ' + (plan.featured ? "btn-primary" : "btn-outline") + '" data-action="select-plan" data-plan-id="' + plan.id + '">' +
+                  (isEn ? "Start with this plan" : "ابدأ بالباقة دي") +
+                '</button>' +
+              '</div>'
+            );
+          }).join("") +
+        '</div>' +
+      '</div>' +
+    '</section>';
+};
+
+window.FA.renderPricingView = function () {
+  var state = window.FA.store.getState();
+  var isEn = state.lang === "en";
+  return '<section class="section-sm">' +
+    '<div class="container container-narrow">' +
+      '<div class="page-head">' +
+        '<span class="section-eyebrow">' + (isEn ? "Prices" : "الأسعار") + '</span>' +
+        '<h1 class="page-title">' + (isEn ? "Prices & plans" : "الأسعار والباقات") + '</h1>' +
+        '<p class="page-sub">' + (isEn
+          ? "The worker pays nothing. The factory pays for what it needs, and picks the count itself."
+          : 'العامل مش بيدفع حاجة. المصنع بيدفع على قد احتياجه، وهو اللي بيحدد العدد.') + '</p>' +
+      '</div>' +
+    '</div>' +
+  '</section>' + window.FA.pricingSection(isEn);
 };

@@ -202,8 +202,8 @@ function pageShell(isEn, inner) {
     '<div class="page-head">' +
       '<h1 class="page-title">' + (isEn ? "Jobs open right now" : "شغل متاح دلوقتي") + '</h1>' +
       '<p class="page-sub">' + (isEn
-        ? "Every post shows the pay, the shift, the area and the interview address before you apply. Applying is free and takes no commission from your salary."
-        : "كل إعلان مكتوب فيه الأجر والوردية والمنطقة وعنوان المقابلة قبل ما تقدّم. التقديم مجاني ومفيش أي عمولة على المرتب.") + '</p>' +
+        ? "Pay, shift, area and interview address on every post. Applying is free."
+        : "الأجر والوردية والمنطقة وعنوان المقابلة مكتوبين على كل إعلان. والتقديم مجاني.") + '</p>' +
       '<ol class="inline-steps">' +
         steps.map(function (st, i) {
           return '<li><span class="mini-num">' + (i + 1) + '</span><span>' + st + '</span></li>';
