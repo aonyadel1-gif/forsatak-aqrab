@@ -92,6 +92,7 @@ window.FA = window.FA || {};
       workerOnboarding: { step: 1, errors: [], draft: emptyWorkerDraft(), submittedWorkerId: null, certificate: null },
       lastOtp: "",
       adminOpen: false,
+      demoError: "",
       /* post-placement follow-up */
       placements: window.FA.follow.seedPlacements(),
       activeWorkerId: "W-206",
@@ -785,6 +786,10 @@ window.FA = window.FA || {};
     },
     setAdminOpen: function (open) {
       state.adminOpen = !!open;
+      notify();
+    },
+    setDemoError: function (msg) {
+      state.demoError = String(msg || "");
       notify();
     },
     resetWorkerOnboarding: function () {

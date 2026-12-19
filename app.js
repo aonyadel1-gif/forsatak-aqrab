@@ -79,9 +79,9 @@ window.FA = window.FA || {};
 
   function renderViews() {
     var state = store.getState();
-    /* The demo screens stay shut unless /#demo was opened in this session. */
+    /* The demo screens stay shut behind the code: a direct link lands on the gate. */
     if ((state.view === "numbers" || state.view === "admin") && !window.FA.demoAccess()) {
-      store.setView("landing");
+      store.setView("demo");
       return;
     }
     var freshView = state.view !== lastView;
@@ -384,6 +384,13 @@ window.FA = window.FA || {};
     if (t.closest('[data-action="exit-worker-trial"]')) {
       store.exitWorkerTrial();
       store.setView("landing");
+      return;
+    }
+
+    if (t.closest('[data-action="demo-lock"]')) {
+      window.FA.lockDemo();
+      store.setView("demo");
+      toast(isEn() ? "Locked." : "اتقفل.");
       return;
     }
 
@@ -909,6 +916,23 @@ window.FA = window.FA || {};
       return;
     }
 
+    if (form.id === "demo-gate") {
+      var res = window.FA.checkDemoCode(new FormData(form).get("code"));
+      if (res.ok) {
+        store.setDemoError("");
+        store.setView("demo");
+        return;
+      }
+      if (res.waitMs) {
+        store.setDemoError(isEn() ? "Wait " + Math.ceil(res.waitMs / 1000) + "s and try again." : "استنى " + Math.ceil(res.waitMs / 1000) + " ثانية وجرب تاني.");
+        setTimeout(function () { store.setDemoError(""); }, res.waitMs + 300);
+      } else {
+        store.setDemoError(isEn() ? "Wrong code. Try again." : "الكود غلط. جرب تاني.");
+      }
+      store.setView("demo");
+      return;
+    }
+
     if (form.id === "admin-gate") {
       var acode = String(new FormData(form).get("code") || "").trim();
       if (acode === "2026") {
@@ -958,15 +982,13 @@ window.FA = window.FA || {};
     store.startWorkerTrial();
     store.setView("worker");
   } else if (hashView === "demo") {
-    /* the owner/demo area: opens the two demo screens for this session only */
-    window.FA.openDemo();
+    /* the owner/demo area: the code screen, then the two screens */
     store.setView("demo");
   } else {
     store.setView(hashView && HASH_VIEWS.indexOf(hashView) > -1 ? hashView : "landing");
   }
   window.addEventListener("hashchange", function () {
     var v = (location.hash || "").replace(/^#/, "");
-    if (v === "demo") window.FA.openDemo();
     if (v && HASH_VIEWS.indexOf(v) > -1) store.setView(v);
   });
 

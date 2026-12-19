@@ -13,17 +13,88 @@ window.FA.demoNote = function (isEn, text, variant) {
   '</div>';
 };
 
-/* ---------------- the owner / demo area, reachable only by /#demo ---------------- */
-window.FA.demoAccess = function () {
-  try { return sessionStorage.getItem("fa-demo") === "1"; } catch (e) { return false; }
+/* ---------------- the owner / demo area: one code, then two screens ----------------
+   THE DEMO CODE LIVES HERE AND NOWHERE ELSE.
+   To change it later, edit this one line. Nothing else in the build holds the code.
+   --------------------------------------------------------------------------------- */
+var DEMO_CODE = "2026";
+var DEMO_MAX_TRIES = 5;
+var DEMO_LOCK_MS = 15000;
+
+function ss(key, val) {
+  try {
+    if (val === undefined) return sessionStorage.getItem(key);
+    sessionStorage.setItem(key, val);
+  } catch (e) {}
+  return null;
+}
+
+window.FA.demoAccess = function () { return ss("fa-demo") === "1"; };
+
+window.FA.demoGateState = function () {
+  var until = Number(ss("fa-demo-lock") || 0);
+  return {
+    tries: Number(ss("fa-demo-tries") || 0),
+    lockedUntil: until,
+    waitMs: Math.max(0, until - Date.now())
+  };
 };
-window.FA.openDemo = function () {
-  try { sessionStorage.setItem("fa-demo", "1"); } catch (e) {}
+
+/* the code is checked here so the view and the click handler agree */
+window.FA.checkDemoCode = function (code) {
+  var st = window.FA.demoGateState();
+  if (st.waitMs > 0) return { ok: false, waitMs: st.waitMs };
+  if (String(code || "").trim() === DEMO_CODE) {
+    ss("fa-demo", "1");
+    try { sessionStorage.removeItem("fa-demo-tries"); sessionStorage.removeItem("fa-demo-lock"); } catch (e) {}
+    return { ok: true };
+  }
+  var tries = st.tries + 1;
+  if (tries >= DEMO_MAX_TRIES) {
+    ss("fa-demo-tries", "0");
+    ss("fa-demo-lock", String(Date.now() + DEMO_LOCK_MS));
+    return { ok: false, locked: true, waitMs: DEMO_LOCK_MS };
+  }
+  ss("fa-demo-tries", String(tries));
+  return { ok: false, wrong: true, left: DEMO_MAX_TRIES - tries };
+};
+
+window.FA.lockDemo = function () {
+  try {
+    sessionStorage.removeItem("fa-demo");
+    sessionStorage.removeItem("fa-demo-tries");
+    sessionStorage.removeItem("fa-demo-lock");
+  } catch (e) {}
+};
+
+/* the gate: one field, nothing about what is behind it */
+window.FA.renderDemoGate = function () {
+  var state = window.FA.store.getState();
+  var isEn = state.lang === "en";
+  var wait = window.FA.demoGateState().waitMs;
+  var err = state.demoError || "";
+
+  return '<section class="section-sm demo-gate-wrap">' +
+    '<div class="container">' +
+      '<form id="demo-gate" class="card demo-gate" autocomplete="off">' +
+        '<span class="demo-gate-icon">' + (window.FA.icons.shield || "") + '</span>' +
+        '<label class="form-label" for="demo-code">' + (isEn ? "Access code" : "كود الدخول") + '</label>' +
+        '<input class="form-control ltr-input" id="demo-code" name="code" inputmode="numeric" autocomplete="off" ' +
+          (wait > 0 ? "disabled " : "") + 'placeholder="••••" />' +
+        '<button type="submit" class="btn btn-primary btn-block" style="margin-top:12px;"' + (wait > 0 ? " disabled" : "") + '>' +
+          (isEn ? "Open" : "دخول") + '</button>' +
+        (err ? '<p class="demo-gate-err">' + err + '</p>' : "") +
+        (wait > 0 ? '<p class="demo-gate-err">' + (isEn ? "Wait " : "استنى ") + Math.ceil(wait / 1000) + (isEn ? "s and try again." : ' ثانية وجرب تاني.') + '</p>' : "") +
+      '</form>' +
+    '</div>' +
+  '</section>';
 };
 
 window.FA.renderDemoView = function () {
   var state = window.FA.store.getState();
   var isEn = state.lang === "en";
+
+  if (!window.FA.demoAccess()) return window.FA.renderDemoGate();
 
   function door(view, icon, title, text, btn) {
     return '<div class="card demo-door" data-spot>' +
@@ -58,9 +129,12 @@ window.FA.renderDemoView = function () {
                : 'كل اللي سجلوا، ورا كود 2026. شاشة عرض بس: مفيش حاجة بتتغير.',
           isEn ? "Open the admin view" : "افتح لوحة الإدارة") +
       '</div>' +
-      '<p class="muted-sm" style="margin-top:18px;">' + (isEn
-        ? "Close the tab and both screens are out of reach again."
-        : 'اقفل التاب، والشاشتين يرجعوا مقفولين تاني.') + '</p>' +
+      '<div class="demo-lock-row">' +
+        '<button type="button" class="btn btn-outline btn-sm" data-action="demo-lock">' + (isEn ? "Lock" : "اقفل") + '</button>' +
+        '<span class="muted-sm">' + (isEn
+          ? "Locks both screens again for this tab."
+          : 'بيقفل الشاشتين تاني في التاب ده.') + '</span>' +
+      '</div>' +
     '</div>' +
   '</section>';
 };
