@@ -343,14 +343,14 @@ window.FA.fu = (function () {
       (st.flag
         ? '<div class="alert alert-warn" style="margin:0;">' + (isEn
             ? "Repeated reporting pattern: this factory filed " + st.filed + " reports, and " + st.filedDismissed + " of them were closed with no fault. The operations team follows up on the pattern itself."
-            : "نمط بلاغات متكررة: المنشأة قدّم " + st.filed + " بلاغات، منهم " + st.filedDismissed + " اتقفلوا من غير مخالفة على الموظف. فريق التشغيل بيتابع النمط نفسه، مش البلاغ لوحده.") + '</div>'
+            : "نمط بلاغات متكررة: المنشأة قدّمت " + st.filed + " بلاغات، منهم " + st.filedDismissed + " اتقفلوا من غير مخالفة على الموظف. فريق التشغيل بيتابع النمط نفسه، مش البلاغ لوحده.") + '</div>'
         : '<p class="muted-sm" style="margin:0;">' + (isEn
             ? "A plant that keeps filing reports that go nowhere shows it here, the same way a worker who keeps getting reported shows it."
             : "المنشأة اللي بيكرر بلاغات مبتوصلش لحاجة بيظهر هنا، بنفس الطريقة اللي الموظف اللي بيتكرر عليه البلاغ بيظهر بيها.") + '</p>') +
       '<div class="fu-rep-foot"><span class="badge ' + lvl.cls + '">' + (isEn ? lvl.en : lvl.ar) + '</span>' +
         '<span class="muted-sm">' + (isEn
           ? "Built from the workers' ratings, upheld complaints, and reports the factory filed that were closed."
-          : "محسوب من تقييم العمال، والشكاوى اللي اتأكدت، والبلاغات اللي المنشأة قدّمها واتقفلت.") + '</span></div>' +
+          : "محسوب من تقييم الموظفين، والشكاوى اللي اتأكدت، والبلاغات اللي المنشأة قدّمها واتقفلت.") + '</span></div>' +
     '</div>';
   }
 
