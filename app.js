@@ -80,7 +80,7 @@ window.FA = window.FA || {};
   function renderViews() {
     var state = store.getState();
     /* The demo screens stay shut behind the code: a direct link lands on the gate. */
-    if ((state.view === "numbers" || state.view === "admin") && !window.FA.demoAccess()) {
+    if ((state.view === "numbers" || state.view === "admin" || state.view === "facility") && !window.FA.demoAccess()) {
       store.setView("demo");
       return;
     }
@@ -108,6 +108,8 @@ window.FA = window.FA || {};
       case "problem": main.innerHTML = window.FA.renderProblemView(); break;
       case "pricing": main.innerHTML = window.FA.renderPricingView(); break;
       case "admin": main.innerHTML = window.FA.renderAdminView(); break;
+      case "facility": main.innerHTML = window.FA.renderFacilityView(); break;
+      case "trial-facility": main.innerHTML = window.FA.renderFacilityTrial(); break;
       case "bmc": main.innerHTML = window.FA.renderBmcSection(true); break;
       case "factory": main.innerHTML = window.FA.renderFactoryPortal(); break;
       case "worker": main.innerHTML = window.FA.renderWorkerFlow(); break;
@@ -355,6 +357,16 @@ window.FA = window.FA || {};
         var errs = store.getState().workerOnboarding.errors || [];
         toast(isEn() ? "Complete the required fields (" + errs.length + " missing)." : "أكمل الحقول الإلزامية (" + errs.length + " حقل ناقص).");
       }
+      return;
+    }
+
+    if (t.closest('[data-action="facility-trial-run"]')) {
+      if (window.FA.facilityTrial) window.FA.facilityTrial.run();
+      return;
+    }
+
+    if (t.closest('[data-action="facility-trial-reset"]')) {
+      if (window.FA.facilityTrial) window.FA.facilityTrial.reset();
       return;
     }
 
@@ -1006,7 +1018,7 @@ window.FA = window.FA || {};
 
   /* Deep links: #trust, #worker, #jobs … open that view straight away, so a
      link can be sent to someone instead of telling them where to click. */
-  var HASH_VIEWS = ["landing", "about", "trust", "bmc", "factory", "worker", "jobs", "numbers", "admin", "demo", "pricing", "problem",
+  var HASH_VIEWS = ["landing", "about", "trust", "bmc", "factory", "worker", "jobs", "numbers", "admin", "demo", "pricing", "problem", "facility", "trial-facility",
     "governorates", "idverify", "training", "support", "accessibility", "exchange", "startups"];
   var hashView = (location.hash || "").replace(/^#/, "");
   /* A cold visit starts on the home page: the last view is not carried over,
