@@ -16,52 +16,11 @@ window.FA.renderWorkerFlow = function () {
   var d = wo.draft;
   var errs = wo.errors || [];
 
-  var ocr = d.idOcr || { status: "idle" };
-
-  /* The reading is a helper, not the way in. The worker uploads the two photos
-     and types the number; the small link below only saves him typing when he
-     wants it, and nothing on this page waits for it. */
-  function ocrAssist() {
-    var nidOk = /^[23][0-9]{13}$/.test(String(d.nationalId || "").replace(/\D/g, ""));
-    if (ocr.status === "reading") {
-      var stageTxt = ocr.stage === "load"
-        ? (isEn ? "Loading the reader…" : "بنحمّل القارئ…")
-        : (isEn ? "Reading the photo… " : "بنقرا الصورة… ");
-      return '<div class="ocr-box reading"><span class="ocr-spin"></span><span>' + stageTxt +
-        '<strong id="ocr-progress">' + (ocr.stage === "load" ? "" : (ocr.progress || 0) + "%") + '</strong></span></div>';
-    }
-    if (ocr.status === "done") {
-      var read = [];
-      if (d.nationalId) read.push(isEn ? "ID number" : "الرقم القومي");
-      if (d.nameAr) read.push(isEn ? "name" : "الاسم");
-      return '<div class="ocr-box ok"><strong>' + (read.length
-          ? (isEn ? "Read from the photo: " : "اتقرأ من الصورة: ") + read.join(" • ")
-          : (isEn ? "Nothing clear in this photo" : "مفيش حاجة واضحة في الصورة")) + '</strong>' +
-        '<span class="ocr-note">' + (isEn ? "A reading can be wrong — check what it filled above." : "القراية ممكن تغلط — راجع اللي اتكتب فوق.") + '</span>' +
-        '<button type="button" class="btn btn-ghost btn-sm" data-action="read-id-card">' + (isEn ? "Read it again" : "اقراها تاني") + '</button></div>';
-    }
-    if (!nidOk && (ocr.status === "empty" || ocr.status === "timeout" || ocr.status === "error")) {
-      return '<div class="ocr-box warn"><strong>' + (isEn ? "The photo was not clear enough to read." : "الصورة مش واضحة كفاية للقراية.") + '</strong>' +
-        '<span class="ocr-note">' + (isEn ? "No matter — the number you type above is the one that counts." : "مش مشكلة — الرقم اللي كتبته فوق هو المعتمد.") + '</span>' +
-        '<button type="button" class="btn btn-ghost btn-sm" data-action="read-id-card">' + (isEn ? "Try the photo again" : "جرّب الصورة تاني") + '</button></div>';
-    }
-    if (!d.idFront || !d.idBack || nidOk) return "";
-    return '<div style="margin-top:8px;display:flex;flex-direction:column;gap:4px;">' +
-      '<button type="button" class="link-btn" data-action="read-id-card" style="align-self:flex-start;">' +
-        (isEn ? "Do not want to type the number? Read it from the photo" : "مش عايز تكتب الرقم؟ اقراه من الصورة") +
-      '</button>' +
-      '<span class="form-hint">' + (isEn ? "Optional. It fills the number and the name for you, and you can correct both." : "اختياري. بيملا الرقم والاسم لوحده، وتقدر تعدلهم.") + '</span>' +
-    '</div>';
-  }
-
   function idNumberBlock() {
-    var fromPhoto = !!(d.nationalId && ocr.status === "done");
     return fg(isEn ? "National ID number" : "الرقم القومي", true,
       '<input id="w-nid" type="text" inputmode="numeric" maxlength="14" class="form-control ltr-input" data-worker-field="nationalId" value="' + esc(d.nationalId || "") + '" placeholder="14 رقم" />',
       "nationalId",
-      (fromPhoto
-        ? (isEn ? "Read from the photo — check it, and type over it if a digit is wrong." : "اتقرأ من الصورة — راجعه، واكتب فوقه لو فيه رقم غلط.")
-        : (isEn ? "The 14 digits printed on the card — type them here." : "الـ14 رقم اللي على البطاقة — اكتبهم هنا.")));
+      (isEn ? "The 14 digits printed on the card — type them here." : "الـ14 رقم اللي على البطاقة — اكتبهم هنا."));
   }
 
   function esc(x) {
@@ -121,10 +80,10 @@ window.FA.renderWorkerFlow = function () {
 
     var rows = [
       {
-        label: isEn ? "Mobile number confirmed" : "رقم الموبايل اتأكد بالكود",
-        done: !!d.phoneVerified,
-        sim: true,
-        note: ""
+        label: isEn ? "Mobile number" : "رقم الموبايل",
+        done: /^01[0125][0-9]{8}$/.test(String(d.phone || "").replace(/\s/g, "")),
+        sim: false,
+        note: d.phone || ""
       },
       {
         label: isEn ? "Photo of your ID card" : "صورة بطاقتك",
@@ -249,7 +208,6 @@ window.FA.renderWorkerFlow = function () {
         "nameAr", isEn ? "Four parts, as written on the card." : "أربع أجزاء، زي ما هو مكتوب في البطاقة.") +
     '</div>' +
     '<div style="margin-top:12px;">' + idNumberBlock() + '</div>' +
-    ocrAssist() +
     derivedLine()
   );
 
@@ -350,7 +308,7 @@ window.FA.renderWorkerFlow = function () {
 
   /* 4 — the mobile number and its code, last */
   var sec4 = sec("٤", isEn ? "Your mobile number — the last step" : "رقم تليفونك — آخر خطوة",
-    isEn ? "Write the number, confirm the code, and you are done. Nothing is asked of you after the number." : "اكتب رقمك، أكد الكود، وخلاص. مفيش أي حاجة تانية هنسألك عنها بعد الرقم.",
+    isEn ? "Write the number and press save — no confirmation code, and nothing else is asked of you after it." : "اكتب رقمك واضغط سجّل — مفيش كود تأكيد، ومفيش أي حاجة تانية بعد الرقم.",
     (errs.length ? '<div class="alert alert-error">' + (isEn ? "There are " + errs.length + " fields still missing above." : "في " + errs.length + " خانة ناقصة فوق.") + '</div>' : "") +
     '<label class="check-card ' + (v.hasError(errs, "declared") ? "has-error" : "") + '">' +
       '<input type="checkbox" data-worker-field="declared" ' + (d.declared ? "checked" : "") + ' />' +
@@ -362,14 +320,9 @@ window.FA.renderWorkerFlow = function () {
       fg(isEn ? "Mobile number" : "رقم الموبايل", true,
         '<input id="w-phone" type="tel" class="form-control ltr-input" data-worker-field="phone" value="' + (d.phone || "") + '" placeholder="01xxxxxxxxx" />',
         "phone", isEn ? "11 digits, starting 010 / 011 / 012 / 015." : "11 رقم، بيبدأ بـ 010 أو 011 أو 012 أو 015.") +
-      '<div class="inline-verify" style="margin-top:12px;">' +
-        v.otpBox({ isEn: isEn, draft: d, scope: "worker", sentKey: "phoneOtpSent", verifiedKey: "phoneVerified", field: "phoneOtp", code: wo.otpCode || "123456" }) +
+      '<div class="step-actions" style="justify-content:flex-start;margin-top:14px;">' +
+        '<button type="button" class="btn btn-primary btn-lg" data-action="submit-worker">' + (isTrial ? (isEn ? "Show the matching factories (trial)" : "شوف المنشآت المناسبة (تجربة)") : (isEn ? "Save my profile" : "سجّل ملفي")) + '</button>' +
       '</div>' +
-      (d.phoneVerified
-        ? '<div class="step-actions" style="justify-content:flex-start;">' +
-            '<button type="button" class="btn btn-primary btn-lg" data-action="submit-worker">' + (isTrial ? (isEn ? "Show the matching factories (trial)" : "شوف المنشآت المناسبة (تجربة)") : (isEn ? "Save my profile" : "سجّل ملفي")) + '</button>' +
-          '</div>'
-        : '<p class="form-hint" style="margin:8px 0 0;">' + (isEn ? "The moment the code is confirmed the profile is saved — no button after that." : "أول ما تأكد الكود، ملفك بيتسجل على طول — مفيش زرار بعد كده.") + '</p>') +
     '</div>'
   );
 
