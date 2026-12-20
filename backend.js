@@ -130,9 +130,14 @@ window.FA = window.FA || {};
   /* what the panel needs to be useful, and nothing else: the request stays
      short enough to travel as a URL, and no long text leaves the phone */
   var BRIEF = {
-    worker: ["nameAr", "nationalId", "phone", "zoneId", "city", "cardAddress", "roleId",
-      "experienceYears", "prevWorkPlaces", "skillsAr", "availability", "workType",
-      "expectedSalary", "gender", "birthDate", "education", "verified", "idChecked"],
+    /* every answer the worker can give, so nothing he types is dropped: the
+       ids the form resolved plus the free text he wrote himself */
+    worker: ["nameAr", "nameEn", "nationalId", "phone", "zoneId", "city", "cardAddress",
+      "sameAsCard", "roleId", "experienceYears", "workType", "studyTime", "daysPerWeek",
+      "comfortNote", "availability", "availabilityUpdatedAt", "shiftId", "availableNow",
+      "expectedSalary", "acceptShifts", "gender", "birthDate", "education", "military",
+      "leaveReason", "healthNotes", "prevWorkPlaces", "skillsAr", "skillTestPassed",
+      "skillTasksConfirmed", "gpsLat", "gpsLng", "distanceKm", "verified", "idChecked"],
     factory: ["factoryAr", "titleAr", "roleId", "neededCount", "zoneId", "salary",
       "salaryType", "hours", "shiftId", "startDate", "status", "skills"],
     startup: ["name", "owner", "zoneId", "scope", "status"]
