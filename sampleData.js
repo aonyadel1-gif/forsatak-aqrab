@@ -258,8 +258,8 @@ window.FA.data = {
       priceEgp: "450",
       periodAr: "ج.م / إعلان واحد (30 يوماً)",
       periodEn: "EGP / single post (30 days)",
-      arDesc: "مناسب للمنشآت أو المشروعات ذات الاحتياج المتقطع أو التعيين الفردي السريع.",
-      enDesc: "Ideal for micro-projects or plants with occasional single-role openings.",
+      arDesc: "للاحتياج المتقطع أو التعيين السريع.",
+      enDesc: "For occasional or single-role hiring.",
       featuresAr: [
         "نشر طلب توظيف واحد حتى 3 موظفين",
         "ترشيح ذكي حسب القرب والمهارة",
@@ -283,8 +283,8 @@ window.FA.data = {
       priceEgp: "1,450",
       periodAr: "ج.م / شهرياً",
       periodEn: "EGP / month",
-      arDesc: "حل متكامل للمنشآت الصغيرة والمتوسطة لتأمين تدفق مستمر من العمالة الموثوقة.",
-      enDesc: "Complete monthly plan for SME factories needing ongoing verified staffing.",
+      arDesc: "للمنشآت اللي بتوظّف كل شهر.",
+      enDesc: "For factories hiring every month.",
       featuresAr: [
         "حتى 5 طلبات توظيف نشطة شهرياً",
         "وصول مباشر لقائمة المرشحين الموثّقين",
@@ -309,8 +309,8 @@ window.FA.data = {
       periodAr: "ج.م / باقة 20 موظفاً",
       periodEn: "EGP / 20-worker pack",
       isBulk: true,
-      arDesc: "تسعير متدرج حسب عدد الموظفين المطلوب لتشغيل وردية جديدة أو توسع منشأة.",
-      enDesc: "Volume-tiered hiring packages scaled by headcount for new shifts or plant expansions.",
+      arDesc: "لتشغيل وردية جديدة أو توسع، بسعر أقل للموظف.",
+      enDesc: "For a new shift or an expansion, at a lower rate per worker.",
       featuresAr: [
         "تغطية 10 إلى 100+ موظف بتكلفة مخفضة للموظف",
         "حملة استقطاب موجهة بالمنطقة الصناعية",
@@ -334,8 +334,8 @@ window.FA.data = {
       priceEgp: "300",
       periodAr: "ج.م / إضافة لكل طلب",
       periodEn: "EGP / per request add-on",
-      arDesc: "تُضاف لأي خطة عند الحاجة لملء شواغر حرجة على خط الإنتاج خلال 24-48 ساعة.",
-      enDesc: "Attach to any plan when critical production line vacancies must be filled in 24–48 hrs.",
+      arDesc: "تتضاف لأي باقة لما تحتاج موظف خلال 24–48 ساعة.",
+      enDesc: "Add it to any plan to fill a gap within 24–48 hours.",
       featuresAr: [
         "أولوية قصوى لظهور الإعلان للموظفين القريبين",
         "تنبيهات فورية للموظفين المطابقين Verified",
