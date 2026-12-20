@@ -156,8 +156,8 @@ window.FA.renderFactoryPortal = function () {
       '<div class="portal-start-head">' +
         '<h2>' + (isEn ? "Start here — four steps" : "ابدأ من هنا — 4 خطوات") + '</h2>' +
         '<p>' + (isEn
-          ? "Everything you see is ready-made sample data so you can try the whole thing. Nothing you do here is sent to anyone."
-          : 'كل اللي شايفه بيانات مثال جاهزة عشان تجرّب المنصة كلها. أي حاجة تعملها هنا مش بتتبعت لحد.') + '</p>' +
+          ? "Everything here is sample data. Nothing you do is sent to anyone."
+          : 'كل اللي هنا بيانات مثال. أي حاجة تعملها مش بتتبعت لحد.') + '</p>' +
       '</div>' +
       '<div class="portal-start-steps">' +
         startSteps.map(function (st) {
@@ -448,7 +448,7 @@ function renderPostRequestTab(state, isEn) {
       '<form id="post-request-form" class="card">' +
         '<h2 style="margin:0 0 6px;font-size:1.3rem;">' + (isEn ? "Post Workforce Requirement" : "إضافة احتياج عمالة جديد للمنشأة") + '</h2>' +
         '<p style="color:var(--text-secondary);font-size:0.9rem;margin-bottom:20px;">' +
-          (isEn ? "Structured intake triggers instant smart matching against verified nearby workers." : "حدد مواصفات العمالة المطلوبة ليقوم المحرك بمطابقتها فوراً مع الموظفين الموثّقين القريبين من منشأتك.") +
+          (isEn ? "Fill the specs and matching runs against verified nearby workers." : "حدد مواصفات العمالة، والمحرك يطابقها مع الموظفين الموثّقين القريبين منك.") +
         '</p>' +
         '<div class="grid-2" style="gap:14px;">' +
           '<div class="form-group">' +
@@ -569,7 +569,7 @@ function renderPipelineTab(state, activeReq, isEn) {
         (activeReq ? (isEn ? activeReq.titleEn : activeReq.titleAr) + ' (' + activeReq.id + ')' : "") +
       '</h3>' +
       '<p style="margin:0;color:var(--text-secondary);font-size:0.88rem;">' +
-        (isEn ? "Move matched candidates across hiring stages and record post-hire quality ratings." : "حرّك المرشحين بين مراحل الفرز والمقابلة والتعيين وسجّل تقييم الجودة بعد الاستلام.") +
+        (isEn ? "Move candidates across hiring stages and record post-hire ratings." : "حرّك المرشحين بين الفرز والمقابلة والتعيين، وسجّل التقييم بعد الاستلام.") +
       '</p>' +
       '<div class="pipeline-columns">' +
         stages.map(function (st) {
@@ -648,8 +648,8 @@ function renderFollowUpTab(state, isEn) {
         '<span class="badge badge-teal">' + (isEn ? "Step 5 — after the hire" : "الخطوة 5 — بعد التعيين") + '</span>' +
         '<h2>' + (isEn ? "Every hire stays ours to watch" : "كل تعيين بيفضل تحت نظرنا") + '</h2>' +
         '<p class="muted-sm">' + (isEn
-          ? "This is not a side screen. The promise we sell is here: both sides keep answering, and the platform moves when one of them reports."
-          : 'دي مش شاشة جانبية. الوعد اللي بنبيعه موجود هنا: الطرفين بيفضلوا بيتكلموا، والمنصة بتتحرك لما حد فيهم يبلّغ.') + '</p>' +
+          ? "The promise shows here: both sides keep answering, and the platform moves when one reports."
+          : 'الوعد بيظهر هنا: الطرفين بيفضلوا بيتكلموا، والمنصة بتتحرك لما حد يبلّغ.') + '</p>' +
       '</div>' +
       '<div class="fu-tab-stats">' +
         '<div class="fu-stat"><strong>' + counts.placements + '</strong><span>' + (isEn ? "in follow-up" : "في المتابعة") + '</span></div>' +
@@ -666,8 +666,8 @@ function renderFollowUpTab(state, isEn) {
     : '<div class="empty-state">' +
         '<h3>' + (isEn ? "No placements yet" : "لسه مفيش تعيينات") + '</h3>' +
         '<p>' + (isEn
-          ? "Move a candidate to «Hired» and the follow-up starts on its own, on that placement."
-          : 'لما تحوّل مرشح لـ«تم التعيين»، المتابعة بتبدأ لوحدها على التعيين ده.') + '</p>' +
+          ? "Move a candidate to «Hired» and the follow-up starts on its own."
+          : 'لما تحوّل مرشح لـ«تم التعيين»، المتابعة بتبدأ لوحدها.') + '</p>' +
         '<button type="button" class="btn btn-primary" data-portal-tab="matching">' + (isEn ? "Go to the candidates" : "روح للمرشحين") + '</button>' +
       '</div>';
 
