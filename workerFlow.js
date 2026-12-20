@@ -18,66 +18,50 @@ window.FA.renderWorkerFlow = function () {
 
   var ocr = d.idOcr || { status: "idle" };
 
-  function cardPanel() {
-    if (!d.idFront) {
-      return '<p class="form-hint">' + (isEn
-        ? "Photograph the side with your picture, then press Read the card. Or type the number below — that works too."
-        : "صوّر وش البطاقة اللي فيه صورتك، وبعدها اضغط \u00abاقرا البطاقة\u00bb. أو اكتب الرقم تحت بإيدك — شغال زيها.") + '</p>';
-    }
+  /* The reading is a helper, not the way in. The worker uploads the two photos
+     and types the number; the small link below only saves him typing when he
+     wants it, and nothing on this page waits for it. */
+  function ocrAssist() {
+    var nidOk = /^[23][0-9]{13}$/.test(String(d.nationalId || "").replace(/\D/g, ""));
     if (ocr.status === "reading") {
       var stageTxt = ocr.stage === "load"
-        ? (isEn ? "Loading the reader…" : "بنحمّل قارئ البطاقة…")
-        : (isEn ? "Reading the card… " : "بنقرا البطاقة… ");
+        ? (isEn ? "Loading the reader…" : "بنحمّل القارئ…")
+        : (isEn ? "Reading the photo… " : "بنقرا الصورة… ");
       return '<div class="ocr-box reading"><span class="ocr-spin"></span><span>' + stageTxt +
-        '<strong id="ocr-progress">' + (ocr.stage === "load" ? "" : (ocr.progress || 0) + "%") + '</strong></span></div>' +
-        '<p class="form-hint">' + (isEn
-          ? "The first read downloads the reader once; the next one is quick."
-          : "أول قراية بتنزّل القارئ مرة واحدة، واللي بعدها بتاخد وقت أقل.") + '</p>';
+        '<strong id="ocr-progress">' + (ocr.stage === "load" ? "" : (ocr.progress || 0) + "%") + '</strong></span></div>';
     }
     if (ocr.status === "done") {
       var read = [];
       if (d.nationalId) read.push(isEn ? "ID number" : "الرقم القومي");
       if (d.nameAr) read.push(isEn ? "name" : "الاسم");
-      if (d.cardAddress) read.push(isEn ? "address" : "العنوان");
-      return '<div class="ocr-box ok"><strong>' + (read.length ? (isEn ? "Read from the card: " : "اتقرأ من البطاقة: ") + read.join(" • ") : (isEn ? "Nothing clear in this photo" : "مفيش حاجة واضحة في الصورة")) + '</strong>' +
-        '<span class="ocr-note">' + (isEn ? "A reading can be wrong — check the number and the name below and fix anything that looks off." : "القراءة ممكن تغلط — راجع الرقم والاسم اللي تحت وعدّل أي حاجة مش مظبوطة.") + '</span>' +
+      return '<div class="ocr-box ok"><strong>' + (read.length
+          ? (isEn ? "Read from the photo: " : "اتقرأ من الصورة: ") + read.join(" • ")
+          : (isEn ? "Nothing clear in this photo" : "مفيش حاجة واضحة في الصورة")) + '</strong>' +
+        '<span class="ocr-note">' + (isEn ? "A reading can be wrong — check what it filled above." : "القراية ممكن تغلط — راجع اللي اتكتب فوق.") + '</span>' +
         '<button type="button" class="btn btn-ghost btn-sm" data-action="read-id-card">' + (isEn ? "Read it again" : "اقراها تاني") + '</button></div>';
     }
-    if (ocr.status === "empty") {
-      return '<div class="ocr-box warn"><strong>' + (isEn ? "The number was not clear enough to read." : "الرقم مش واضح كفاية عشان يتقرا.") + '</strong>' +
-        '<span class="ocr-note">' + (isEn
-          ? "Type the 14 digits in the field below — that is the same as a successful read, and nothing is lost."
-          : "اكتب الـ14 رقم في الخانة اللي تحت — زي القراءة بالظبط، ومفيش حاجة ضايعة.") + '</span>' +
-        '<button type="button" class="btn btn-outline btn-sm" data-action="read-id-card">' + (isEn ? "Try another photo" : "جرّب صورة تانية") + '</button></div>';
+    if (!nidOk && (ocr.status === "empty" || ocr.status === "timeout" || ocr.status === "error")) {
+      return '<div class="ocr-box warn"><strong>' + (isEn ? "The photo was not clear enough to read." : "الصورة مش واضحة كفاية للقراية.") + '</strong>' +
+        '<span class="ocr-note">' + (isEn ? "No matter — the number you type above is the one that counts." : "مش مشكلة — الرقم اللي كتبته فوق هو المعتمد.") + '</span>' +
+        '<button type="button" class="btn btn-ghost btn-sm" data-action="read-id-card">' + (isEn ? "Try the photo again" : "جرّب الصورة تاني") + '</button></div>';
     }
-    if (ocr.status === "timeout") {
-      return '<div class="ocr-box warn"><strong>' + (isEn ? "The read took too long and stopped." : "القراية خدت وقت طويل ووقفت.") + '</strong>' +
-        '<span class="ocr-note">' + (isEn
-          ? "Type the 14 digits below — the form does not wait on the reader."
-          : "اكتب الـ14 رقم اللي تحت — الفورم مش مستني القارئ.") + '</span>' +
-        '<button type="button" class="btn btn-outline btn-sm" data-action="read-id-card">' + (isEn ? "Try again" : "جرّب تاني") + '</button></div>';
-    }
-    if (ocr.status === "error") {
-      return '<div class="ocr-box warn"><strong>' + (isEn ? "The card reader could not start." : "قارئ البطاقة مشتغلش.") + '</strong>' +
-        '<span class="ocr-note">' + (isEn
-          ? "That happens when the connection drops. Type the 14 digits below — nothing is lost."
-          : "ده بيحصل لو النت قطع. اكتب الـ14 رقم اللي تحت — مفيش حاجة ضايعة.") + '</span>' +
-        '<button type="button" class="btn btn-outline btn-sm" data-action="read-id-card">' + (isEn ? "Try again" : "جرّب تاني") + '</button></div>';
-    }
-    return '<div class="ocr-box"><button type="button" class="btn btn-primary btn-sm" data-action="read-id-card">' +
-      (isEn ? "Read the card" : "اقرا البطاقة") + '</button> <span class="form-hint">' +
-      (isEn ? "The reading happens on your phone — the photo is not uploaded anywhere." : "القراءة بتحصل على موبايلك — الصورة مش بتترفع لأي سيرفر.") + '</span></div>';
+    if (!d.idFront || !d.idBack || nidOk) return "";
+    return '<div style="margin-top:8px;display:flex;flex-direction:column;gap:4px;">' +
+      '<button type="button" class="link-btn" data-action="read-id-card" style="align-self:flex-start;">' +
+        (isEn ? "Do not want to type the number? Read it from the photo" : "مش عايز تكتب الرقم؟ اقراه من الصورة") +
+      '</button>' +
+      '<span class="form-hint">' + (isEn ? "Optional. It fills the number and the name for you, and you can correct both." : "اختياري. بيملا الرقم والاسم لوحده، وتقدر تعدلهم.") + '</span>' +
+    '</div>';
   }
 
   function idNumberBlock() {
-    var fromCard = !!(d.nationalId && ocr.status === "done");
+    var fromPhoto = !!(d.nationalId && ocr.status === "done");
     return fg(isEn ? "National ID number" : "الرقم القومي", true,
       '<input id="w-nid" type="text" inputmode="numeric" maxlength="14" class="form-control ltr-input" data-worker-field="nationalId" value="' + esc(d.nationalId || "") + '" placeholder="14 رقم" />',
       "nationalId",
-      (fromCard
-        ? (isEn ? "Read from the card — check it, and type over it if a digit is wrong." : "اتقرأ من البطاقة — راجعه، واكتب فوقه لو فيه رقم غلط.")
-        : (isEn ? "14 digits. If the reader could not read it, type it here yourself — that works the same."
-                : "14 رقم. ولو القارئ مقدرش يقراه، اكتبه هنا بإيدك — شغال زي القراءة بالظبط.")));
+      (fromPhoto
+        ? (isEn ? "Read from the photo — check it, and type over it if a digit is wrong." : "اتقرأ من الصورة — راجعه، واكتب فوقه لو فيه رقم غلط.")
+        : (isEn ? "The 14 digits printed on the card — type them here." : "الـ14 رقم اللي على البطاقة — اكتبهم هنا.")));
   }
 
   function esc(x) {
@@ -148,6 +132,14 @@ window.FA.renderWorkerFlow = function () {
         sim: false,
         note: d.idFront
           ? (isEn ? "With us — the platform reviews it by hand." : "وصلتنا — المنصة بتراجعها بإيدها.")
+          : (isEn ? "Not uploaded yet — you can send it later." : "لسه مرفوعة — ينفع تبعتها بعدين.")
+      },
+      {
+        label: isEn ? "Your personal photo" : "صورتك الشخصية",
+        done: !!d.selfie,
+        sim: false,
+        note: d.selfie
+          ? (isEn ? "With us — checked by hand against the card." : "وصلتنا — بتتقارن بالبطاقة بإيدنا.")
           : (isEn ? "Not uploaded yet — you can send it later." : "لسه مرفوعة — ينفع تبعتها بعدين.")
       },
       {
@@ -222,18 +214,18 @@ window.FA.renderWorkerFlow = function () {
 
   /* ======================= THE FORM — one page, one scroll ======================= */
 
-  /* 1 — the card first: it fills the name, the number, the address */
-  var sec1 = sec("١", isEn ? "Your ID card" : "بطاقتك",
-    isEn ? "Two photos of the card, front and back. We read your name, your ID number and your address from it, so you do not type them."
-         : "صورتين للبطاقة، الوش والظهر. إحنا بنقرا منها اسمك ورقمك القومي وعنوانك، فمش محتاج تكتبهم.",
+  /* 1 — the card and his face: three photos, then the two things he types */
+  var sec1 = sec("١", isEn ? "Your ID card and your photo" : "بطاقتك وصورتك",
+    isEn ? "Three photos: the front of the card, its back, and one recent photo of you. You take them with your phone."
+         : "تلات صور: وش البطاقة، وظهرها، وصورة حديثة ليك. بتصوّرهم بموبايلك.",
     window.FA.demoNote(isEn, isEn
-      ? "Demo: nothing is uploaded to a server. The card photo stays on this phone, and every check step is simulated."
-      : 'نسخة تجريبية: مفيش حاجة بتترفع على سيرفر. صورة البطاقة بتفضل على الموبايل ده، وكل خطوة تحقق محاكاة.') +
+      ? "Demo: nothing is uploaded to a server. The photos stay on this phone, and every check step is simulated."
+      : 'نسخة تجريبية: مفيش حاجة بتترفع على سيرفر. الصور بتفضل على الموبايل ده، وكل خطوة تحقق محاكاة.') +
     '<div class="grid-2" style="gap:14px;">' +
       v.upload({
         isEn: isEn, id: "w-id-front", name: "idFront", value: d.idFront,
         label: isEn ? "The front of the card" : "وش البطاقة",
-        hint: isEn ? "The side with your picture. The reading happens on your phone." : "الوش اللي فيه صورتك. القراءة بتحصل على موبايلك.",
+        hint: isEn ? "The side with your picture." : "الوش اللي فيه صورتك.",
         accept: "image/*", errors: errs
       }) +
       v.upload({
@@ -243,13 +235,21 @@ window.FA.renderWorkerFlow = function () {
         accept: "image/*", errors: errs
       }) +
     '</div>' +
-    cardPanel() +
+    '<div style="margin-top:14px;">' +
+      v.upload({
+        isEn: isEn, id: "w-selfie", name: "selfie", value: d.selfie,
+        label: isEn ? "A recent photo of you" : "صورتك الشخصية",
+        hint: isEn ? "A recent photo of your face — good light, no filters." : "صورة حديثة ليك — إضاءة كويسة ومن غير فلاتر.",
+        accept: "image/*", errors: errs
+      }) +
+    '</div>' +
     '<div style="margin-top:16px;">' +
       fg(isEn ? "Your four-part name" : "اسمك الرباعي", true,
         '<input id="w-name" type="text" class="form-control" data-worker-field="nameAr" value="' + esc(d.nameAr || "") + '" placeholder="' + (isEn ? "e.g. Sayed Abdelrahman Mohamed Ali" : "مثال: سيد عبد الرحمن محمد علي") + '" />',
-        "nameAr", isEn ? "Four parts, as written on the card. Fix it if the reading got it wrong." : "أربع أجزاء، زي ما هو مكتوب في البطاقة. عدّله لو القراءة غلطت.") +
+        "nameAr", isEn ? "Four parts, as written on the card." : "أربع أجزاء، زي ما هو مكتوب في البطاقة.") +
     '</div>' +
     '<div style="margin-top:12px;">' + idNumberBlock() + '</div>' +
+    ocrAssist() +
     derivedLine()
   );
 
@@ -383,7 +383,7 @@ window.FA.renderWorkerFlow = function () {
     '<div class="card profile-preview">' +
       '<div class="preview-top">' +
         '<span class="badge badge-teal">' + (isEn ? "How factories see you" : "معاينة ملفك كما يراه المنشأة") + '</span>' +
-        (d.idFront
+        (d.idFront && d.idBack
           ? '<span class="badge badge-amber">' + (isEn ? "ID with us" : "البطاقة وصلتنا") + '</span>'
           : '<span class="badge badge-amber">' + (isEn ? "No ID photo yet" : "مفيش صورة بطاقة") + '</span>') +
       '</div>' +
@@ -401,8 +401,8 @@ window.FA.renderWorkerFlow = function () {
           : "") +
         '<div>\u{1F4CD} ' + store.getGovLabel(d.govId) + ' — ' + store.getZoneLabel(d.zoneId) + '</div>' +
         '<div>\u{1F6E0} ' + (d.experienceYears === "" ? "-" : d.experienceYears) + ' ' + (isEn ? "years of experience" : "سنوات خبرة") + '</div>' +
-        (d.idFront
-          ? '<div>✅ ' + (isEn ? "ID card with us" : "البطاقة وصلتنا") + '</div>'
+        (d.idFront && d.idBack && d.selfie
+          ? '<div>✅ ' + (isEn ? "Card (both sides) + your photo" : "البطاقة (وشين) + صورتك") + '</div>'
           : '') +
         '<div>\u{1F552} ' + store.getAvailabilityLabel(d.availability) + '</div>' +
         '<div>\u{1F4F1} ' + (d.phone || "010x xxx xxxx") + '</div>' +
@@ -462,7 +462,7 @@ window.FA.renderWorkerFlow = function () {
       '<div class="worker-intro-side">' +
         '<span class="badge badge-teal">' + (isEn ? "Four steps" : "٤ خطوات") + '</span>' +
         '<strong>' + (isEn ? "The number is the last step" : "الرقم آخر خطوة") + '</strong>' +
-        '<span class="muted-sm">' + (isEn ? "ID front · markaz · trade · mobile" : "وش البطاقة · المركز · الصنعة · الموبايل") + '</span>' +
+        '<span class="muted-sm">' + (isEn ? "ID front · markaz · trade · mobile" : "صور البطاقة · المركز · الصنعة · الموبايل") + '</span>' +
       '</div>' +
     '</div>';
 
