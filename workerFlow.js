@@ -5,6 +5,90 @@
    ========================================================================== */
 window.FA = window.FA || {};
 
+/* The form is typed answers only: these turn what the worker writes into the
+   ids the rest of the app uses. Arabic is normalised first, so أ/ا, ة/ه and
+   ى/ي do not matter, and a partial name is enough. */
+(function () {
+  var WORK_TYPES = [
+    { id: "factory", ar: "شغل في منشأة", en: "Factory work" },
+    { id: "daily", ar: "شغل باليومية", en: "Daily work" },
+    { id: "student", ar: "شغل وأنا طالب", en: "Work while I study" },
+    { id: "disability", ar: "شغل يناسب إعاقتي", en: "Work that fits my disability" },
+    { id: "any", ar: "أي شغل متاح", en: "Any work available" }
+  ];
+
+  function norm(s) {
+    return String(s || "")
+      .replace(/[\u064B-\u0652\u0670\u0640]/g, "")
+      .replace(/[\u0623\u0625\u0622\u0671]/g, "\u0627")
+      .replace(/\u0649/g, "\u064A")
+      .replace(/\u0629/g, "\u0647")
+      .replace(/\u0624/g, "\u0648")
+      .replace(/\u0626/g, "\u064A")
+      .replace(/[^\u0621-\u064Aa-zA-Z0-9 ]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .toLowerCase();
+  }
+
+  function pick(list, text, labels) {
+    var t = norm(text);
+    if (!t) return null;
+    var starts = null, inside = null;
+    for (var i = 0; i < list.length; i++) {
+      var item = list[i];
+      var forms = [norm(item.id)].concat(labels(item).map(norm));
+      for (var j = 0; j < forms.length; j++) {
+        var f = forms[j];
+        if (!f) continue;
+        if (t === f) return item;
+        if (!starts && (f.indexOf(t) === 0 || t.indexOf(f) === 0)) starts = item;
+        if (!inside && f.indexOf(t) !== -1) inside = item;
+      }
+    }
+    return starts || inside;
+  }
+
+  function label(list, id, isEn) {
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return isEn ? list[i].en : list[i].ar;
+    return "";
+  }
+
+  window.FA.workerTypes = WORK_TYPES;
+  window.FA.workerTypeLabel = function (id, isEn) { return label(WORK_TYPES, id, isEn); };
+
+  window.FA.workerResolve = function (kind, text) {
+    var data = window.FA.data || {};
+    var spec = window.FA.spec || {};
+    var raw = String(text === undefined || text === null ? "" : text);
+    if (kind === "zone") {
+      var z = pick(data.markaz || [], raw, function (x) { return [x.ar, x.en]; });
+      return { zoneText: raw, zoneId: z ? z.id : "" };
+    }
+    if (kind === "role") {
+      var roles = (data.roles || []).concat(spec.extraRoles || []);
+      var r = pick(roles, raw, function (x) { return [x.ar, x.en]; });
+      return { roleText: raw, roleId: r ? r.id : "" };
+    }
+    if (kind === "workType") {
+      var w = pick(WORK_TYPES, raw, function (x) { return [x.ar, x.en]; });
+      return { workTypeText: raw, workType: w ? w.id : "" };
+    }
+    if (kind === "study") {
+      var t = norm(raw);
+      var st = "morning";
+      if (t && (t.indexOf("مسا") === 0 || t.indexOf("evening") === 0 || t.indexOf("بليل") === 0)) st = "evening";
+      return { studyText: raw, studyTime: st };
+    }
+    if (kind === "sameAddr") {
+      var n = norm(raw);
+      var no = /^(لا|مش|no|n\b)/.test(n) || n.indexOf("تاني") !== -1 || n.indexOf("elsewhere") !== -1 || n.indexOf("other") !== -1;
+      return { sameAddrText: raw, sameAsCard: no ? "no" : "yes" };
+    }
+    return null;
+  };
+})();
+
 window.FA.renderWorkerFlow = function () {
   var state = window.FA.store.getState();
   var data = window.FA.data;
@@ -42,6 +126,19 @@ window.FA.renderWorkerFlow = function () {
   }
 
   var roles = data.roles.concat(spec.extraRoles);
+
+  function roleLabel(id) {
+    for (var i = 0; i < roles.length; i++) if (roles[i].id === id) return isEn ? roles[i].en : roles[i].ar;
+    return "";
+  }
+  function zoneLabel(id) {
+    return id ? store.getZoneLabel(id) : "";
+  }
+  function studyLabel(t) {
+    if (t === "evening") return isEn ? "evening" : "مسائي";
+    if (t === "morning") return isEn ? "morning" : "صباحي";
+    return "";
+  }
   var submitted = wo.submittedWorkerId
     ? state.workers.find(function (w) { return w.id === wo.submittedWorkerId; })
     : (wo.trialPreview || null);
@@ -211,28 +308,23 @@ window.FA.renderWorkerFlow = function () {
     derivedLine()
   );
 
-  /* 2 — where he lives: the markaz, and whether it is the card address */
+  /* 2 — where he lives: everything typed, nothing to pick from */
   var sec2 = sec("٢", isEn ? "Where you live" : "ساكن فين",
-    isEn ? "Pick your markaz. If you live at the address on the card, that is all we need."
-         : "اختار مركزك. ولو ساكن في نفس عنوان البطاقة، خلاص كفاية.",
+    isEn ? "Write your markaz and your village. If you live at the card address, that is all we need."
+         : "اكتب مركزك وقريتك. ولو ساكن في نفس عنوان البطاقة، خلاص كفاية.",
     '<div class="form-group">' +
       '<label class="form-label">' + (isEn ? "Governorate" : "المحافظة") + '</label>' +
       '<div class="form-control form-control-static">' + (isEn ? "Sohag — the platform works in Sohag governorate only, for now" : "سوهاج — المنصة شغالة في محافظة سوهاج بس دلوقتي") + '</div>' +
     '</div>' +
-    (d.cardAddress
-      ? '<div style="margin-top:12px;">' +
-          fg(isEn ? "Do you live at the address on the card?" : "ساكن في نفس عنوان البطاقة؟", true,
-            '<select id="w-same-addr" class="form-control" data-worker-field="sameAsCard">' +
-              '<option value="yes" ' + (d.sameAsCard !== "no" ? "selected" : "") + '>' + (isEn ? "Yes, same address" : "أيوة، نفس العنوان") + '</option>' +
-              '<option value="no" ' + (d.sameAsCard === "no" ? "selected" : "") + '>' + (isEn ? "No, I live somewhere else" : "لأ، ساكن في حتة تانية") + '</option>' +
-            '</select>', "sameAsCard", (isEn ? "Address on the card: " : "عنوان البطاقة: ") + esc(d.cardAddress)) +
-        '</div>'
-      : "") +
     '<div style="margin-top:12px;">' +
       fg(isEn ? "Your markaz" : "مركزك", true,
-        '<select id="w-zone" class="form-control" data-worker-field="zoneId">' +
-          data.markaz.map(function (z) { return '<option value="' + z.id + '" ' + (d.zoneId === z.id ? "selected" : "") + '>' + (isEn ? z.en : z.ar) + '</option>'; }).join("") +
-        '</select>', "zoneId") +
+        '<input id="w-zone" type="text" class="form-control" data-worker-field="zoneText" data-worker-pick="zone" value="' + esc(d.zoneText || zoneLabel(d.zoneId)) + '" placeholder="' + (isEn ? "e.g. Tahta" : "مثال: طهطا") + '" />',
+        "zoneId", isEn ? "Write it as you say it — Sohag City, Akhmim, Girga, Tahta, Tama, El Mansha, El Balyana, El Maragha, Saqultah, Juhayna, Dar El Salam, El Osairat." : "اكتبها زي ما بتقولها — سوهاج (المدينة)، أخميم، جرجا، طهطا، طما، المنشاة، البلينا، المراغة، ساقلته، جهينة، دار السلام، العسيرات.") +
+    '</div>' +
+    '<div style="margin-top:12px;">' +
+      fg(isEn ? "Do you live at the address on the card?" : "ساكن في نفس عنوان البطاقة؟", true,
+        '<input id="w-same-addr" type="text" class="form-control" data-worker-field="sameAddrText" data-worker-pick="sameAddr" value="' + esc(d.sameAddrText || (d.sameAsCard === "no" ? (isEn ? "No" : "لأ") : (isEn ? "Yes" : "أيوة"))) + '" placeholder="' + (isEn ? "Yes / No" : "أيوة / لأ") + '" />',
+        "sameAsCard", (isEn ? "Write Yes if you live where the card says, or No if somewhere else." : "اكتب أيوة لو ساكن في نفس عنوان البطاقة، أو لأ لو ساكن في حتة تانية.")) +
     '</div>' +
     '<div style="margin-top:12px;">' +
       fg(isEn ? "Your village or nearest landmark" : "القرية أو أقرب علامة", false,
@@ -246,39 +338,33 @@ window.FA.renderWorkerFlow = function () {
     '</div>'
   );
 
-  /* 3 — his trade: two taps */
-  var expOptions = [
-    { v: 0, ar: "دي أول مرة أشتغل", en: "This is my first job" },
-    { v: 1, ar: "أقل من سنة", en: "Less than a year" },
-    { v: 3, ar: "من سنة لـ 3 سنين", en: "1 to 3 years" },
-    { v: 5, ar: "من 3 لـ 5 سنين", en: "3 to 5 years" },
-    { v: 8, ar: "أكتر من 5 سنين", en: "More than 5 years" }
-  ];
-
-  /* the extra line each type needs — nothing more, nothing that blocks */
-  var extraBlock = "";
-  if (d.workType === "student") {
-    extraBlock = '<div style="margin-top:12px;">' +
-      fg(isEn ? "Do you study in the morning or the evening?" : "بتدرس صباحي ولا مسائي؟", true,
-        '<select id="w-study" class="form-control" data-worker-field="studyTime">' +
-          '<option value="morning" ' + (d.studyTime !== "evening" ? "selected" : "") + '>' + (isEn ? "Morning" : "صباحي") + '</option>' +
-          '<option value="evening" ' + (d.studyTime === "evening" ? "selected" : "") + '>' + (isEn ? "Evening" : "مسائي") + '</option>' +
-        '</select>', "studyTime",
-        isEn ? "So the shift we suggest does not clash with your classes." : "عشان الوردية اللي نقترحها متتعارضش مع محاضراتك.") +
-    '</div>';
-  } else if (d.workType === "daily") {
-    extraBlock = '<div style="margin-top:12px;">' +
-      fg(isEn ? "How many days a week do you want to work?" : "عايز تشتغل كام يوم في الأسبوع؟", true,
-        '<select id="w-days" class="form-control" data-worker-field="daysPerWeek">' +
-          [1, 2, 3, 4, 5, 6, 7].map(function (n) {
-            return '<option value="' + n + '" ' + (Number(d.daysPerWeek) === n ? "selected" : "") + '>' + n +
-              (n === 1 ? (isEn ? " day" : " يوم") : (isEn ? " days" : " أيام")) + '</option>';
-          }).join("") +
-        '</select>', "daysPerWeek",
-        isEn ? "No fixed shift is asked of you." : "مش هنسألك عن وردية ثابتة.") +
-    '</div>';
-  } else if (d.workType === "disability") {
-    extraBlock = '<div style="margin-top:12px;">' +
+  /* 3 — his trade: everything typed, no lists to open */
+  var sec3 = sec("٣", isEn ? "Your trade" : "صنعتك",
+    isEn ? "Write it in your own words — the closest answer is enough." : "اكتبها بكلامك — أقرب حاجة تكفي.",
+    '<div style="margin-top:4px;">' +
+      fg(isEn ? "What kind of work are you after?" : "بتدوّر على شغل إيه؟", true,
+        '<input id="w-worktype" type="text" class="form-control" data-worker-field="workTypeText" data-worker-pick="workType" value="' + esc(d.workTypeText || window.FA.workerTypeLabel(d.workType, isEn)) + '" placeholder="' + (isEn ? "e.g. factory work" : "مثال: شغل في منشأة") + '" />',
+        "workType", isEn ? "Factory work · Daily work · Work while I study · Work that fits my disability · Any work available" : "شغل في منشأة · شغل باليومية · شغل وأنا طالب · شغل يناسب إعاقتي · أي شغل متاح") +
+    '</div>' +
+    '<div style="margin-top:12px;">' +
+      fg(isEn ? "What do you work in?" : "بتشتغل إيه؟", true,
+        '<input id="w-role" type="text" class="form-control" data-worker-field="roleText" data-worker-pick="role" value="' + esc(d.roleText || roleLabel(d.roleId)) + '" placeholder="' + (isEn ? "e.g. packaging worker" : "مثال: موظف تعبئة وتغليف") + '" />',
+        "roleId", isEn ? "Factory, shop, restaurant, clinic — write the closest to your work." : "منشأة، محل، مطعم، عيادة — اكتب أقرب حاجة لشغلك.") +
+    '</div>' +
+    '<div class="grid-2" style="gap:14px;margin-top:12px;">' +
+      fg(isEn ? "How many years have you worked?" : "شغلت قبل كده كام سنة؟", true,
+        '<input id="w-exp" type="number" inputmode="numeric" min="0" max="60" class="form-control ltr-input" data-worker-field="experienceYears" value="' + (d.experienceYears === "" || d.experienceYears === null || d.experienceYears === undefined ? "" : d.experienceYears) + '" placeholder="' + (isEn ? "0" : "0") + '" />',
+        "experienceYears", isEn ? "A number of years — 0 if this is your first job." : "عدد سنين — اكتب 0 لو ده أول شغل ليك.") +
+      fg(isEn ? "How many days a week?" : "كام يوم في الأسبوع؟", false,
+        '<input id="w-days" type="number" inputmode="numeric" min="1" max="7" class="form-control ltr-input" data-worker-field="daysPerWeek" value="' + (d.daysPerWeek === "" || d.daysPerWeek === null || d.daysPerWeek === undefined || Number(d.daysPerWeek) === 0 ? "" : d.daysPerWeek) + '" placeholder="' + (isEn ? "1 – 7" : "من 1 لـ 7") + '" />',
+        "daysPerWeek", isEn ? "Only if you want daily work." : "بس لو بتدوّر على شغل باليومية.", isEn ? "(optional)" : "(اختياري)") +
+    '</div>' +
+    '<div style="margin-top:12px;">' +
+      fg(isEn ? "Morning or evening study?" : "بتدرس صباحي ولا مسائي؟", false,
+        '<input id="w-study" type="text" class="form-control" data-worker-field="studyText" data-worker-pick="study" value="' + esc(d.studyText || studyLabel(d.studyTime)) + '" placeholder="' + (isEn ? "morning / evening" : "صباحي / مسائي") + '" />',
+        "studyTime", isEn ? "Only if you study, so the shift does not clash with your classes." : "بس لو بتدرس، عشان الوردية متتعارضش مع محاضراتك.", isEn ? "(optional)" : "(اختياري)") +
+    '</div>' +
+    '<div style="margin-top:12px;">' +
       fg(isEn ? "What kind of work is comfortable for you?" : "إيه نوع الشغل اللي يريحك؟", false,
         '<textarea id="w-comfort" class="form-control" rows="2" data-worker-field="comfortNote" placeholder="' +
           (isEn ? "In your own words — sitting work, light carrying, quiet place…" : "بكلامك انت — شغل قعدة، شيل خفيف، مكان هادي…") + '">' +
@@ -286,24 +372,7 @@ window.FA.renderWorkerFlow = function () {
         isEn ? "Optional, and it never blocks your registration. No medical details."
              : 'اختياري، وعمره ما هيمنع تسجيلك. مفيش بيانات طبية.',
         isEn ? "(optional)" : "(اختياري)") +
-    '</div>';
-  }
-
-  var sec3 = sec("٣", isEn ? "Your trade" : "صنعتك",
-    isEn ? "Two taps: what you work in, and how long you have done it." : "ضغطتين: بتشتغل إيه، وشغلت قد إيه.",
-    '<div class="grid-2" style="gap:14px;">' +
-      fg(isEn ? "What do you work in?" : "بتشتغل إيه؟", true,
-        '<select id="w-role" class="form-control" data-worker-field="roleId">' +
-          roles.map(function (r) { return '<option value="' + r.id + '" ' + (d.roleId === r.id ? "selected" : "") + '>' + (isEn ? r.en : r.ar) + '</option>'; }).join("") +
-        '</select>', "roleId", isEn ? "Factory, shop, restaurant, clinic — pick the closest to your work." : "منشأة، محل، مطعم، عيادة — اختار أقرب حاجة لشغلك.") +
-      fg(isEn ? "How long have you worked?" : "شغلت قبل كده قد إيه؟", true,
-        '<select id="w-exp" class="form-control" data-worker-field="experienceYears">' +
-          expOptions.map(function (o) {
-            return '<option value="' + o.v + '" ' + (Number(d.experienceYears) === o.v ? "selected" : "") + '>' + (isEn ? o.en : o.ar) + '</option>';
-          }).join("") +
-        '</select>', "experienceYears") +
-    '</div>' +
-    extraBlock
+    '</div>'
   );
 
   /* 4 — the mobile number and its code, last */
@@ -366,39 +435,6 @@ window.FA.renderWorkerFlow = function () {
       '</div>' +
     '</div>';
 
-  /* ======================= STEP ZERO — what kind of work ======================= */
-  var workTypes = [
-    { id: "factory", icon: "factory", ar: "شغل في منشأة", en: "Factory work", subAr: "دوام ثابت في منشأة", subEn: "A steady shift in a factory" },
-    { id: "daily", icon: "clock", ar: "شغل باليومية", en: "Daily work", subAr: "تشتغل الأيام اللي تحبها", subEn: "Work the days you choose" },
-    { id: "student", icon: "layers", ar: "شغل وأنا طالب", en: "Work while I study", subAr: "مواعيد تناسب الدراسة", subEn: "Hours that fit your study" },
-    { id: "disability", icon: "shield", ar: "شغل يناسب إعاقتي", en: "Work that fits my disability", subAr: "شغل تقدر تعمله براحتك", subEn: "Work you can do comfortably" },
-    { id: "any", icon: "briefcase", ar: "أي شغل متاح", en: "Any work available", subAr: "ورّيني كل اللي موجود", subEn: "Show me everything open" }
-  ];
-  var chosenType = workTypes.filter(function (t) { return t.id === d.workType; })[0] || null;
-
-  var typeCards = '<div class="type-grid" data-stagger>' +
-    workTypes.map(function (t) {
-      return '<button type="button" class="type-card ' + (d.workType === t.id ? "active" : "") + '" data-work-type="' + t.id + '">' +
-        '<span class="type-icon">' + (window.FA.icons[t.icon] || window.FA.icons.briefcase) + '</span>' +
-        '<strong>' + (isEn ? t.en : t.ar) + '</strong>' +
-        '<span class="type-sub">' + (isEn ? t.subEn : t.subAr) + '</span>' +
-      '</button>';
-    }).join("") +
-  '</div>';
-
-  var typePick = sec("٠", isEn ? "What kind of work are you after?" : "بتدوّر على شغل إيه؟",
-    isEn ? "Pick one and the rest of the form fits itself to it." : "اختار واحدة، والباقي بيتظبط على اختيارك.",
-    typeCards);
-
-  var typeChosenStrip = chosenType
-    ? '<div class="type-chosen">' +
-        '<span class="type-chosen-icon">' + (window.FA.icons[chosenType.icon] || window.FA.icons.briefcase) + '</span>' +
-        '<div><span class="muted-sm">' + (isEn ? "You picked" : "اختارت") + '</span>' +
-        '<strong>' + (isEn ? chosenType.en : chosenType.ar) + '</strong></div>' +
-        '<button type="button" class="link-btn" data-action="change-work-type">' + (isEn ? "Change" : "غيّر") + '</button>' +
-      '</div>'
-    : "";
-
   var introHtml =
     '<div class="worker-intro">' +
       '<div>' +
@@ -419,17 +455,8 @@ window.FA.renderWorkerFlow = function () {
       '</div>' +
     '</div>';
 
-  /* Nothing else is asked until he picks a type: that is the first screen. */
-  if (!chosenType) {
-    return '<section class="section-sm"><div class="container">' +
-      introHtml +
-      '<div class="card wf-page">' + typePick + '</div>' +
-    '</div></section>';
-  }
-
   return '<section class="section-sm"><div class="container">' +
     introHtml +
-    typeChosenStrip +
     '<div class="worker-layout"><div class="card wf-page">' +
       sec1 + sec2 + sec3 + sec4 +
     '</div>' + preview + '</div>' +
