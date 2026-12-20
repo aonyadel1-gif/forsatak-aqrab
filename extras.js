@@ -109,7 +109,7 @@ window.FA.renderDemoView = function () {
     '<div class="container container-narrow">' +
       '<div class="page-head">' +
         '<span class="section-eyebrow">' + (isEn ? "Demo area" : "نسخة العرض") + '</span>' +
-        '<h1 class="page-title">' + (isEn ? "The two demo screens" : "شاشتين للعرض") + '</h1>' +
+        '<h1 class="page-title">' + (isEn ? "The demo screens" : "شاشات العرض") + '</h1>' +
         '<p class="page-sub">' + (isEn
           ? "This link is for you and the judges. Nothing here appears in the menu or the footer."
           : 'اللينك ده ليك انت واللجنة. مفيش حاجة من اللي هنا ظاهرة في القايمة ولا في الفوتر.') + '</p>' +
@@ -128,6 +128,16 @@ window.FA.renderDemoView = function () {
           isEn ? "Everyone registered, behind the code 2026. A view only: nothing can be changed."
                : 'كل اللي سجلوا، ورا كود 2026. شاشة عرض بس: مفيش حاجة بتتغير.',
           isEn ? "Open the admin view" : "افتح لوحة الإدارة") +
+        door("facility", "factory",
+          isEn ? "The facility screen" : "شاشة المنشأة",
+          isEn ? "Requests, candidates for each one, days to hire and commitment alerts, from the sample rows."
+               : "الطلبات، والمرشحين لكل طلب، وأيام التوظيف، وتنبيهات الالتزام، من الصفوف التجريبية.",
+          isEn ? "Open the facility screen" : "افتح شاشة المنشأة") +
+        door("trial-facility", "userCheck",
+          isEn ? "Try it as a facility" : "جرّبها كمنشأة",
+          isEn ? "The facility form prefilled, ending in matched candidates. Nothing is saved."
+               : "فورم المنشأة مليان بيانات جاهزة، وآخره مرشحين مطابقين. مفيش حاجة بتتحفظ.",
+          isEn ? "Start the facility trial" : "ابدأ تجربة المنشأة") +
       '</div>' +
       '<div class="demo-lock-row">' +
         '<button type="button" class="btn btn-outline btn-sm" data-action="demo-lock">' + (isEn ? "Lock" : "اقفل") + '</button>' +
