@@ -239,12 +239,13 @@ window.FA = window.FA || {};
     if (age !== null && age < 15) errs.push({ field: "birthDate", msg: isEn ? "The minimum legal working age on the platform is 15." : "أقل سن قانوني للعمل على المنصة 15 سنة." });
     if (age !== null && age > 65) errs.push({ field: "birthDate", msg: isEn ? "The maximum age accepted is 65." : "أكبر سن مقبول 65 سنة." });
 
-    if (!d.zoneId) errs.push({ field: "zoneId", msg: isEn ? "Pick your markaz." : "اختار مركزك." });
+    if (!d.workType) errs.push({ field: "workType", msg: isEn ? "Write what kind of work you are after: factory work, daily work, work while studying, work that fits your disability, or any work." : "اكتب بتدوّر على شغل إيه: شغل في منشأة، شغل باليومية، شغل وأنا طالب، شغل يناسب إعاقتي، أو أي شغل متاح." });
+    if (!d.zoneId) errs.push({ field: "zoneId", msg: isEn ? "Write your markaz as it is on the list (Sohag City, Tahta, Girga…)." : "اكتب اسم مركزك زي ما هو في القايمة (سوهاج، طهطا، جرجا…)." });
     if (d.sameAsCard === "no" && !String(d.city || "").trim()) {
       errs.push({ field: "city", msg: isEn ? "Write your village or nearest landmark, since you do not live at the card address." : "اكتب قريتك أو أقرب علامة، بما إنك مش ساكن في عنوان البطاقة." });
     }
-    if (!d.roleId) errs.push({ field: "roleId", msg: isEn ? "Pick your trade." : "اختار صنعتك." });
-    if (d.experienceYears === "" || d.experienceYears === null || isNaN(Number(d.experienceYears))) errs.push({ field: "experienceYears", msg: isEn ? "Pick how long you have worked." : "اختار شغلت قد إيه." });
+    if (!d.roleId) errs.push({ field: "roleId", msg: isEn ? "Write your trade in your own words." : "اكتب صنعتك بكلامك." });
+    if (d.experienceYears === "" || d.experienceYears === null || d.experienceYears === undefined || isNaN(Number(d.experienceYears))) errs.push({ field: "experienceYears", msg: isEn ? "Write how many years you have worked — 0 if this is your first job." : "اكتب شغلت كام سنة بالأرقام — 0 لو ده أول شغل ليك." });
     if (!/^01[0125][0-9]{8}$/.test(String(d.phone || "").replace(/\s/g, ""))) errs.push({ field: "phone", msg: isEn ? "Enter a valid Egyptian mobile number (11 digits)." : "أدخل رقم موبايل مصري صحيح (11 رقماً يبدأ بـ 010/011/012/015)." });
     if (!d.declared) errs.push({ field: "declared", msg: isEn ? "Tick that everything you wrote is true." : "علّم إن كل اللي كتبته صح." });
     return errs;
@@ -647,8 +648,8 @@ window.FA = window.FA || {};
         certificate: d.certificate,
         skillVideo: d.skillVideo,
         workType: d.workType || "any",
-        studyTime: d.workType === "student" ? (d.studyTime || "morning") : "",
-        daysPerWeek: d.workType === "daily" ? (Number(d.daysPerWeek) || 0) : 0,
+        studyTime: String(d.studyTime || ""),
+        daysPerWeek: Number(d.daysPerWeek) || 0,
         comfortNote: String(d.comfortNote || "").trim()
       };
       if (previewOnly) {
