@@ -20,6 +20,7 @@ window.FA.demoNote = function (isEn, text, variant) {
 var DEMO_CODE = "2026";
 var DEMO_MAX_TRIES = 5;
 var DEMO_LOCK_MS = 15000;
+var demoDoorsOpen = false;
 
 function ss(key, val) {
   try {
@@ -96,31 +97,8 @@ window.FA.renderDemoView = function () {
 
   if (!window.FA.demoAccess()) return window.FA.renderDemoGate();
 
-  /* what actually came in on this phone, right where he opens the demo */
-  function realStrip(isEn) {
-    var real = window.FA.realRegistrations(state, isEn);
-    var kinds = {};
-    real.forEach(function (r) { var k = isEn ? r.kindEn : r.kindAr; kinds[k] = (kinds[k] || 0) + 1; });
-    var chips = Object.keys(kinds).map(function (k) {
-      return '<span class="badge badge-emerald">' + adminEsc(k) + ' ' + kinds[k] + '</span>';
-    }).join(" ");
-    return '<div class="card" style="margin-top:18px;" data-spot>' +
-      '<div class="split-head">' +
-        '<div>' +
-          '<h2 class="card-title">' + (isEn ? "What came in on this device" : "اللي وصل من الجهاز ده") + '</h2>' +
-          '<p class="muted-sm">' + (real.length
-            ? (isEn
-                ? real.length + " real registration" + (real.length === 1 ? "" : "s") + " saved on this phone. Open the admin view to see every one of them next to the sample rows."
-                : real.length + ' تسجيل حقيقي محفوظ على الموبايل ده. افتح لوحة الإدارة تشوفهم كلهم جنب الصفوف التجريبية.')
-            : (isEn
-                ? "Nothing has been registered on this device yet. Register as a worker or a facility and it shows up here straight away."
-                : 'لسه مفيش حاجة اتسجلت من الجهاز ده. سجّل كموظف أو كمنشأة وهتلاقيها هنا على طول.')) + '</p>' +
-          (chips ? '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">' + chips + '</div>' : '') +
-        '</div>' +
-        '<button type="button" class="btn btn-outline btn-sm" data-nav="admin">' + (isEn ? "Open the admin view" : "افتح لوحة الإدارة") + '</button>' +
-      '</div>' +
-    '</div>';
-  }
+  /* the demo opens on what actually came in; the other screens are one tap away */
+  if (!demoDoorsOpen) return adminPanelBody(state, isEn, true);
 
   function door(view, icon, title, text, btn) {
     return '<div class="card demo-door" data-spot>' +
@@ -137,28 +115,24 @@ window.FA.renderDemoView = function () {
         '<span class="section-eyebrow">' + (isEn ? "Demo area" : "نسخة العرض") + '</span>' +
         '<h1 class="page-title">' + (isEn ? "The demo screens" : "شاشات العرض") + '</h1>' +
         '<p class="page-sub">' + (isEn
-          ? "This link is for you and the judges. Nothing here appears in the menu or the footer."
+          ? "For you and the judges. Nothing here appears in the menu or the footer."
           : 'اللينك ده ليك انت واللجنة. مفيش حاجة من اللي هنا ظاهرة في القايمة ولا في الفوتر.') + '</p>' +
       '</div>' +
-      window.FA.demoNote(isEn, isEn
-        ? "The numbers screen reads the sample data inside this demo. The admin view shows both: what really came in on this device, and the sample rows."
-        : 'شاشة الأرقام على البيانات التجريبية اللي جوه النسخة. لوحة الإدارة بتعرض الاتنين: اللي وصل فعلاً من الجهاز ده، والصفوف التجريبية.') +
-      realStrip(isEn) +
       '<div class="grid-2" style="margin-top:18px;align-items:stretch;">' +
         door("numbers", "chart",
           isEn ? "The platform in numbers" : "أرقام المنصة",
-          isEn ? "Workers, factories, hires and average days, counted from the sample rows."
-               : 'الموظفين والمنشآت والتعيينات ومتوسط الأيام، محسوبين من الصفوف التجريبية.',
+          isEn ? "Workers, factories, hires and average days, from the sample rows."
+               : 'الموظفين والمنشآت والتعيينات ومتوسط الأيام، من الصفوف التجريبية.',
           isEn ? "Open the numbers" : "افتح الأرقام") +
         door("admin", "users",
-          isEn ? "Admin (mock-up)" : "لوحة الإدارة (عرض)",
-          isEn ? "Everyone registered, behind the code 2026: what came in on this device on top, the sample rows under it."
-               : 'كل اللي سجلوا، ورا كود 2026: اللي وصل من الجهاز ده فوق، والصفوف التجريبية تحته.',
-          isEn ? "Open the admin view" : "افتح لوحة الإدارة") +
+          isEn ? "The registrations" : "التسجيلات",
+          isEn ? "Everyone registered: what came in on this device, then the sample rows."
+               : 'كل اللي سجلوا: اللي وصل من الجهاز ده، وبعده الصفوف التجريبية.',
+          isEn ? "Open the registrations" : "افتح التسجيلات") +
         door("facility", "factory",
           isEn ? "The facility screen" : "شاشة المنشأة",
-          isEn ? "Requests, candidates for each one, days to hire and commitment alerts, from the sample rows."
-               : "الطلبات، والمرشحين لكل طلب، وأيام التوظيف، وتنبيهات الالتزام، من الصفوف التجريبية.",
+          isEn ? "Requests, candidates, days to hire and commitment alerts, from the sample rows."
+               : "الطلبات، والمرشحين، وأيام التوظيف، وتنبيهات الالتزام، من الصفوف التجريبية.",
           isEn ? "Open the facility screen" : "افتح شاشة المنشأة") +
         door("trial-facility", "userCheck",
           isEn ? "Try it as a facility" : "جرّبها كمنشأة",
@@ -169,8 +143,8 @@ window.FA.renderDemoView = function () {
       '<div class="demo-lock-row">' +
         '<button type="button" class="btn btn-outline btn-sm" data-action="demo-lock">' + (isEn ? "Lock" : "اقفل") + '</button>' +
         '<span class="muted-sm">' + (isEn
-          ? "Locks both screens again for this tab."
-          : 'بيقفل الشاشتين تاني في التاب ده.') + '</span>' +
+          ? "Locks the demo again for this tab."
+          : 'بيقفل النسخة تاني في التاب ده.') + '</span>' +
       '</div>' +
     '</div>' +
   '</section>';
@@ -313,7 +287,7 @@ window.FA.renderNumbersView = function () {
 /* ---------------- admin mock-up ----------------
    The sample rows ship inside the build. Anything a visitor registers is
    written to this device's localStorage, so the panel tells the two apart by
-   id and lists what actually came in, next to the examples.
+   id and lists what actually came in, in full, next to the examples.
    ------------------------------------------------------------------------- */
 
 function adminEsc(v) {
@@ -358,23 +332,82 @@ function adminStatusLabel(status, isEn) {
   return status ? adminEsc(status) : "—";
 }
 
-/* Every kind the site accepts, read back from this device's saved state. */
+function regYes(v, isEn) {
+  if (v === true) return isEn ? "Yes" : "أيوة";
+  if (v === false) return isEn ? "No" : "لأ";
+  return "—";
+}
+
+function regKindLabel(id, isEn) {
+  var list = (window.FA.spec && window.FA.spec.supportCategories) || [];
+  var hit = list.filter(function (c) { return c.id === id; })[0];
+  return hit ? (isEn ? hit.en : hit.ar) : (id || "—");
+}
+
+function regWorkType(id, isEn) {
+  var map = {
+    factory: ["شغل في منشأة", "In a facility"],
+    shop: ["شغل في محل أو مطعم", "Shop or restaurant"],
+    daily: ["باليومية", "Day work"],
+    student: ["طالب بدور على شغل جانبي", "Student, part time"],
+    any: ["أي شغل", "Any work"]
+  };
+  var hit = map[String(id || "")];
+  if (hit) return isEn ? hit[1] : hit[0];
+  return id ? adminEsc(id) : "—";
+}
+
+/* Every kind the site accepts, read back from this device's saved state,
+   with the whole record so the panel can show what the person actually wrote. */
 window.FA.realRegistrations = function (state, isEn) {
   var sets = sampleIdSets();
   var S = window.FA.store;
   var rows = [];
   function zone(id) { return id ? S.getZoneLabel(id) : "—"; }
   function st(status) { return adminStatusLabel(status, isEn); }
+  function push(row) { row.detail = (row.detail || []).map(function (kv) { return [kv[0], kv[1] === 0 ? "0" : (kv[1] === undefined || kv[1] === null || kv[1] === "" ? "—" : adminEsc(kv[1]))]; }); rows.push(row); }
 
   (state.workers || []).forEach(function (w) {
     if (sets.workers[w.id]) return;
-    rows.push({
+    var age = S.ageFrom(w.birthDate);
+    push({
+      key: "worker:" + w.id,
       kindAr: "موظف", kindEn: "Worker",
       title: w.nameAr || w.nameEn || "—",
       sub: [S.getRoleLabel(w.roleId), w.phone].filter(Boolean).join(" · "),
       place: zone(w.zoneId),
       date: w.availabilityUpdatedAt || "",
-      status: w.verified ? (isEn ? "Verified" : "موثّق") : (isEn ? "Not yet" : "لسه")
+      status: w.verified ? (isEn ? "Verified" : "موثّق") : (isEn ? "Not yet" : "لسه"),
+      detail: [
+        [isEn ? "Full name" : "الاسم الرباعي", w.nameAr],
+        [isEn ? "National ID" : "الرقم القومي", w.nationalId],
+        [isEn ? "Birth date (from the number)" : "تاريخ الميلاد (من الرقم)", w.birthDate],
+        [isEn ? "Gender (from the number)" : "النوع (من الرقم)", w.gender === "female" ? (isEn ? "Female" : "أنثى") : (isEn ? "Male" : "ذكر")],
+        [isEn ? "Age" : "السن", age === null ? "" : age],
+        [isEn ? "Phone" : "الموبايل", w.phone],
+        [isEn ? "Markaz" : "المركز", zone(w.zoneId)],
+        [isEn ? "Village / nearest landmark" : "القرية أو أقرب علامة", w.city],
+        [isEn ? "Address on the card" : "عنوان البطاقة", w.cardAddress],
+        [isEn ? "Lives at the card address" : "ساكن في عنوان البطاقة", regYes(w.sameAsCard !== false, isEn)],
+        [isEn ? "Trade" : "الصنعة", S.getRoleLabel(w.roleId)],
+        [isEn ? "Experience" : "الخبرة", (Number(w.experienceYears) || 0) + (isEn ? " years" : " سنة")],
+        [isEn ? "Skills" : "المهارات", (w.skillsAr || []).join("، ")],
+        [isEn ? "Last workplace" : "آخر مكان عمل", w.prevWorkPlaces],
+        [isEn ? "Expected monthly pay" : "الراتب المتوقع", w.expectedSalary ? w.expectedSalary + (isEn ? " EGP" : " جنيه") : ""],
+        [isEn ? "Availability" : "الجاهزية", S.getAvailabilityLabel(w.availability)],
+        [isEn ? "Kind of work wanted" : "نوع الشغل المطلوب", regWorkType(w.workType, isEn)],
+        [isEn ? "Study time" : "وقت الدراسة", w.studyTime === "evening" ? (isEn ? "Evening" : "مسائي") : (w.studyTime === "morning" ? (isEn ? "Morning" : "صباحي") : "")],
+        [isEn ? "Days per week" : "أيام في الأسبوع", w.daysPerWeek || ""],
+        [isEn ? "Distance to the industrial zone" : "المسافة للمنطقة الصناعية", w.distanceKm ? w.distanceKm + (isEn ? " km" : " كم") : ""],
+        [isEn ? "Phone confirmed" : "الموبايل متأكد", regYes(!!w.phoneVerified, isEn)],
+        [isEn ? "Skill test" : "اختبار المهارة", regYes(!!w.skillTestPassed, isEn)],
+        [isEn ? "Registered on" : "تاريخ التسجيل", w.availabilityUpdatedAt]
+      ],
+      photos: [
+        w.idFront ? { label: isEn ? "Card front" : "وش البطاقة", src: w.idFront } : null,
+        w.idBack ? { label: isEn ? "Card back" : "ظهر البطاقة", src: w.idBack } : null,
+        w.selfie ? { label: isEn ? "Personal photo" : "الصورة الشخصية", src: w.selfie } : null
+      ].filter(Boolean)
     });
   });
 
@@ -383,117 +416,245 @@ window.FA.realRegistrations = function (state, isEn) {
     p.officerEmail || p.address || (p.photos || []).length || p.subscribed || p.confirmedByPhone ||
     p.gpsCaptured || p.activityAr);
   if (facilityReal) {
-    rows.push({
+    var myRequests = (state.requests || []).filter(function (r) { return !sets.requests[r.id]; });
+    var reqLines = myRequests.length
+      ? myRequests.map(function (r) {
+          return (r.titleAr || "—") + " — " + (r.neededCount || 1) + (isEn ? " needed" : " مطلوب") + " · " + st(r.status);
+        }).join(" / ")
+      : (isEn ? "None published yet" : "لسه مفيش طلب منشور");
+    push({
+      key: "facility:1",
       kindAr: "منشأة", kindEn: "Facility",
       title: p.nameAr || "—",
       sub: [p.activityAr, p.officerName, p.officerPhone].filter(Boolean).join(" · "),
       place: zone(p.zoneId),
       date: "",
-      status: p.subscribed ? (isEn ? "Package active" : "الباقة مفعلة") : (isEn ? "File open" : "ملف مفتوح")
+      status: p.subscribed ? (isEn ? "Package active" : "الباقة مفعلة") : (isEn ? "File open" : "ملف مفتوح"),
+      detail: [
+        [isEn ? "Trade name" : "الاسم التجاري", p.nameAr],
+        [isEn ? "Activity" : "النشاط", p.activityAr],
+        [isEn ? "Current workers" : "عدد الموظفين الحالي", p.currentWorkers],
+        [isEn ? "Markaz" : "المركز", zone(p.zoneId)],
+        [isEn ? "Full address" : "العنوان بالكامل", p.address],
+        [isEn ? "Map pin" : "الدبوس على الخريطة", p.gpsCaptured ? (p.gpsLat + ", " + p.gpsLng) : ""],
+        [isEn ? "Commercial register no." : "رقم السجل التجاري", p.registryNo],
+        [isEn ? "Register expiry" : "انتهاء السجل", p.registryExpiry],
+        [isEn ? "Tax card expiry" : "انتهاء البطاقة الضريبية", p.taxExpiry],
+        [isEn ? "Register matched" : "السجل مطابق", regYes(!!p.registryChecked, isEn)],
+        [isEn ? "Officer" : "المسؤول", [p.officerName, p.officerTitle].filter(Boolean).join(" — ")],
+        [isEn ? "Officer mobile" : "جوال المسؤول", p.officerPhone],
+        [isEn ? "Official email" : "البريد الرسمي", p.officerEmail],
+        [isEn ? "Officer mobile confirmed" : "جوال المسؤول متأكد", regYes(!!p.officerVerified, isEn)],
+        [isEn ? "Ad package" : "باقة الإعلان", regYes(!!p.subscribed, isEn)],
+        [isEn ? "Confirmed by phone" : "اتأكد هاتفياً", regYes(!!p.confirmedByPhone, isEn)],
+        [isEn ? "Hiring requests" : "طلبات التوظيف", reqLines]
+      ],
+      photos: [
+        p.logo ? { label: isEn ? "Logo" : "الشعار", src: p.logo } : null,
+        p.registryFile ? { label: isEn ? "Register file" : "ملف السجل", src: p.registryFile } : null,
+        p.taxFile ? { label: isEn ? "Tax card file" : "ملف البطاقة الضريبية", src: p.taxFile } : null
+      ].concat((p.photos || []).slice(0, 4).map(function (src, i) {
+        return { label: (isEn ? "Plant photo " : "صورة المنشأة ") + (i + 1), src: src };
+      })).filter(Boolean)
     });
   }
 
   (state.requests || []).forEach(function (r) {
     if (sets.requests[r.id]) return;
-    rows.push({
+    push({
+      key: "request:" + r.id,
       kindAr: "طلب توظيف", kindEn: "Hiring request",
       title: r.titleAr || "—",
       sub: [(r.neededCount || 1) + (isEn ? " needed" : " مطلوب"), p.nameAr].filter(Boolean).join(" · "),
       place: zone(r.zoneId),
       date: r.createdAt || "",
-      status: st(r.status)
+      status: st(r.status),
+      detail: [
+        [isEn ? "Request" : "الطلب", r.titleAr],
+        [isEn ? "Facility" : "المنشأة", p.nameAr],
+        [isEn ? "Trade" : "الصنعة", S.getRoleLabel(r.roleId)],
+        [isEn ? "Workers needed" : "عدد المطلوب", r.neededCount],
+        [isEn ? "Markaz" : "المركز", zone(r.zoneId)],
+        [isEn ? "Shift" : "الوردية", S.getShiftLabel(r.shiftId)],
+        [isEn ? "Salary" : "الراتب", r.salary ? r.salary + (r.salaryType === "daily" ? (isEn ? " / day" : " / يوم") : (isEn ? " / month" : " / شهر")) : ""],
+        [isEn ? "Hours" : "الساعات", r.hours],
+        [isEn ? "Transport" : "المواصلات", regYes(!!r.transport, isEn)],
+        [isEn ? "Insurance" : "التأمين", regYes(!!r.insurance, isEn)],
+        [isEn ? "Experience wanted" : "الخبرة المطلوبة", r.experienceId ? S.getRoleLabel(r.experienceId) : ""],
+        [isEn ? "Start date" : "تاريخ البدء", r.startDate],
+        [isEn ? "Interview address" : "مكان المقابلة", r.interviewAddress],
+        [isEn ? "Receiver" : "المستلم", r.receiver],
+        [isEn ? "Skills" : "المهارات", r.skills],
+        [isEn ? "Notes" : "ملاحظات", r.notesAr],
+        [isEn ? "Created" : "تاريخ الإنشاء", r.createdAt]
+      ]
     });
   });
 
   (state.jobPosts || []).forEach(function (j) {
     if (sets.jobPosts[j.id]) return;
-    rows.push({
+    push({
+      key: "jobPost:" + j.id,
       kindAr: "إعلان وظيفة", kindEn: "Job post",
       title: [j.factoryAr, S.getRoleLabel(j.roleId)].filter(Boolean).join(" — "),
       sub: (j.count || 1) + (isEn ? " needed" : " مطلوب"),
       place: zone(j.zoneId),
       date: j.postedAt || "",
-      status: isEn ? "Published" : "منشور"
+      status: isEn ? "Published" : "منشور",
+      detail: [
+        [isEn ? "Facility" : "المنشأة", j.factoryAr],
+        [isEn ? "Trade" : "الصنعة", S.getRoleLabel(j.roleId)],
+        [isEn ? "Workers needed" : "عدد المطلوب", j.count],
+        [isEn ? "Salary" : "الراتب", j.salary],
+        [isEn ? "Shift" : "الوردية", S.getShiftLabel(j.shiftId)],
+        [isEn ? "Hours" : "الساعات", j.hours],
+        [isEn ? "Transport" : "المواصلات", regYes(!!j.transport, isEn)],
+        [isEn ? "Markaz" : "المركز", zone(j.zoneId)],
+        [isEn ? "Posted" : "تاريخ النشر", j.postedAt]
+      ]
     });
   });
 
-  (state.applications || []).forEach(function (a) {
-    rows.push({
+  (state.applications || []).forEach(function (a, i) {
+    push({
+      key: "application:" + i,
       kindAr: "تقديم على وظيفة", kindEn: "Job application",
       title: a.jobTitleAr || "—",
       sub: "",
       place: "—",
       date: a.createdAt || "",
-      status: st(a.status)
+      status: st(a.status),
+      detail: [
+        [isEn ? "Job" : "الوظيفة", a.jobTitleAr],
+        [isEn ? "Match score" : "نسبة المطابقة", a.score === undefined ? "" : a.score + "%"],
+        [isEn ? "Status" : "الحالة", st(a.status)],
+        [isEn ? "Sent" : "تاريخ التقديم", a.createdAt]
+      ]
     });
   });
 
   (state.tickets || []).forEach(function (t) {
-    rows.push({
+    push({
+      key: "ticket:" + t.id,
       kindAr: "رسالة دعم", kindEn: "Support message",
       title: t.subject || t.category || "—",
       sub: [t.name, t.phone].filter(Boolean).join(" · "),
       place: "—",
       date: t.createdAt || "",
-      status: st(t.status)
+      status: st(t.status),
+      detail: [
+        [isEn ? "Ticket" : "رقم التذكرة", t.id],
+        [isEn ? "Name" : "الاسم", t.name],
+        [isEn ? "Mobile" : "الموبايل", t.phone],
+        [isEn ? "Category" : "نوع المشكلة", regKindLabel(t.category, isEn)],
+        [isEn ? "Subject" : "الموضوع", t.subject],
+        [isEn ? "Details" : "التفاصيل", t.body],
+        [isEn ? "Created" : "تاريخ الإنشاء", t.createdAt]
+      ]
     });
   });
 
   (state.enrollments || []).forEach(function (e) {
-    rows.push({
+    push({
+      key: "enrollment:" + e.programId,
       kindAr: "تسجيل في تدريب", kindEn: "Training enrollment",
       title: e.titleAr || "—",
       sub: e.certificateCode || "",
       place: "—",
       date: e.enrolledAt || "",
-      status: st(e.status)
+      status: st(e.status),
+      detail: [
+        [isEn ? "Program" : "البرنامج", e.titleAr],
+        [isEn ? "Status" : "الحالة", st(e.status)],
+        [isEn ? "Certificate code" : "كود الشهادة", e.certificateCode],
+        [isEn ? "Enrolled" : "تاريخ التسجيل", e.enrolledAt]
+      ]
     });
   });
 
   (state.exchangeRequests || []).forEach(function (r) {
-    rows.push({
+    push({
+      key: "exchangeRequest:" + r.id,
       kindAr: "طلب تبادل عمالة", kindEn: "Labour exchange request",
       title: r.factoryName || "—",
       sub: [(r.needed || 1) + (isEn ? " workers" : " عامل"), r.contact].filter(Boolean).join(" · "),
       place: "—",
       date: r.createdAt || "",
-      status: st(r.status)
+      status: st(r.status),
+      detail: [
+        [isEn ? "Request" : "الطلب", r.id],
+        [isEn ? "Facility" : "المنشأة", r.factoryName],
+        [isEn ? "Contact" : "التواصل", r.contact],
+        [isEn ? "Workers needed" : "عدد العمال", r.needed],
+        [isEn ? "Note" : "ملاحظة", r.note],
+        [isEn ? "Status" : "الحالة", st(r.status)],
+        [isEn ? "Created" : "تاريخ الإنشاء", r.createdAt]
+      ]
     });
   });
 
   (state.exchangeListings || []).forEach(function (l) {
     if (sets.exchangeListings[l.id]) return;
-    rows.push({
+    push({
+      key: "exchangeListing:" + l.id,
       kindAr: "عرض عمالة فائضة", kindEn: "Surplus listing",
       title: l.factoryAr || "—",
       sub: (l.surplus || 1) + (isEn ? " workers" : " عامل"),
       place: zone(l.zoneId),
       date: "",
-      status: isEn ? "Published" : "منشور"
+      status: isEn ? "Published" : "منشور",
+      detail: [
+        [isEn ? "Facility" : "المنشأة", l.factoryAr],
+        [isEn ? "Markaz" : "المركز", zone(l.zoneId)],
+        [isEn ? "Trade" : "الصنعة", S.getRoleLabel(l.roleId)],
+        [isEn ? "Surplus" : "عدد الفائض", l.surplus],
+        [isEn ? "Period" : "المدة", l.arPeriod],
+        [isEn ? "Note" : "ملاحظة", l.arNote]
+      ]
     });
   });
 
   (state.startupApplications || []).forEach(function (s) {
-    rows.push({
+    push({
+      key: "startup:" + s.id,
       kindAr: "طلب مشروع", kindEn: "Startup application",
       title: s.name || "—",
       sub: [s.owner, s.scope].filter(Boolean).join(" · "),
       place: zone(s.zoneId),
       date: s.createdAt || "",
-      status: st(s.status)
+      status: st(s.status),
+      detail: [
+        [isEn ? "Project" : "المشروع", s.name],
+        [isEn ? "Owner" : "صاحب المشروع", s.owner],
+        [isEn ? "Markaz" : "المركز", zone(s.zoneId)],
+        [isEn ? "Scope" : "النشاط", s.scope],
+        [isEn ? "ID proof" : "إثبات الهوية", regYes(!!s.idProof, isEn)],
+        [isEn ? "Location proof" : "إثبات المكان", regYes(!!s.locationProof, isEn)],
+        [isEn ? "Status" : "الحالة", st(s.status)],
+        [isEn ? "Created" : "تاريخ الإنشاء", s.createdAt]
+      ]
     });
   });
 
   (state.placements || []).forEach(function (pl) {
     if (sets.placements[pl.id]) return;
     var w = (state.workers || []).filter(function (x) { return x.id === pl.workerId; })[0];
-    rows.push({
+    push({
+      key: "placement:" + pl.id,
       kindAr: "تعيين جديد", kindEn: "New hire",
       title: w ? w.nameAr : pl.workerId,
       sub: [pl.requestId, pl.roleId ? S.getRoleLabel(pl.roleId) : ""].filter(Boolean).join(" · "),
       place: zone(pl.zoneId),
       date: pl.startDate || "",
-      status: st(pl.status)
+      status: st(pl.status),
+      detail: [
+        [isEn ? "Worker" : "الموظف", w ? w.nameAr : pl.workerId],
+        [isEn ? "Request" : "الطلب", pl.requestId],
+        [isEn ? "Trade" : "الصنعة", pl.roleId ? S.getRoleLabel(pl.roleId) : ""],
+        [isEn ? "Markaz" : "المركز", zone(pl.zoneId)],
+        [isEn ? "Start date" : "تاريخ البدء", pl.startDate],
+        [isEn ? "Status" : "الحالة", st(pl.status)]
+      ]
     });
   });
 
@@ -506,34 +667,53 @@ window.FA.realRegistrations = function (state, isEn) {
   return rows;
 };
 
-window.FA.renderAdminView = function () {
-  var state = window.FA.store.getState();
-  var isEn = state.lang === "en";
-  var open = !!state.adminOpen;
+/* ---------------- one row of the real block: closed it is a summary,
+   opened it shows every field the person filled in ---------------- */
+function regDetailHtml(row, isEn) {
+  var rows = (row.detail || []).map(function (kv) {
+    return '<div style="display:flex;gap:10px;padding:6px 0;border-bottom:1px dashed var(--border-color);">' +
+      '<span style="flex:0 0 42%;color:var(--text-secondary);font-size:.8rem;line-height:1.5;">' + kv[0] + '</span>' +
+      '<span style="flex:1;font-weight:600;font-size:.85rem;line-height:1.5;word-break:break-word;">' + kv[1] + '</span>' +
+    '</div>';
+  }).join("");
+  var photos = (row.photos || []).map(function (ph) {
+    return '<figure style="margin:0;text-align:center;">' +
+      '<img src="' + ph.src + '" alt="" style="width:96px;height:72px;object-fit:cover;border-radius:10px;border:1px solid var(--border-color);background:var(--white);" />' +
+      '<figcaption class="muted-sm" style="font-size:.7rem;">' + ph.label + '</figcaption>' +
+    '</figure>';
+  }).join("");
+  return '<div style="padding:4px 14px 14px;">' +
+    rows +
+    (photos ? '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">' + photos + '</div>' : '') +
+    '<div style="margin-top:14px;">' +
+      '<button type="button" class="btn btn-sm btn-outline" data-action="reg-delete" data-reg-key="' + adminEsc(row.key) + '" style="color:#b91c1c;border-color:#fca5a5;">' +
+        (isEn ? "Delete this registration" : "امسح التسجيل ده") +
+      '</button>' +
+    '</div>' +
+  '</div>';
+}
 
-  if (!open) {
-    return '<section class="section-sm">' +
-      '<div class="container container-narrow">' +
-        '<div class="page-head">' +
-          '<span class="section-eyebrow">' + (isEn ? "Admin" : "الإدارة") + '</span>' +
-          '<h1 class="page-title">' + (isEn ? "The admin view" : "لوحة الإدارة") + '</h1>' +
-          '<p class="page-sub">' + (isEn
-            ? "Everyone registered, behind a code: the real registrations made on this device, and the demo's sample rows under them."
-            : 'كل اللي سجلوا، ورا كود: التسجيلات الحقيقية اللي اتعملت من الجهاز ده، وتحتها الصفوف التجريبية.') + '</p>' +
-        '</div>' +
-        window.FA.demoNote(isEn, isEn
-          ? "View only: nothing behind the code can approve, delete or change anyone."
-          : 'شاشة عرض بس: مفيش أي حاجة ورا الكود بتوافق أو بتحذف أو بتعدّل حد.') +
-        '<form id="admin-gate" class="card" style="max-width:420px;margin-top:18px;">' +
-          '<label class="form-label" for="admin-code">' + (isEn ? "Access code" : "كود الدخول") + '</label>' +
-          '<input class="form-control ltr-input" id="admin-code" name="code" inputmode="numeric" autocomplete="off" placeholder="••••" />' +
-          '<span class="form-hint">' + (isEn ? "Demo code: 2026" : "كود العرض التجريبي: 2026") + '</span>' +
-          '<button type="submit" class="btn btn-primary btn-block" style="margin-top:12px;">' + (isEn ? "Open the view" : "افتح الشاشة") + '</button>' +
-        '</form>' +
+function regRowHtml(row, isEn) {
+  var meta = [isEn ? row.kindEn : row.kindAr, row.place && row.place !== "—" ? row.place : "", row.date]
+    .filter(Boolean).join(" · ");
+  return '<details style="border:1px solid var(--border-color);border-radius:14px;background:var(--slate-50);margin:0 0 10px;">' +
+    '<summary style="cursor:pointer;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">' +
+      '<div style="flex:1;min-width:180px;">' +
+        '<strong style="display:block;">' + adminEsc(row.title) + '</strong>' +
+        '<span class="muted-sm">' + adminEsc(meta) + (row.sub ? ' — ' + adminEsc(row.sub) : '') + '</span>' +
       '</div>' +
-    '</section>';
-  }
+      '<div class="row-actions">' +
+        '<span class="badge badge-emerald">' + (isEn ? "Real" : "حقيقي") + '</span>' +
+        '<span class="badge badge-navy">' + adminEsc(row.status) + '</span>' +
+        '<span class="badge badge-teal">' + (isEn ? "Details" : "التفاصيل") + '</span>' +
+      '</div>' +
+    '</summary>' +
+    regDetailHtml(row, isEn) +
+  '</details>';
+}
 
+/* the panel itself: first on the page are the real registrations, then the samples */
+function adminPanelBody(state, isEn, isDemo) {
   var real = window.FA.realRegistrations(state, isEn);
   var sets = sampleIdSets();
   var workers = (state.workers || []).slice(0, 20);
@@ -547,27 +727,42 @@ window.FA.renderAdminView = function () {
   });
   var samplePlacements = (state.placements || []).filter(function (pl) { return sets.placements[pl.id]; }).length;
 
-  /* one row per real record: it stacks on a phone instead of a table that runs off the side */
-  var realTable = real.length
-    ? '<div class="apps-list" style="margin-top:12px;">' +
-        real.map(function (r) {
-          var meta = [isEn ? r.kindEn : r.kindAr, r.place && r.place !== "—" ? r.place : "", r.date]
-            .filter(Boolean).join(" · ");
-          return '<div class="app-row">' +
-            '<div>' +
-              '<strong>' + adminEsc(r.title) + '</strong>' +
-              '<span class="muted-sm">' + adminEsc(meta) + (r.sub ? ' — ' + adminEsc(r.sub) : '') + '</span>' +
+  var clearBar = real.length
+    ? (regsConfirm
+        ? '<div class="alert" style="margin-top:12px;background:#fef2f2;border:1px solid #fecaca;border-radius:12px;padding:12px 14px;">' +
+            '<strong style="display:block;margin-bottom:4px;">' + (isEn ? "Delete every real registration on this device?" : "نمسح كل التسجيلات الحقيقية من الجهاز ده؟") + '</strong>' +
+            '<span class="muted-sm">' + (isEn ? "This cannot be undone. The sample rows stay." : "مش هينفع نرجّعها. الصفوف التجريبية هتفضل زي ما هي.") + '</span>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">' +
+              '<button type="button" class="btn btn-sm" data-action="regs-clear-confirm" style="background:#b91c1c;color:#fff;border-color:#b91c1c;">' + (isEn ? "Yes, delete all" : "أيوة، امسح الكل") + '</button>' +
+              '<button type="button" class="btn btn-sm btn-outline" data-action="regs-clear-cancel">' + (isEn ? "Cancel" : "إلغاء") + '</button>' +
             '</div>' +
-            '<div class="row-actions">' +
-              '<span class="badge badge-emerald">' + (isEn ? "Real" : "حقيقي") + '</span>' +
-              '<span class="badge badge-navy">' + adminEsc(r.status) + '</span>' +
-            '</div>' +
-          '</div>';
-        }).join("") +
-      '</div>'
-    : '<p class="muted-sm" style="margin-top:12px;">' + (isEn
-        ? "Nothing real has come in on this device yet. Register as a worker or a facility and it appears here straight away."
-        : 'لسه مفيش أي تسجيل حقيقي على الجهاز ده. سجّل كموظف أو كمنشأة وهتلاقيه هنا على طول.') + '</p>';
+          '</div>'
+        : '<button type="button" class="btn btn-sm btn-outline" data-action="regs-clear" style="color:#b91c1c;border-color:#fca5a5;">' + (isEn ? "Delete all registrations" : "امسح كل التسجيلات") + '</button>')
+    : "";
+
+  var realBlock =
+    '<div class="card" style="margin-top:18px;" data-spot>' +
+      '<div class="split-head">' +
+        '<div>' +
+          '<h2 class="card-title">' + (isEn ? "Real registrations from this device" : "تسجيلات حقيقية من الجهاز ده") + '</h2>' +
+          '<p class="muted-sm">' + (isEn
+            ? "Everything anyone registers here lands in this list. Open a row to see every field they filled in."
+            : 'أي حد يسجل من الجهاز ده بيوصل في الليستة دي. افتح أي صف تشوف كل البيانات اللي كتبها.') + '</p>' +
+        '</div>' +
+        '<div class="row-actions" style="flex-wrap:wrap;">' +
+          '<span class="badge badge-emerald">' + real.length + (isEn ? " real" : " حقيقي") + '</span>' +
+          clearBar +
+        '</div>' +
+      '</div>' +
+      (real.length
+        ? '<div style="margin-top:12px;">' + real.map(function (r) { return regRowHtml(r, isEn); }).join("") + '</div>'
+        : '<p class="muted-sm" style="margin-top:12px;">' + (isEn
+            ? "Nothing real has come in on this device yet. Register as a worker or a facility and it appears here straight away."
+            : 'لسه مفيش أي تسجيل حقيقي على الجهاز ده. سجّل كموظف أو كمنشأة وهتلاقيه هنا على طول.') + '</p>') +
+      '<p class="muted-sm" style="margin-top:10px;">' + (isEn
+        ? "These rows are saved in this device's storage only, so a registration made on another phone does not show here."
+        : 'الصفوف دي محفوظة على الجهاز ده بس، فالتسجيل اللي يتعمل من موبايل تاني مش هيظهر هنا.') + '</p>' +
+    '</div>';
 
   return '<section class="section-sm">' +
     '<div class="container">' +
@@ -579,33 +774,21 @@ window.FA.renderAdminView = function () {
             ? "What actually came in on this device, then the demo's sample rows."
             : 'اللي وصل فعلاً من الجهاز ده، وتحته الصفوف التجريبية بتاعة النسخة.') + '</p>' +
         '</div>' +
-        '<button type="button" class="btn btn-outline btn-sm" data-action="admin-lock">' + (isEn ? "Close" : "اقفل") + '</button>' +
+        (isDemo
+          ? '<button type="button" class="btn btn-outline btn-sm" data-action="demo-doors">' + (isEn ? "The other demo screens" : "شاشات العرض التانية") + '</button>'
+          : '<button type="button" class="btn btn-outline btn-sm" data-action="admin-lock">' + (isEn ? "Close" : "اقفل") + '</button>') +
       '</div>' +
       window.FA.demoNote(isEn, isEn
-        ? "Rows tagged Real are registrations saved on this device. Rows tagged Example ship inside the demo. Nothing here can approve, delete or change anyone."
-        : 'الصفوف اللي عليها شارة «حقيقي» دي تسجيلات محفوظة على الجهاز ده. واللي عليها «مثال» دي بيانات جوه النسخة. مفيش هنا أي موافقة أو حذف أو تعديل لأي حد.') +
+        ? "Rows tagged Real are registrations saved on this device. Rows tagged Example ship inside the demo. Nothing here can approve or change anyone; the only thing that deletes is the button you press."
+        : 'الصفوف اللي عليها شارة «حقيقي» دي تسجيلات محفوظة على الجهاز ده. واللي عليها «مثال» دي بيانات جوه النسخة. مفيش هنا أي موافقة أو تعديل لأي حد، والحاجة الوحيدة اللي بتمسح هي الزرار اللي بتدوس عليه.') +
+
+      realBlock +
 
       '<div class="kpi-cards" style="margin-top:18px;">' +
         '<div class="kpi-card"><strong class="kpi-num">' + real.length + '</strong><span class="kpi-label">' + (isEn ? "real registrations" : "تسجيل حقيقي") + '</span><span class="kpi-tag">' + (isEn ? "real" : "حقيقي") + '</span></div>' +
         '<div class="kpi-card"><strong class="kpi-num">' + workers.length + '</strong><span class="kpi-label">' + (isEn ? "workers" : "موظف") + '</span><span class="kpi-tag">' + (isEn ? "example" : "مثال") + '</span></div>' +
         '<div class="kpi-card"><strong class="kpi-num">' + factories.length + '</strong><span class="kpi-label">' + (isEn ? "factories" : "منشأة") + '</span><span class="kpi-tag">' + (isEn ? "example" : "مثال") + '</span></div>' +
         '<div class="kpi-card"><strong class="kpi-num">' + samplePlacements + '</strong><span class="kpi-label">' + (isEn ? "placements" : "تعيين") + '</span><span class="kpi-tag">' + (isEn ? "example" : "مثال") + '</span></div>' +
-      '</div>' +
-
-      '<div class="card" style="margin-top:18px;" data-spot>' +
-        '<div class="split-head">' +
-          '<div>' +
-            '<h2 class="card-title">' + (isEn ? "Real registrations from this device" : "تسجيلات حقيقية من الجهاز ده") + '</h2>' +
-            '<p class="muted-sm">' + (isEn
-              ? "Anything the site accepts lands here: a worker, a facility, a hiring request, a job application, a support message, a training sign-up, a labour-exchange request, a startup application, a hire."
-              : 'أي حاجة الموقع بيقبلها بتوصل هنا: موظف، منشأة، طلب توظيف، تقديم على وظيفة، رسالة دعم، تسجيل في تدريب، طلب تبادل عمالة، طلب مشروع، تعيين.') + '</p>' +
-          '</div>' +
-          '<span class="badge badge-emerald">' + real.length + (isEn ? " real" : " حقيقي") + '</span>' +
-        '</div>' +
-        realTable +
-        '<p class="muted-sm" style="margin-top:10px;">' + (isEn
-          ? "These rows are saved in this device's storage only, so a registration made on another phone does not show here."
-          : 'الصفوف دي محفوظة على الجهاز ده بس، فالتسجيل اللي يتعمل من موبايل تاني مش هيظهر هنا.') + '</p>' +
       '</div>' +
 
       '<h2 class="card-title" style="margin-top:26px;">' + (isEn ? "Workers" : "الموظفين") + '</h2>' +
@@ -630,7 +813,146 @@ window.FA.renderAdminView = function () {
       '</tbody></table></div>' +
     '</div>' +
   '</section>';
+}
+
+window.FA.renderAdminView = function () {
+  var state = window.FA.store.getState();
+  var isEn = state.lang === "en";
+
+  if (!state.adminOpen) {
+    return '<section class="section-sm">' +
+      '<div class="container container-narrow">' +
+        '<div class="page-head">' +
+          '<span class="section-eyebrow">' + (isEn ? "Admin" : "الإدارة") + '</span>' +
+          '<h1 class="page-title">' + (isEn ? "The admin view" : "لوحة الإدارة") + '</h1>' +
+          '<p class="page-sub">' + (isEn
+            ? "Everyone registered, behind a code: the real registrations made on this device, and the demo's sample rows under them."
+            : 'كل اللي سجلوا، ورا كود: التسجيلات الحقيقية اللي اتعملت من الجهاز ده، وتحتها الصفوف التجريبية.') + '</p>' +
+        '</div>' +
+        window.FA.demoNote(isEn, isEn
+          ? "View only for the sample rows: nothing behind the code can approve or change anyone."
+          : 'شاشة عرض للصفوف التجريبية: مفيش أي حاجة ورا الكود بتوافق أو بتعدّل حد.') +
+        '<form id="admin-gate" class="card" style="max-width:420px;margin-top:18px;">' +
+          '<label class="form-label" for="admin-code">' + (isEn ? "Access code" : "كود الدخول") + '</label>' +
+          '<input class="form-control ltr-input" id="admin-code" name="code" inputmode="numeric" autocomplete="off" placeholder="••••" />' +
+          '<span class="form-hint">' + (isEn ? "Demo code: 2026" : "كود العرض التجريبي: 2026") + '</span>' +
+          '<button type="submit" class="btn btn-primary btn-block" style="margin-top:12px;">' + (isEn ? "Open the view" : "افتح الشاشة") + '</button>' +
+        '</form>' +
+      '</div>' +
+    '</section>';
+  }
+
+  return adminPanelBody(state, isEn, false);
 };
+
+/* ---------------- demo panel controls: delete one, delete all ---------------- */
+var regsConfirm = false;
+
+window.FA.showDemoDoors = function (v) { demoDoorsOpen = !!v; regPanelRefresh(); };
+
+function regPanelRefresh() {
+  window.FA.store.save();
+  window.FA.store.setView(window.FA.store.getState().view);
+}
+
+function clearFacilityRecord(p) {
+  ["registryNo", "registryFile", "taxFile", "registryExpiry", "taxExpiry", "activityAr", "address",
+   "officerName", "officerTitle", "officerPhone", "officerEmail", "officerOtp", "officerVerifiedAt",
+   "authorizationLetter", "logo"].forEach(function (k) { p[k] = ""; });
+  p.photos = [];
+  p.subscribed = false;
+  p.confirmedByPhone = false;
+  p.gpsCaptured = false;
+  p.gpsLat = null;
+  p.gpsLng = null;
+  p.registryChecked = false;
+  p.officerOtpSent = false;
+  p.officerVerified = false;
+  p.verification = {};
+}
+
+window.FA.deleteRegistration = function (key) {
+  if (!key) return false;
+  var st = window.FA.store.getState();
+  var parts = String(key).split(":");
+  var kind = parts[0];
+  var ref = parts.slice(1).join(":");
+  var hit = false;
+  if (kind === "worker") {
+    var n = st.workers.length;
+    st.workers = st.workers.filter(function (w) { return w.id !== ref; });
+    hit = st.workers.length !== n;
+    if (hit && st.activeWorkerId === ref) st.activeWorkerId = (st.workers[0] || {}).id || "";
+    if (hit && st.workerOnboarding && st.workerOnboarding.submittedWorkerId === ref) st.workerOnboarding.submittedWorkerId = null;
+  } else if (kind === "request") {
+    st.requests = st.requests.filter(function (r) { return r.id !== ref; }); hit = true;
+  } else if (kind === "jobPost") {
+    st.jobPosts = st.jobPosts.filter(function (j) { return j.id !== ref; }); hit = true;
+  } else if (kind === "application") {
+    var i = Number(ref);
+    if (!isNaN(i) && st.applications[i]) { st.applications.splice(i, 1); hit = true; }
+  } else if (kind === "ticket") {
+    st.tickets = st.tickets.filter(function (t) { return t.id !== ref; }); hit = true;
+  } else if (kind === "enrollment") {
+    st.enrollments = st.enrollments.filter(function (e) { return e.programId !== ref; }); hit = true;
+  } else if (kind === "exchangeRequest") {
+    st.exchangeRequests = st.exchangeRequests.filter(function (r) { return r.id !== ref; }); hit = true;
+  } else if (kind === "exchangeListing") {
+    st.exchangeListings = st.exchangeListings.filter(function (l) { return l.id !== ref; }); hit = true;
+  } else if (kind === "startup") {
+    st.startupApplications = st.startupApplications.filter(function (s) { return s.id !== ref; }); hit = true;
+  } else if (kind === "placement") {
+    st.placements = st.placements.filter(function (pl) { return pl.id !== ref; }); hit = true;
+  } else if (kind === "facility") {
+    clearFacilityRecord(st.factoryProfile || {});
+    hit = true;
+  }
+  if (hit) regPanelRefresh();
+  return hit;
+};
+
+window.FA.deleteAllRegistrations = function () {
+  var st = window.FA.store.getState();
+  var sets = sampleIdSets();
+  st.workers = st.workers.filter(function (w) { return sets.workers[w.id]; });
+  st.requests = st.requests.filter(function (r) { return sets.requests[r.id]; });
+  st.jobPosts = st.jobPosts.filter(function (j) { return sets.jobPosts[j.id]; });
+  st.exchangeListings = st.exchangeListings.filter(function (l) { return sets.exchangeListings[l.id]; });
+  st.placements = st.placements.filter(function (p) { return sets.placements[p.id]; });
+  st.applications = [];
+  st.tickets = [];
+  st.enrollments = [];
+  st.exchangeRequests = [];
+  st.startupApplications = [];
+  clearFacilityRecord(st.factoryProfile || {});
+  if (st.workerOnboarding) st.workerOnboarding.submittedWorkerId = null;
+  st.activeWorkerId = (st.workers[0] || {}).id || "";
+  regsConfirm = false;
+  regPanelRefresh();
+  return true;
+};
+
+document.addEventListener("click", function (e) {
+  var el = e.target && e.target.closest ? e.target.closest("[data-action]") : null;
+  if (!el) return;
+  var action = el.getAttribute("data-action");
+  if (action === "reg-delete") {
+    e.preventDefault(); e.stopPropagation();
+    window.FA.deleteRegistration(el.getAttribute("data-reg-key"));
+  } else if (action === "regs-clear") {
+    e.preventDefault(); e.stopPropagation();
+    regsConfirm = true; regPanelRefresh();
+  } else if (action === "regs-clear-cancel") {
+    e.preventDefault(); e.stopPropagation();
+    regsConfirm = false; regPanelRefresh();
+  } else if (action === "regs-clear-confirm") {
+    e.preventDefault(); e.stopPropagation();
+    regsConfirm = false; window.FA.deleteAllRegistrations();
+  } else if (action === "demo-doors") {
+    e.preventDefault(); e.stopPropagation();
+    window.FA.showDemoDoors(true);
+  }
+}, true);
 
 /* ---------------- the public problem page: both sides report, we act ---------------- */
 window.FA.renderProblemView = function () {
