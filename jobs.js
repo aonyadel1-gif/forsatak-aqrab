@@ -112,9 +112,9 @@ window.FA.renderJobsView = function () {
         (it.score !== null ? '<span class="match-ring small"><strong>' + it.score + '%</strong><span>' + (isEn ? "match" : "تطابق") + '</span></span>' : '') +
       '</div>' +
       '<div class="meta-chips">' +
-        '<span class="meta-chip">📍 ' + store.getZoneLabel(j.zoneId) + ' — ' + store.getGovLabel(j.govId) + '</span>' +
-        '<span class="meta-chip">🕒 ' + store.getShiftLabel(j.shiftId) + '</span>' +
-        '<span class="meta-chip">👥 ' + j.count + ' ' + (isEn ? "workers" : "موظفين") + '</span>' +
+        '<span class="meta-chip">Ὄd ' + store.getZoneLabel(j.zoneId) + ' — ' + store.getGovLabel(j.govId) + '</span>' +
+        '<span class="meta-chip">ὕ2 ' + store.getShiftLabel(j.shiftId) + '</span>' +
+        '<span class="meta-chip">὆5 ' + j.count + ' ' + (isEn ? "workers" : "موظفين") + '</span>' +
       '</div>' +
       '<div class="job-facts">' +
         '<div><span>' + (isEn ? "Pay" : "الأجر") + '</span><strong>' + Number(j.salary).toLocaleString("en-US") + (j.salaryType === "daily" ? (isEn ? " EGP / day" : " ج.م / يوم") : (isEn ? " EGP / month" : " ج.م / شهر")) + '</strong></div>' +
@@ -122,6 +122,7 @@ window.FA.renderJobsView = function () {
         '<div><span>' + (isEn ? "Transport" : "المواصلات") + '</span><strong>' + (j.transport ? (isEn ? "Provided" : "متوفرة") : (isEn ? "Not provided" : "غير متوفرة")) + '</strong></div>' +
         '<div><span>' + (isEn ? "Insurance" : "التأمينات") + '</span><strong>' + (j.insurance ? (isEn ? "Registered" : "مسجل") : (isEn ? "Not registered" : "غير مسجل")) + '</strong></div>' +
       '</div>' +
+      window.FA.whyJob(isEn, j) +
       '<details class="job-details"><summary>' + (isEn ? "Full details & interview info" : "التفاصيل الكاملة وبيانات المقابلة") + '</summary>' +
         '<ul class="job-detail-list">' +
           '<li><span>' + (isEn ? "Required skills" : "المهارات المطلوبة") + '</span><span>' + (isEn ? j.skillsEn.join("، ") : j.skillsAr.join("، ")) + '</span></li>' +
