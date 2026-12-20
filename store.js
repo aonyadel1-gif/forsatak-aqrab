@@ -296,7 +296,6 @@ window.FA = window.FA || {};
     if (!d.roleId) errs.push({ field: "roleId", msg: isEn ? "Pick your trade." : "اختار صنعتك." });
     if (d.experienceYears === "" || d.experienceYears === null || isNaN(Number(d.experienceYears))) errs.push({ field: "experienceYears", msg: isEn ? "Pick how long you have worked." : "اختار شغلت قد إيه." });
     if (!/^01[0125][0-9]{8}$/.test(String(d.phone || "").replace(/\s/g, ""))) errs.push({ field: "phone", msg: isEn ? "Enter a valid Egyptian mobile number (11 digits)." : "أدخل رقم موبايل مصري صحيح (11 رقماً يبدأ بـ 010/011/012/015)." });
-    if (!d.phoneVerified) errs.push({ field: "phoneOtp", msg: isEn ? "Confirm the mobile number with the code we send you." : "أكد رقم الموبايل بالكود اللي وصلك." });
     if (!d.declared) errs.push({ field: "declared", msg: isEn ? "Tick that everything you wrote is true." : "علّم إن كل اللي كتبته صح." });
     return errs;
   }
@@ -707,7 +706,7 @@ window.FA = window.FA || {};
           ? { confidence: d.idOcr.confidence, readAt: d.idOcr.readAt }
           : null,
         phone: d.phone,
-        verified: !!(String(d.nationalId || "").length === 14 && d.idFront && d.phoneVerified),
+        verified: !!(String(d.nationalId || "").length === 14 && d.idFront && /^01[0125][0-9]{8}$/.test(String(d.phone || "").replace(/\s/g, ""))),
         pipelineByReq: {},
         qualityRating: null,
         certificate: d.certificate,
