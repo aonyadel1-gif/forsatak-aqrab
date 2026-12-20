@@ -349,17 +349,6 @@ window.FA = window.FA || {};
       return;
     }
 
-    /* worker flow */
-    var wNext = t.closest("[data-worker-next]");
-    if (wNext) {
-      var ok = store.setWorkerStep(Number(wNext.getAttribute("data-worker-next")));
-      if (ok === false) {
-        var errs = store.getState().workerOnboarding.errors || [];
-        toast(isEn() ? "Complete the required fields (" + errs.length + " missing)." : "أكمل الحقول الإلزامية (" + errs.length + " حقل ناقص).");
-      }
-      return;
-    }
-
     if (t.closest('[data-action="facility-trial-run"]')) {
       if (window.FA.facilityTrial) window.FA.facilityTrial.run();
       return;
@@ -471,40 +460,19 @@ window.FA = window.FA || {};
     }
 
     if (t.closest('[data-action="send-otp"]')) {
-      var scope = t.closest('[data-action="send-otp"]').getAttribute("data-otp-scope");
       var code = String(Math.floor(100000 + Math.random() * 900000));
-      var st = store.getState();
-      if (scope === "worker") {
-        st.workerOnboarding.otpCode = code;
-        store.updateWorkerDraft({ phoneOtpSent: true, phoneOtp: "" });
-      } else {
-        st.factoryOtpCode = code;
-        store.updateFactory({ officerOtpSent: true, officerOtp: "" });
-      }
+      store.getState().factoryOtpCode = code;
+      store.updateFactory({ officerOtpSent: true, officerOtp: "" });
       toast(isEn() ? "Simulated OTP sent. Demo code: " + code : "تم إرسال رمز محاكاة. الرمز التجريبي: " + code);
       return;
     }
 
     if (t.closest('[data-action="verify-otp"]')) {
-      var sc = t.closest('[data-action="verify-otp"]').getAttribute("data-otp-scope");
       var stt = store.getState();
-      if (sc === "worker") {
-        var dr = stt.workerOnboarding.draft;
-        if (String(dr.phoneOtp) === String(stt.workerOnboarding.otpCode) && dr.phoneOtp) {
-          store.updateWorkerDraft({ phoneVerified: true });
-          /* The number is the last step: confirming the code saves the profile. */
-          var saved = store.submitWorkerProfile(!!store.getState().workerOnboarding.draft.trial);
-          if (saved) window.scrollTo({ top: 0, behavior: "smooth" });
-          toast(saved
-            ? (isEn() ? "Number confirmed — your profile is saved." : "الرقم اتأكد — وملفك اتسجل.")
-            : (isEn() ? "Number confirmed. Some fields above are still missing." : "الرقم اتأكد، بس في خانات ناقصة فوق."));
-        } else toast(isEn() ? "Wrong code — use the demo code shown." : "الرمز غير صحيح — استخدم الرمز التجريبي الظاهر.");
-      } else {
-        if (String(stt.factoryProfile.officerOtp) === String(stt.factoryOtpCode) && stt.factoryProfile.officerOtp) {
-          store.updateFactory({ officerVerified: true });
-          toast(isEn() ? "Officer mobile verified (simulated)." : "تم تأكيد جوال المسؤول (محاكاة).");
-        } else toast(isEn() ? "Wrong code — use the demo code shown." : "الرمز غير صحيح — استخدم الرمز التجريبي الظاهر.");
-      }
+      if (String(stt.factoryProfile.officerOtp) === String(stt.factoryOtpCode) && stt.factoryProfile.officerOtp) {
+        store.updateFactory({ officerVerified: true });
+        toast(isEn() ? "Officer mobile verified (simulated)." : "تم تأكيد جوال المسؤول (محاكاة).");
+      } else toast(isEn() ? "Wrong code — use the demo code shown." : "الرمز غير صحيح — استخدم الرمز التجريبي الظاهر.");
       return;
     }
 
