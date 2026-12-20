@@ -18,7 +18,7 @@ window.FA = window.FA || {};
       education: "read_write",
       skillTasksConfirmed: [],
       /* read from the ID card */
-      cardAddress: "", sameAsCard: "yes", idOcr: { status: "idle" },
+      cardAddress: "", sameAsCard: "yes",
       /* 2 location & availability */
       govId: "sohag", zoneId: "sohag_city", city: "", landmark: "",
       gpsLat: null, gpsLng: null, gpsCaptured: false,
@@ -213,56 +213,6 @@ window.FA = window.FA || {};
         w.availabilityUpdatedAt = new Date(Date.now() - daysAgo * 86400000).toISOString().slice(0, 10);
       }
     });
-  }
-
-  function validateWorkerStep(step, d) {
-    var errs = [];
-    var isEn = state.lang === "en";
-    function req(field, arMsg, enMsg) {
-      if (!d[field] || String(d[field]).trim() === "") errs.push({ field: field, msg: isEn ? enMsg : arMsg });
-    }
-    if (step === 1) {
-      var parts = (d.nameAr || "").trim().split(/\s+/).filter(Boolean);
-      if (parts.length < 4) errs.push({ field: "nameAr", msg: isEn ? "Enter the full four-part name as written on your ID card." : "أدخل الاسم الرباعي كاملاً كما هو مكتوب في بطاقة الرقم القومي." });
-      if (!/^01[0125][0-9]{8}$/.test((d.phone || "").replace(/\s/g, ""))) errs.push({ field: "phone", msg: isEn ? "Enter a valid Egyptian mobile number (11 digits)." : "أدخل رقم موبايل مصري صحيح (11 رقماً يبدأ بـ 010/011/012/015)." });
-      if (!d.phoneVerified) errs.push({ field: "phoneOtp", msg: isEn ? "Confirm the mobile number with the code we send you." : "أكد رقم الموبايل بالرمز اللي وصلك." });
-      if (!/^[0-9]{14}$/.test((d.nationalId || "").trim())) errs.push({ field: "nationalId", msg: isEn ? "National ID must be exactly 14 digits." : "الرقم القومي يجب أن يكون 14 رقماً بالضبط." });
-      if (!d.idFront || !d.idBack) errs.push({ field: "idImages", msg: isEn ? "Upload both sides of the national ID card." : "ارفع صورة واضحة لوجه وظهر بطاقة الرقم القومي." });
-      if (!d.selfie) errs.push({ field: "selfie", msg: isEn ? "Upload a recent personal photo (selfie)." : "ارفع صورة شخصية حديثة (سيلفي)." });
-      if (!d.birthDate) errs.push({ field: "birthDate", msg: isEn ? "Enter your date of birth." : "أدخل تاريخ الميلاد." });
-      var age = ageFrom(d.birthDate);
-      if (age !== null && age < 15) errs.push({ field: "birthDate", msg: isEn ? "Minimum legal working age on this platform is 15." : "الحد الأدنى للسن القانوني للعمل على المنصة هو 15 سنة." });
-      if (age !== null && age > 65) errs.push({ field: "birthDate", msg: isEn ? "Maximum age accepted is 65." : "الحد الأقصى للسن المقبول 65 سنة." });
-      if (d.gender === "male" && !d.military) errs.push({ field: "military", msg: isEn ? "Select your military service status." : "اختر الموقف من التجنيد." });
-      if (d.nationalId && /^[0-9]{14}$/.test(d.nationalId)) {
-        var dup = state.workers.some(function (w) { return w.nationalId === d.nationalId; });
-        if (dup) errs.push({ field: "nationalId", msg: isEn ? "This national ID is already registered — duplicates are blocked." : "هذا الرقم القومي مسجل بالفعل — النظام يمنع تكرار نفس الرقم." });
-        var c = d.nationalId.charAt(0);
-        if (c !== "2" && c !== "3") errs.push({ field: "nationalId", msg: isEn ? "National ID century digit looks invalid (must start with 2 or 3)." : "خانة القرن في الرقم القومي غير صحيحة (يجب أن تبدأ بـ 2 أو 3)." });
-      }
-    }
-    if (step === 2) {
-      req("zoneId", "اختر المركز.", "Select the markaz.");
-      req("city", "أدخل المدينة أو الحي.", "Enter the city or district.");
-      req("landmark", "أدخل أقرب معلم أو عنوان تفصيلي.", "Enter the nearest landmark or detailed address.");
-      if (!d.gpsCaptured) errs.push({ field: "gps", msg: isEn ? "Capture your GPS location (simulated in this demo)." : "ثبّت موقعك عبر GPS (محاكاة في هذا العرض)." });
-      req("availability", "اختر حالة التوافر.", "Select availability status.");
-    }
-    if (step === 3) {
-      req("roleId", "اختر التخصص الرئيسي.", "Select the main trade.");
-      if (d.experienceYears === "" || d.experienceYears === null || Number(d.experienceYears) < 0) errs.push({ field: "experienceYears", msg: isEn ? "Enter years of experience (0 or more)." : "أدخل سنوات الخبرة (صفر أو أكثر)." });
-      if (Number(d.experienceYears) > 0 && !d.lastFactory.trim()) errs.push({ field: "lastFactory", msg: isEn ? "Name the last factory you worked in." : "اذكر آخر منشأة عملت به." });
-      if (Number(d.experienceYears) > 0 && !d.leaveReason) errs.push({ field: "leaveReason", msg: isEn ? "Select why you left the last job." : "اختر سبب ترك العمل السابق." });
-      if (!d.skillsInput.trim()) errs.push({ field: "skillsInput", msg: isEn ? "List at least one skill." : "اكتب مهارة واحدة على الأقل." });
-      if (d.referencePhone && !/^01[0125][0-9]{8}$/.test(String(d.referencePhone).replace(/\s/g, ""))) errs.push({ field: "referencePhone", msg: isEn ? "Reference mobile must be a valid Egyptian number." : "رقم المرجع الوظيفي يجب أن يكون رقماً مصرياً صحيحاً." });
-      if (!d.skillTestPassed) errs.push({ field: "skillTestPassed", msg: isEn ? "Complete the quick skill checklist for your trade." : "أكمل اختبار المهارة السريع الخاص بتخصصك." });
-    }
-    if (step === 4) {
-      if (!d.expectedSalary || Number(d.expectedSalary) <= 0) errs.push({ field: "expectedSalary", msg: isEn ? "Enter your expected monthly pay." : "أدخل الراتب المتوقع شهرياً." });
-      if (!d.acceptShifts) errs.push({ field: "acceptShifts", msg: isEn ? "You must accept shift work to continue." : "يجب الموافقة على العمل بالورديات للمتابعة." });
-      if (!d.declared) errs.push({ field: "declared", msg: isEn ? "You must confirm the data-truth declaration." : "يجب الإقرار بصحة البيانات قبل الإرسال." });
-    }
-    return errs;
   }
 
   /* One-page worker form: a single pass over the fields that actually match him.
@@ -570,7 +520,6 @@ window.FA = window.FA || {};
     distanceKmFor: distanceKmFor,
     formatDistance: formatDistance,
     scoreJob: scoreJob,
-    validateWorkerStep: validateWorkerStep,
     validateWorkerForm: validateWorkerForm,
     decodeNid: decodeNid,
     nidTaken: nidTaken,
@@ -639,17 +588,6 @@ window.FA = window.FA || {};
       d.prevFields.splice(index, 1);
       notify();
     },
-    setWorkerStep: function (step) {
-      if (step > state.workerOnboarding.step) {
-        var errs = validateWorkerStep(state.workerOnboarding.step, state.workerOnboarding.draft);
-        state.workerOnboarding.errors = errs;
-        if (errs.length) { notify(); return false; }
-      }
-      state.workerOnboarding.errors = [];
-      state.workerOnboarding.step = step;
-      notify();
-      return true;
-    },
     submitWorkerProfile: function (previewOnly) {
       var errs = validateWorkerForm(state.workerOnboarding.draft);
       if (errs.length) { state.workerOnboarding.errors = errs; notify(); return null; }
@@ -702,9 +640,6 @@ window.FA = window.FA || {};
         city: String(d.city || "").trim() || String(d.cardAddress || "").trim(),
         sameAsCard: d.sameAsCard !== "no",
         idPhoto: d.idFront || null,
-        ocr: d.idOcr && d.idOcr.status === "done"
-          ? { confidence: d.idOcr.confidence, readAt: d.idOcr.readAt }
-          : null,
         phone: d.phone,
         verified: !!(String(d.nationalId || "").length === 14 && d.idFront && /^01[0125][0-9]{8}$/.test(String(d.phone || "").replace(/\s/g, ""))),
         pipelineByReq: {},
@@ -767,7 +702,6 @@ window.FA = window.FA || {};
         availability: "immediate",
         availableNow: true,
         declared: true,
-        idOcr: { status: "done", confidence: 92, readAt: new Date().toISOString().slice(0, 10) }
       };
       var d = emptyWorkerDraft();
       Object.keys(sample).forEach(function (k) { d[k] = sample[k]; });
