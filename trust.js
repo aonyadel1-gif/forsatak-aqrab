@@ -23,8 +23,8 @@ window.FA.renderTrustView = function () {
           ? "How we know the other side is real"
           : 'إزاي بنتأكد إن الطرف التاني حقيقي') + '</h1>' +
         '<p class="page-hero-sub">' + (isEn
-          ? "What gets checked on the worker, what gets checked on the factory, and what happens after the hire."
-          : 'إيه اللي بيتفحص في الموظف، وإيه اللي بيتفحص في المنشأة، وإيه اللي بيحصل بعد التعيين.') + '</p>' +
+          ? "What gets checked on the worker and the factory, and what happens after the hire."
+          : 'إيه اللي بيتفحص في الموظف والمنشأة، وإيه اللي بيحصل بعد التعيين.') + '</p>' +
         '<div class="jump-chips">' +
           '<button type="button" class="jump-chip" data-jump="what-we-check">' + (isEn ? "What we check" : "إيه اللي بنفحصه") + '</button>' +
           '<button type="button" class="jump-chip" data-jump="proof-table">' + (isEn ? "Who proves what" : "مين بيثبت إيه") + '</button>' +
@@ -35,15 +35,15 @@ window.FA.renderTrustView = function () {
 
   /* ---------------- 1. what we check ---------------- */
   var checks = isEn ? [
-    { icon: "shield", title: "The worker's identity", text: "The national ID card, front and back, and a recent photo of the worker. The number is registered once only — a second registration with the same number stops." },
-    { icon: "pin", title: "Where the worker lives", text: "His markaz, the nearest industrial zone, and a map pin if he wants one. The factory sees the distance before it picks anyone." },
-    { icon: "userCheck", title: "The worker's trade", text: "The trade and the years of experience, and the last factory he worked in. That is what feeds the ranking." },
-    { icon: "factory", title: "The factory itself", text: "Commercial registry and tax card with their expiry dates, the factory address and photos, and the HR officer's code. The request is not shown to workers before that review." }
+    { icon: "shield", title: "The worker's identity", text: "The ID card, front and back, and a recent photo. The number is registered once only." },
+    { icon: "pin", title: "Where the worker lives", text: "His markaz, the distance the factory sees, and a map pin if he wants one." },
+    { icon: "userCheck", title: "The worker's trade", text: "The trade, the years of experience and the last workplace — that feeds the ranking." },
+    { icon: "factory", title: "The factory itself", text: "Commercial registry, tax card and the factory address. A request is not shown before that review." }
   ] : [
-    { icon: "shield", title: "هوية الموظف", text: "بطاقة الرقم القومي وش وضهر، وصورة حديثة للموظف. الرقم القومي بيتسجل مرة واحدة بس — لو نفس الرقم اتسجل قبل كده، التسجيل بيقف." },
-    { icon: "pin", title: "الموظف ساكن فين", text: "المركز، وأقرب منطقة صناعية، وتثبيت على الخريطة لو حب. المنشأة بيشوف المسافة قبل ما يرشّح حد." },
-    { icon: "userCheck", title: "صنعة الموظف", text: "الصنعة وسنين الخبرة وآخر منشأة اشتغل فيه. دي الحاجات اللي بيدخل بيها في ترتيب المرشحين." },
-    { icon: "factory", title: "المنشأة نفسه", text: "السجل التجاري والبطاقة الضريبية وتاريخ سريانهم، وعنوان المنشأة وصوره، وكود مسؤول التوظيف. الطلب مش بيظهر للموظفين غير بعد المراجعة دي." }
+    { icon: "shield", title: "هوية الموظف", text: "البطاقة وش وضهر وصورة حديثة ليك. الرقم القومي بيتسجل مرة واحدة بس." },
+    { icon: "pin", title: "الموظف ساكن فين", text: "المركز بتاعك، والمسافة للمنشأة، وخريطة لو حبيت." },
+    { icon: "userCheck", title: "صنعة الموظف", text: "الصنعة وسنين الخبرة وآخر مكان شغلت فيه — وهي اللي بترتب المرشحين." },
+    { icon: "factory", title: "المنشأة نفسه", text: "السجل التجاري والبطاقة الضريبية وعنوان المنشأة. الطلب مش بيظهر غير بعد المراجعة." }
   ];
 
   var checksHtml =
@@ -54,12 +54,12 @@ window.FA.renderTrustView = function () {
             '<span class="section-eyebrow">' + (isEn ? "Before any match" : "قبل أي ترشيح") + '</span>' +
             '<h2 class="section-title">' + (isEn ? "Four things we check" : "أربع حاجات بنتأكد منها") + '</h2>' +
             '<p class="section-subtitle">' + (isEn
-              ? "Both sides go through it. Nothing is shown to the other side before its own check is done."
-              : 'الطرفين بيعدّوا منها. مفيش حاجة بتتعرض على الطرف التاني قبل ما فحصها يخلص.') + '</p>' +
+              ? "Both sides go through the check before any match."
+              : 'الطرفين بيعدّوا من الفحص قبل أي ترشيح.') + '</p>' +
           '</div>' +
           '<p class="head-note">' + (isEn
-            ? "A green “Verified” badge means the check finished. Anything still under review says so on its own line."
-            : 'شارة «موثّق» الخضراء معناها إن الفحص خلص. وأي حاجة لسه بتتراجع مكتوب عليها كده.') + '</p>' +
+            ? "A green “Verified” badge means the check finished."
+            : 'الشارة الخضراء معناها إن الفحص خلص.') + '</p>' +
         '</div>' +
         '<div class="chk-grid" data-stagger>' +
           checks.map(function (c, i) {
@@ -72,20 +72,20 @@ window.FA.renderTrustView = function () {
           }).join("") +
         '</div>' +
         '<p class="trust-note">' + (isEn
-          ? "In this demo every automated check is simulated and labelled on screen. The real platform calls an SMS provider and a national-ID verification service."
-          : 'في النسخة التجريبية دي كل فحص آلي محاكاة ومكتوب عليه في الشاشة. المنصة الحقيقية بتستخدم مزود رسائل SMS وخدمة تحقق من الرقم القومي.') + '</p>' +
+          ? "Automated checks here are simulated. The real platform calls an SMS provider and a national-ID service."
+          : 'الفحوصات الآلية هنا محاكاة. المنصة الحقيقية بتستخدم مزود SMS وخدمة تحقق من الرقم القومي.') + '</p>' +
       '</div>' +
     '</section>';
 
   /* ---------------- 2. the proof table ---------------- */
   var sidePoints = isEn ? [
-    "The badge means the check finished. It is not a guarantee from us about the other side.",
-    "Every rating and every report hangs off one named placement, not a loose chat message.",
-    "Neither side reads the other's private words — each sees that a report exists and what it is about."
+    "The badge means the check finished, not a guarantee from us.",
+    "Every rating and report hangs off one named placement.",
+    "Neither side reads the other's words — each sees that a report exists."
   ] : [
-    "الشارة معناها إن الفحص خلص، مش ضمان مننا على الطرف التاني.",
-    "كل تقييم وكل بلاغ مربوط بتعيين واحد بالاسم، مش رسالة سايبة في الشات.",
-    "محدش بيقرا كلام التاني — كل طرف بيعرف إن فيه بلاغ مفتوح وموضوعه إيه."
+    "الشارة معناها إن الفحص خلص، مش ضمان مننا.",
+    "كل تقييم وبلاغ مربوط بتعيين واحد بالاسم.",
+    "محدش بيقرا كلام التاني — بس الكل بيعرف إن فيه بلاغ وموضوعه."
   ];
 
   var verifyHtml =
@@ -95,8 +95,8 @@ window.FA.renderTrustView = function () {
           '<span class="section-eyebrow">' + (isEn ? "The proof model" : "نموذج الإثبات") + '</span>' +
           '<h2 class="section-title">' + (isEn ? "Who proves what, before the match" : "مين بيثبت إيه قبل الترشيح؟") + '</h2>' +
           '<p class="section-subtitle">' + (isEn
-            ? "The same questions go to both sides. This table is what decides who gets the green badge."
-            : 'نفس الأسئلة بتتسأل للطرفين. الجدول ده هو اللي بيحدد مين بياخد الشارة الخضراء.') + '</p>' +
+            ? "The same questions go to both sides. This table decides who gets the badge."
+            : 'نفس الأسئلة للطرفين، والجدول ده بيحدد مين بياخد الشارة.') + '</p>' +
         '</div>' +
         '<div class="verify-split">' +
           '<div class="verify-table-col">' + v.comparisonTable(isEn) + '</div>' +
@@ -123,38 +123,38 @@ window.FA.renderTrustView = function () {
       icon: "factory",
       tag: "The factory side",
       title: "The factory rates the worker, and tells us",
-      text: "Four marks after every placement: commitment, care, skill, attendance. If the worker is not committed, the factory reports a reason on that exact placement."
+      text: "Four marks after every placement: commitment, care, skill, attendance, plus a reason if something is wrong."
     },
     {
       icon: "userCheck",
       tag: "The worker side",
       title: "The worker rates the place, and tells us",
-      text: "Four marks too: pay on time, safety, treatment, and whether the place kept the deal. If something is wrong, he reports it on the same placement."
+      text: "Four marks too: pay on time, safety, treatment, and whether the place kept the deal."
     },
     {
       icon: "shield",
       tag: "The platform",
       title: "We act, and both sides follow the status",
-      text: "Four defined moves: a formal warning, a replacement request, suspending the account, or closing the complaint. Both sides see the status and the reason, and both scores move with it."
+      text: "Four moves: a warning, a replacement request, suspending the account, or closing the complaint."
     }
   ] : [
     {
       icon: "factory",
       tag: "ناحية المنشأة",
       title: "المنشأة بتقيّم الموظف، وبتقولنا",
-      text: "أربع علامات بعد كل تعيين: الالتزام، الاهتمام، المهارة، الحضور. ولو الموظف مش ملتزم، المنشأة بيبلّغ بسبب واضح على التعيين ده بالذات."
+      text: "أربع علامات بعد كل تعيين: الالتزام، الاهتمام، المهارة، الحضور. ولو فيه مشكلة، بلاغ بسبب واضح."
     },
     {
       icon: "userCheck",
       tag: "ناحية الموظف",
       title: "الموظف بيقيّم المكان، وبيقولنا",
-      text: "وأربع علامات كمان: المرتب في ميعاده، السلامة، المعاملة، والالتزام بالاتفاق. ولو فيه مشكلة، بيبلّغ عنها على نفس التعيين."
+      text: "أربع علامات: المرتب في ميعاده، السلامة، المعاملة، والالتزام بالاتفاق."
     },
     {
       icon: "shield",
       tag: "المنصة",
       title: "إحنا بنتحرك، والطرفين بيتابعوا الحالة",
-      text: "أربع إجراءات محددة: تنبيه، طلب استبدال، إيقاف الحساب، أو إغلاق الشكوى. الطرفين بيشوفوا الحالة والسبب، والدرجات بتتغير معاها."
+      text: "أربع إجراءات: تنبيه، استبدال، إيقاف، أو إغلاق الشكوى — والطرفين بيتابعوا الحالة."
     }
   ];
 
@@ -167,8 +167,8 @@ window.FA.renderTrustView = function () {
             ? "Hiring is not the end of the story"
             : 'التعيين مش آخر الحكاية') + '</h2>' +
           '<p class="section-subtitle">' + (isEn
-            ? "Each placement stays open after the hire. Both sides answer for it, and we move when either one reports."
-            : 'كل تعيين بيفضل مفتوح بعد التعيين. الطرفين مسؤولين عنه، وإحنا بنتحرك لما حد فيهم يبلّغ.') + '</p>' +
+            ? "Each placement stays open after the hire, and we move when either side reports."
+            : 'التعيين بيفضل مفتوح بعد التعيين، وإحنا بنتحرك لما حد يبلّغ.') + '</p>' +
         '</div>' +
         '<ol class="timeline" data-stagger>' +
           afterCards.map(function (c, i) {
@@ -183,8 +183,8 @@ window.FA.renderTrustView = function () {
           }).join("") +
         '</ol>' +
         '<p class="trust-note">\u{1F512} ' + (isEn
-          ? "Each side sees that a report exists and what it is about. Neither reads the other's own words, and nothing gets lost in a chat."
-          : 'كل طرف بيعرف إن فيه بلاغ مفتوح وموضوعه إيه، ومحدش بيقرا كلام التاني، ومفيش حاجة بتضيع في الشات.') + '</p>' +
+          ? "Each side sees that a report exists and what it is about. Neither reads the other's words."
+          : 'كل طرف بيعرف إن فيه بلاغ وموضوعه، ومحدش بيقرا كلام التاني.') + '</p>' +
         '<div class="btn-row btn-row-center">' +
           '<button type="button" class="btn btn-primary" data-action="go-factory-followup">' + (isEn ? "Try it in the factory portal" : "جرّبها في بوابة المنشأة") + '</button>' +
           '<button type="button" class="btn btn-outline" data-action="go-my-work">' + (isEn ? "See it as a worker" : "شوفها كموظف") + '</button>' +
@@ -211,5 +211,25 @@ window.FA.renderTrustView = function () {
       '</div>' +
     '</section>';
 
-  return headHtml + window.FA.oneHireSection(isEn) + checksHtml + verifyHtml + afterHtml + window.FA.fieldStory(isEn) + closeHtml;
+  /* From the field — two short lines, the same interviews */
+  var fieldStoryHtml =
+    '<section class="section section-muted" id="field-story">' +
+      '<div class="container container-narrow">' +
+        '<div class="story-card" data-spot>' +
+          '<span class="story-eyebrow">' + (isEn ? "From the field" : "من الميدان") + '</span>' +
+          '<h2 class="story-title">' + (isEn ? "What owners of places in Sohag told us" : "اللي أصحاب أماكن في سوهاج قالوهولنا") + '</h2>' +
+          '<p class="story-lead">' + (isEn
+            ? "We asked owners of restaurants, shops and a clinic one thing: how do you actually hire?"
+            : 'سألنا أصحاب مطاعم ومحلات وعيادة في سوهاج سؤال واحد: بتوظّفوا إزاي فعلاً؟') + '</p>' +
+          '<p class="story-body">' + (isEn
+            ? "The same answer everywhere: a name from a friend, or a Facebook post. Nobody opens a job site, and when someone leaves without warning the search starts from zero."
+            : 'الإجابة واحدة في كل مكان: اسم من صاحب أو بوست على فيسبوك. مفيش حد بيفتح موقع وظائف، ولما حد بيسيب الشغل البحث بيرجع من الأول.') + '</p>' +
+          '<p class="story-note">' + (isEn
+            ? "The team's own interviews with owners of places in Sohag, not factory data and not a statistic. Names stay out of it."
+            : 'دي مقابلات الفريق نفسه مع أصحاب أماكن في سوهاج، مش بيانات منشآت ومش إحصائية. والأسماء مش منشورة.') + '</p>' +
+        '</div>' +
+      '</div>' +
+    '</section>';
+
+  return headHtml + window.FA.oneHireSection(isEn) + checksHtml + verifyHtml + afterHtml + fieldStoryHtml + closeHtml;
 };
