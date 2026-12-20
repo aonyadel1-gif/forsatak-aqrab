@@ -187,6 +187,9 @@ window.FA.renderWorkerFlow = function () {
         }).join("") +
       '</div>' +
       window.FA.fu.promiseStrip(isEn) +
+      (!isTrial && submitted && submitted.id && submitted.id !== "TRIAL"
+        ? '<div style="margin-top:16px;">' + window.FA.standingBlock(isEn, submitted.id) + '</div>'
+        : "") +
       (!store.availabilityFresh(submitted)
         ? '<div class="alert alert-warn"><div><strong>' + (isEn ? "Is your availability still right?" : "توافرك لسه زي ما هو؟") + '</strong><br />' +
           (isEn
@@ -210,7 +213,8 @@ window.FA.renderWorkerFlow = function () {
         '<button type="button" class="btn btn-outline" data-action="go-my-work">' + (isEn ? "My job & follow-up" : "شغلي ومتابعتي") + '</button>' +
         '<button type="button" class="btn btn-outline" data-nav="factory">' + (isEn ? "See yourself in the factory portal" : "شاهد ملفك في بوابة المنشآت") + '</button>' +
         (isTrial
-          ? '<button type="button" class="btn btn-ghost" data-action="exit-worker-trial">' + (isEn ? "End the trial" : "اخلص التجربة") + '</button>'
+          ? '<button type="button" class="btn btn-outline" data-nav="trial-facility">' + (isEn ? "Try it as a facility too" : "جرّبها كمنشأة كمان") + '</button>' +
+            '<button type="button" class="btn btn-ghost" data-action="exit-worker-trial">' + (isEn ? "End the trial" : "اخلص التجربة") + '</button>'
           : '<button type="button" class="btn btn-ghost" data-action="reset-worker-flow">' + (isEn ? "Register another worker" : "تسجيل موظف آخر") + '</button>') +
       '</div>' +
     '</div></section>';
@@ -387,7 +391,7 @@ window.FA.renderWorkerFlow = function () {
       '<div class="preview-role">' + store.getRoleLabel(d.roleId) + '</div>' +
       '<div class="preview-rows">' +
         (d.workType
-          ? '<div>🎯 ' + ({
+          ? '<div>Ἲf ' + ({
               factory: isEn ? "Factory work" : "شغل في منشأة",
               daily: isEn ? "Daily work" : "شغل باليومية",
               student: isEn ? "Work while studying" : "شغل وأنا طالب",
@@ -395,13 +399,13 @@ window.FA.renderWorkerFlow = function () {
               any: isEn ? "Any work" : "أي شغل متاح"
             }[d.workType] || "") + '</div>'
           : "") +
-        '<div>📍 ' + store.getGovLabel(d.govId) + ' — ' + store.getZoneLabel(d.zoneId) + '</div>' +
-        '<div>🛠 ' + (d.experienceYears === "" ? "-" : d.experienceYears) + ' ' + (isEn ? "years of experience" : "سنوات خبرة") + '</div>' +
+        '<div>Ὄd ' + store.getGovLabel(d.govId) + ' — ' + store.getZoneLabel(d.zoneId) + '</div>' +
+        '<div>Ὦ0 ' + (d.experienceYears === "" ? "-" : d.experienceYears) + ' ' + (isEn ? "years of experience" : "سنوات خبرة") + '</div>' +
         (d.idFront
           ? '<div>✅ ' + (isEn ? "ID card with us" : "البطاقة وصلتنا") + '</div>'
           : '') +
-        '<div>🕒 ' + store.getAvailabilityLabel(d.availability) + '</div>' +
-        '<div>📱 ' + (d.phone || "010x xxx xxxx") + '</div>' +
+        '<div>ὕ2 ' + store.getAvailabilityLabel(d.availability) + '</div>' +
+        '<div>὏1 ' + (d.phone || "010x xxx xxxx") + '</div>' +
       '</div>' +
       '<div class="progress-block">' +
         '<div class="progress-head"><span>' + (isEn ? "Profile completeness" : "اكتمال الملف") + '</span><strong>' + done.filter(Boolean).length + '/2</strong></div>' +
