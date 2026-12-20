@@ -547,25 +547,24 @@ window.FA.renderAdminView = function () {
   });
   var samplePlacements = (state.placements || []).filter(function (pl) { return sets.placements[pl.id]; }).length;
 
+  /* one row per real record: it stacks on a phone instead of a table that runs off the side */
   var realTable = real.length
-    ? '<div class="table-wrap"><table class="compare-table admin-table">' +
-        '<thead><tr>' +
-          '<th>' + (isEn ? "Kind" : "النوع") + '</th>' +
-          '<th>' + (isEn ? "Details" : "التفاصيل") + '</th>' +
-          '<th>' + (isEn ? "Markaz" : "المركز") + '</th>' +
-          '<th>' + (isEn ? "Date" : "التاريخ") + '</th>' +
-          '<th>' + (isEn ? "Status" : "الحالة") + '</th>' +
-        '</tr></thead><tbody>' +
+    ? '<div class="apps-list" style="margin-top:12px;">' +
         real.map(function (r) {
-          return '<tr>' +
-            '<td><span class="badge badge-emerald">' + (isEn ? "Real" : "حقيقي") + '</span> ' + adminEsc(isEn ? r.kindEn : r.kindAr) + '</td>' +
-            '<td><strong>' + adminEsc(r.title) + '</strong>' + (r.sub ? '<br /><span class="muted-sm">' + adminEsc(r.sub) + '</span>' : '') + '</td>' +
-            '<td>' + adminEsc(r.place) + '</td>' +
-            '<td class="ltr-input">' + adminEsc(r.date || "—") + '</td>' +
-            '<td>' + adminEsc(r.status) + '</td>' +
-          '</tr>';
+          var meta = [isEn ? r.kindEn : r.kindAr, r.place && r.place !== "—" ? r.place : "", r.date]
+            .filter(Boolean).join(" · ");
+          return '<div class="app-row">' +
+            '<div>' +
+              '<strong>' + adminEsc(r.title) + '</strong>' +
+              '<span class="muted-sm">' + adminEsc(meta) + (r.sub ? ' — ' + adminEsc(r.sub) : '') + '</span>' +
+            '</div>' +
+            '<div class="row-actions">' +
+              '<span class="badge badge-emerald">' + (isEn ? "Real" : "حقيقي") + '</span>' +
+              '<span class="badge badge-navy">' + adminEsc(r.status) + '</span>' +
+            '</div>' +
+          '</div>';
         }).join("") +
-      '</tbody></table></div>'
+      '</div>'
     : '<p class="muted-sm" style="margin-top:12px;">' + (isEn
         ? "Nothing real has come in on this device yet. Register as a worker or a facility and it appears here straight away."
         : 'لسه مفيش أي تسجيل حقيقي على الجهاز ده. سجّل كموظف أو كمنشأة وهتلاقيه هنا على طول.') + '</p>';
@@ -611,21 +610,22 @@ window.FA.renderAdminView = function () {
 
       '<h2 class="card-title" style="margin-top:26px;">' + (isEn ? "Workers" : "الموظفين") + '</h2>' +
       '<div class="table-wrap"><table class="compare-table admin-table">' +
-        '<thead><tr><th>' + (isEn ? "Name" : "الاسم") + '</th><th>' + (isEn ? "Trade" : "الصنعة") + '</th><th>' + (isEn ? "Markaz" : "المركز") + '</th><th>' + (isEn ? "Badge" : "الشارة") + '</th></tr></thead><tbody>' +
+        '<thead><tr><th>' + (isEn ? "Name" : "الاسم") + '</th><th>' + (isEn ? "Trade" : "الصنعة") + '</th><th>' + (isEn ? "Markaz" : "المركز") + '</th></tr></thead><tbody>' +
         workers.map(function (w) {
           var isReal = !sets.workers[w.id];
           var badge = isReal
             ? '<span class="badge badge-emerald">' + (isEn ? "Real" : "حقيقي") + (w.verified ? (isEn ? " · verified" : " · موثّق") : "") + '</span>'
             : '<span class="badge badge-navy">' + (isEn ? "Example" : "مثال") + '</span>';
-          return '<tr><td>' + adminEsc(w.nameAr) + '</td><td>' + adminEsc(window.FA.store.getRoleLabel(w.roleId)) + '</td><td>' + adminEsc(window.FA.store.getZoneLabel(w.zoneId)) + '</td><td>' + badge + '</td></tr>';
+          return '<tr><td>' + adminEsc(w.nameAr) + badge + '</td><td>' + adminEsc(window.FA.store.getRoleLabel(w.roleId)) + '</td><td>' + adminEsc(window.FA.store.getZoneLabel(w.zoneId)) + '</td></tr>';
         }).join("") +
       '</tbody></table></div>' +
       '<h2 class="card-title" style="margin-top:24px;">' + (isEn ? "Factories" : "المنشآت") + '</h2>' +
       '<div class="table-wrap"><table class="compare-table admin-table">' +
-        '<thead><tr><th>' + (isEn ? "Factory" : "المنشأة") + '</th><th>' + (isEn ? "Area" : "المنطقة") + '</th><th>' + (isEn ? "Request" : "الطلب") + '</th><th>' + (isEn ? "Badge" : "الشارة") + '</th></tr></thead><tbody>' +
+        '<thead><tr><th>' + (isEn ? "Factory" : "المنشأة") + '</th><th>' + (isEn ? "Area" : "المنطقة") + '</th><th>' + (isEn ? "Request" : "الطلب") + '</th></tr></thead><tbody>' +
         factories.map(function (f) {
-          return '<tr><td>' + adminEsc(f.name) + '</td><td>' + adminEsc(f.zone) + '</td><td class="ltr-input">' + adminEsc(f.id) + '</td><td>' +
-            (f.real ? '<span class="badge badge-emerald">' + (isEn ? "Real" : "حقيقي") + '</span>' : '<span class="badge badge-navy">' + (isEn ? "Example" : "مثال") + '</span>') + '</td></tr>';
+          return '<tr><td>' + adminEsc(f.name) +
+            (f.real ? '<span class="badge badge-emerald">' + (isEn ? "Real" : "حقيقي") + '</span>' : '<span class="badge badge-navy">' + (isEn ? "Example" : "مثال") + '</span>') +
+            '</td><td>' + adminEsc(f.zone) + '</td><td class="ltr-input">' + adminEsc(f.id) + '</td></tr>';
         }).join("") +
       '</tbody></table></div>' +
     '</div>' +
