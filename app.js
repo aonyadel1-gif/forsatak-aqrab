@@ -611,6 +611,21 @@ window.FA = window.FA || {};
       return;
     }
 
+    /* a typed answer that has to become an id: resolve it without re-rendering,
+       so the field keeps the caret and the save button keeps its click */
+    var wPick = t.getAttribute("data-worker-pick");
+    if (wPick && window.FA.workerResolve) {
+      var pickPatch = window.FA.workerResolve(wPick, t.value);
+      if (pickPatch) {
+        var pd = store.getState().workerOnboarding.draft;
+        for (var pk in pickPatch) {
+          if (Object.prototype.hasOwnProperty.call(pickPatch, pk)) pd[pk] = pickPatch[pk];
+        }
+        store.save();
+        return;
+      }
+    }
+
     var wField = t.getAttribute("data-worker-field");
     if (wField) {
       var patch = {};
