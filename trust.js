@@ -35,12 +35,12 @@ window.FA.renderTrustView = function () {
 
   /* ---------------- 1. what we check ---------------- */
   var checks = isEn ? [
-    { icon: "shield", title: "The worker's identity", text: "The national ID card, front and back. The number is read from the photo and registered once only — a second registration with the same number stops." },
+    { icon: "shield", title: "The worker's identity", text: "The national ID card, front and back, and a recent photo of the worker. The number is registered once only — a second registration with the same number stops." },
     { icon: "pin", title: "Where the worker lives", text: "His markaz, the nearest industrial zone, and a map pin if he wants one. The factory sees the distance before it picks anyone." },
     { icon: "userCheck", title: "The worker's trade", text: "The trade and the years of experience, and the last factory he worked in. That is what feeds the ranking." },
     { icon: "factory", title: "The factory itself", text: "Commercial registry and tax card with their expiry dates, the factory address and photos, and the HR officer's code. The request is not shown to workers before that review." }
   ] : [
-    { icon: "shield", title: "هوية الموظف", text: "بطاقة الرقم القومي وش وضهر. الرقم بيتقرأ من الصورة وبيتسجل مرة واحدة بس — لو نفس الرقم اتسجل قبل كده، التسجيل بيقف." },
+    { icon: "shield", title: "هوية الموظف", text: "بطاقة الرقم القومي وش وضهر، وصورة حديثة للموظف. الرقم القومي بيتسجل مرة واحدة بس — لو نفس الرقم اتسجل قبل كده، التسجيل بيقف." },
     { icon: "pin", title: "الموظف ساكن فين", text: "المركز، وأقرب منطقة صناعية، وتثبيت على الخريطة لو حب. المنشأة بيشوف المسافة قبل ما يرشّح حد." },
     { icon: "userCheck", title: "صنعة الموظف", text: "الصنعة وسنين الخبرة وآخر منشأة اشتغل فيه. دي الحاجات اللي بيدخل بيها في ترتيب المرشحين." },
     { icon: "factory", title: "المنشأة نفسه", text: "السجل التجاري والبطاقة الضريبية وتاريخ سريانهم، وعنوان المنشأة وصوره، وكود مسؤول التوظيف. الطلب مش بيظهر للموظفين غير بعد المراجعة دي." }
