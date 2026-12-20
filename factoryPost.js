@@ -274,8 +274,8 @@ window.FA = window.FA || {};
         '<div class="card">' +
           '<h2 class="card-title">' + (isEn ? "Verification checklist" : "قائمة التحقق") + '</h2>' +
           '<p class="muted-sm">' + (isEn
-            ? "Each item mirrors a real platform check. Automated ones are simulated here and labelled."
-            : "كل بند يعكس فحصاً حقيقياً على المنصة. الفحوص الآلية هنا محاكاة ومُعلَّم عليها.") + '</p>' +
+            ? "Each item is a real platform check. Automated ones are simulated here."
+            : "كل بند فحص حقيقي على المنصة. الفحوص الآلية هنا محاكاة.") + '</p>' +
           '<div class="verify-summary">' + checklist + '</div>' +
           '<div class="side-note" style="margin-top:14px;">' + (isEn
             ? "Requests stay blocked from publishing until the registry, the officer and the payment are done."
