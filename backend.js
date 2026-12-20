@@ -130,14 +130,9 @@ window.FA = window.FA || {};
   /* what the panel needs to be useful, and nothing else: the request stays
      short enough to travel as a URL, and no long text leaves the phone */
   var BRIEF = {
-    /* every answer the worker can give, so nothing he types is dropped: the
-       ids the form resolved plus the free text he wrote himself */
-    worker: ["nameAr", "nameEn", "nationalId", "phone", "zoneId", "city", "cardAddress",
-      "sameAsCard", "roleId", "experienceYears", "workType", "studyTime", "daysPerWeek",
-      "comfortNote", "availability", "availabilityUpdatedAt", "shiftId", "availableNow",
-      "expectedSalary", "acceptShifts", "gender", "birthDate", "education", "military",
-      "leaveReason", "healthNotes", "prevWorkPlaces", "skillsAr", "skillTestPassed",
-      "skillTasksConfirmed", "gpsLat", "gpsLng", "distanceKm", "verified", "idChecked"],
+    worker: ["nameAr", "nationalId", "phone", "zoneId", "city", "cardAddress", "roleId",
+      "experienceYears", "prevWorkPlaces", "skillsAr", "availability", "workType",
+      "expectedSalary", "gender", "birthDate", "education", "verified", "idChecked"],
     factory: ["factoryAr", "titleAr", "roleId", "neededCount", "zoneId", "salary",
       "salaryType", "hours", "shiftId", "startDate", "status", "skills"],
     startup: ["name", "owner", "zoneId", "scope", "status"]
@@ -479,6 +474,27 @@ window.FA = window.FA || {};
     }
   }
 
+  /* ---------------- the card must survive the panel re-rendering ----------------
+     The app redraws the admin panel on its own; when that happens the card goes
+     with it. Watch for it disappearing and put it back, so a judge who opens the
+     demo always sees what came in from other phones. */
+  function watch() {
+    if (!window.MutationObserver || !document.body) return;
+    var t = null;
+    new MutationObserver(function () {
+      if (t) return;
+      t = setTimeout(function () {
+        t = null;
+        var st;
+        try { st = window.FA.store.getState(); } catch (e) { return; }
+        if (!st.adminOpen) return;
+        if (st.view !== "admin" && st.view !== "demo") return;
+        if (document.getElementById("fa-cloud-card")) return;
+        render();
+      }, 250);
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+
   /* ---------------- start ---------------- */
   function boot() {
     if (!on()) return;
@@ -493,6 +509,7 @@ window.FA = window.FA || {};
     });
     setTimeout(queueFlush, 1200);
     setTimeout(function () { try { mirror(); } catch (e) {} }, 400);
+    watch();
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
