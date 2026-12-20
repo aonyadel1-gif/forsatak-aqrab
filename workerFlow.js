@@ -391,7 +391,7 @@ window.FA.renderWorkerFlow = function () {
       '<div class="preview-role">' + store.getRoleLabel(d.roleId) + '</div>' +
       '<div class="preview-rows">' +
         (d.workType
-          ? '<div>🎯 ' + ({
+          ? '<div>\u{1F3AF} ' + ({
               factory: isEn ? "Factory work" : "شغل في منشأة",
               daily: isEn ? "Daily work" : "شغل باليومية",
               student: isEn ? "Work while studying" : "شغل وأنا طالب",
@@ -399,13 +399,13 @@ window.FA.renderWorkerFlow = function () {
               any: isEn ? "Any work" : "أي شغل متاح"
             }[d.workType] || "") + '</div>'
           : "") +
-        '<div>📍 ' + store.getGovLabel(d.govId) + ' — ' + store.getZoneLabel(d.zoneId) + '</div>' +
-        '<div>🛠 ' + (d.experienceYears === "" ? "-" : d.experienceYears) + ' ' + (isEn ? "years of experience" : "سنوات خبرة") + '</div>' +
+        '<div>\u{1F4CD} ' + store.getGovLabel(d.govId) + ' — ' + store.getZoneLabel(d.zoneId) + '</div>' +
+        '<div>\u{1F6E0} ' + (d.experienceYears === "" ? "-" : d.experienceYears) + ' ' + (isEn ? "years of experience" : "سنوات خبرة") + '</div>' +
         (d.idFront
           ? '<div>✅ ' + (isEn ? "ID card with us" : "البطاقة وصلتنا") + '</div>'
           : '') +
-        '<div>🕒 ' + store.getAvailabilityLabel(d.availability) + '</div>' +
-        '<div>📱 ' + (d.phone || "010x xxx xxxx") + '</div>' +
+        '<div>\u{1F552} ' + store.getAvailabilityLabel(d.availability) + '</div>' +
+        '<div>\u{1F4F1} ' + (d.phone || "010x xxx xxxx") + '</div>' +
       '</div>' +
       '<div class="progress-block">' +
         '<div class="progress-head"><span>' + (isEn ? "Profile completeness" : "اكتمال الملف") + '</span><strong>' + done.filter(Boolean).length + '/2</strong></div>' +
