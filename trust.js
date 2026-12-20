@@ -182,7 +182,7 @@ window.FA.renderTrustView = function () {
             '</li>';
           }).join("") +
         '</ol>' +
-        '<p class="trust-note">🔒 ' + (isEn
+        '<p class="trust-note">\u{1F512} ' + (isEn
           ? "Each side sees that a report exists and what it is about. Neither reads the other's own words, and nothing gets lost in a chat."
           : 'كل طرف بيعرف إن فيه بلاغ مفتوح وموضوعه إيه، ومحدش بيقرا كلام التاني، ومفيش حاجة بتضيع في الشات.') + '</p>' +
         '<div class="btn-row btn-row-center">' +
