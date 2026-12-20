@@ -10,7 +10,7 @@ window.FA.renderJobsView = function () {
   var isEn = state.lang === "en";
   var f = state.jobFilters;
   var d = state.workerOnboarding.draft;
-  var profileReady = !!(d.nameAr && d.phoneVerified);
+  var profileReady = !!(d.nameAr && /^01[0125][0-9]{8}$/.test(String(d.phone || "").replace(/\s/g, "")));
 
   var list = state.jobPosts.filter(function (j) {
     if (f.zoneId !== "all" && j.zoneId !== f.zoneId) return false;
