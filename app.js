@@ -428,14 +428,6 @@ window.FA = window.FA || {};
     if (t.closest('[data-action="reset-worker-flow"]')) { store.resetWorkerOnboarding(); return; }
     if (t.closest('[data-action="reset-demo"]')) { store.resetDemoData(); toast(isEn() ? "Sample data restored." : "تمت استعادة البيانات التجريبية."); return; }
 
-    if (t.closest('[data-action="read-id-card"]')) { runIdCardRead(); return; }
-
-    if (t.closest('[data-action="edit-national-id"]')) {
-      var od = store.getState().workerOnboarding.draft;
-      store.updateWorkerDraft({ idOcr: Object.assign({}, od.idOcr || {}, { editId: true }) });
-      return;
-    }
-
     if (t.closest('[data-action="add-prev-field"]')) { store.addPrevField(); return; }
 
     var pwDel = t.closest('[data-action="remove-prev-field"]');
@@ -593,8 +585,8 @@ window.FA = window.FA || {};
     var applyBtn = t.closest("[data-apply-job]");
     if (applyBtn) {
       var d3 = store.getState().workerOnboarding.draft;
-      if (!d3.nameAr || !d3.phoneVerified) {
-        toast(isEn() ? "Register your profile first (name + verified mobile)." : "سجّل ملفك أولاً (الاسم + رقم موبايل موثق).");
+      if (!d3.nameAr || !/^01[0125][0-9]{8}$/.test(String(d3.phone || "").replace(/\s/g, ""))) {
+        toast(isEn() ? "Register your profile first (name + mobile number)." : "سجّل ملفك أولاً (الاسم + رقم الموبايل).");
         store.setView("worker");
         return;
       }
@@ -717,21 +709,6 @@ window.FA = window.FA || {};
       var file = t.files[0];
       var kind = file.type.indexOf("video") === 0 ? "video" : file.type === "application/pdf" ? "pdf" : "image";
       var val = { name: file.name, sizeKb: Math.round(file.size / 1024), kind: kind, previewUrl: kind === "image" ? URL.createObjectURL(file) : null };
-      if (up === "idFront") {
-        /* The page re-renders as soon as the photo is picked, which replaces
-           the file input and empties the browser's handle on the photo. So the
-           bytes are copied right here, while the file is still readable, and
-           the reader works from that copy. */
-        window.FA._idFile = file;
-        window.FA._idBytes = null;
-        try {
-          var fr = new FileReader();
-          fr.onload = function () {
-            window.FA._idBytes = { buf: fr.result, type: file.type || "image/jpeg", name: file.name || "card.jpg" };
-          };
-          fr.readAsArrayBuffer(file);
-        } catch (e) {}
-      }
       if (up === "photos") {
         var cur = (store.getState().factoryProfile.photos || []).slice();
         Array.prototype.slice.call(t.files).forEach(function (f) {
@@ -757,7 +734,7 @@ window.FA = window.FA || {};
         var wd = store.getState().workerOnboarding.draft;
         if (wField === "sameAsCard" && val === "yes" && wd.cardAddress) patch.city = wd.cardAddress;
         if (wField === "nationalId") {
-          var dec = window.FA.idcard && window.FA.idcard.decodeNationalId(val);
+          var dec = store.decodeNid(val);
           if (dec) { patch.birthDate = dec.birthDate; patch.gender = dec.gender; }
         }
         store.updateWorkerDraft(patch);
@@ -782,69 +759,6 @@ window.FA = window.FA || {};
 
     if (t.id === "req-count") updateSanity(t.value);
   });
-
-  /* ---------------------- reading the ID card ---------------------- */
-  function runIdCardRead() {
-    var file = window.FA._idFile;
-    var bytes = window.FA._idBytes;
-    /* work from the copied bytes, never from the input's own handle */
-    var source = bytes && bytes.buf
-      ? new File([bytes.buf], bytes.name, { type: bytes.type })
-      : file;
-    if (!source || !source.size) {
-      toast(isEn() ? "Pick the photo of the card again." : "اختار صورة البطاقة تاني.");
-      return;
-    }
-    if (!window.FA.idcard) {
-      toast(isEn() ? "The card reader is not available." : "قارئ البطاقة مش متاح.");
-      return;
-    }
-    store.updateWorkerDraft({ idOcr: { status: "reading", stage: "load", progress: 0 } });
-    window.FA.idcard.read(source, function (stage, p) {
-      var st = store.getState().workerOnboarding.draft.idOcr || {};
-      if (st.status !== "reading") return;
-      st.stage = stage;
-      st.progress = p;
-      var el = document.getElementById("ocr-progress");
-      if (el) el.textContent = stage === "load"
-        ? (isEn() ? "loading the reader…" : "بنحمّل قارئ البطاقة…")
-        : (isEn() ? "reading… " + p + "%" : "بنقرا البطاقة… " + p + "%");
-    }).then(function (res) {
-      var patch = {
-        idOcr: {
-          status: res.readSomething ? "done" : "empty",
-          confidence: res.confidence,
-          agreement: res.agreement || 0,
-          readAt: Date.now()
-        }
-      };
-      if (res.nationalId) patch.nationalId = res.nationalId;
-      if (res.name) patch.nameAr = res.name;
-      if (res.address) {
-        patch.cardAddress = res.address;
-        var d = store.getState().workerOnboarding.draft;
-        if (d.sameAsCard !== "no") patch.city = res.address;
-      }
-      if (res.birthDate) patch.birthDate = res.birthDate;
-      if (res.gender) patch.gender = res.gender;
-      store.updateWorkerDraft(patch);
-      if (!res.readSomething) {
-        var input = document.getElementById("w-nid");
-        if (input) input.focus();
-      }
-      toast(res.nationalId
-        ? (isEn() ? "Number read from the card — check it." : "الرقم اتقرا من البطاقة — راجعه.")
-        : (isEn() ? "Could not read the number — type it below." : "مقدرناش نقرا الرقم — اكتبه تحت."));
-    }).catch(function (err) {
-      var code = (err && err.code) || "failed";
-      store.updateWorkerDraft({ idOcr: { status: code === "timeout" ? "timeout" : "error" } });
-      var input = document.getElementById("w-nid");
-      if (input) input.focus();
-      toast(code === "timeout"
-        ? (isEn() ? "The read took too long — type the number below." : "القراءة خدت وقت طويل — اكتب الرقم تحت.")
-        : (isEn() ? "The reader could not start — type the number below." : "القارئ مشتغلش — اكتب الرقم تحت."));
-    });
-  }
 
   function updateSanity(count) {
     var box = document.querySelector(".sanity-box");
