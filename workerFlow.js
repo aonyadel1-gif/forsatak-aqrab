@@ -120,8 +120,8 @@ window.FA.renderWorkerFlow = function () {
         done: true,
         sim: false,
         note: store.getAvailabilityLabel(d.availability) + (isEn
-          ? " — we ask you to confirm every 14 days; if you do not answer it stops showing as available."
-          : " — بنفكرك تأكد كل ١٤ يوم، ولو مردتش بيتوقف يظهر إنك متاح.")
+          ? " — confirm every 14 days and it keeps showing you as available."
+          : " — أكّد كل ١٤ يوم ويفضل ظاهر إنك متاح.")
       }
     ];
 
@@ -145,7 +145,7 @@ window.FA.renderWorkerFlow = function () {
         ? '<div class="alert alert-warn"><div><strong>' + (isEn ? "Is your availability still right?" : "توافرك لسه زي ما هو؟") + '</strong><br />' +
           (isEn
             ? "It has been " + store.availabilityAge(submitted) + " days since you confirmed. Factories only see «available now» for 14 days, so confirm it again."
-            : "بقالك " + store.availabilityAge(submitted) + " يوم ما أكدتش. المنشآت بتشوف «متاح فوراً» ١٤ يوم بس، فأكد تاني.") + '</div>' +
+            : "بقالك " + store.availabilityAge(submitted) + " يوم ما أكدتش. «متاح فوراً» بيظهر ١٤ يوم بس.") + '</div>' +
           '<button type="button" class="btn btn-sm btn-primary" data-action="confirm-availability" data-worker-id="' + submitted.id + '">' +
           (isEn ? "I am still available" : "أنا لسه متاح") + '</button></div>'
         : "") +
@@ -175,11 +175,11 @@ window.FA.renderWorkerFlow = function () {
 
   /* 1 — the card and his face: three photos, then the two things he types */
   var sec1 = sec("١", isEn ? "Your ID card and your photo" : "بطاقتك وصورتك",
-    isEn ? "Three photos: the front of the card, its back, and one recent photo of you. You take them with your phone."
-         : "تلات صور: وش البطاقة، وظهرها، وصورة حديثة ليك. بتصوّرهم بموبايلك.",
+    isEn ? "Three photos: the front of the card, its back, and one recent photo of you."
+         : "تلات صور: وش البطاقة، وظهرها، وصورة حديثة ليك.",
     window.FA.demoNote(isEn, isEn
-      ? "Demo: nothing is uploaded to a server. The photos stay on this phone, and every check step is simulated."
-      : 'نسخة تجريبية: مفيش حاجة بتترفع على سيرفر. الصور بتفضل على الموبايل ده، وكل خطوة تحقق محاكاة.') +
+      ? "Demo: the photos stay on this phone, and every check step is simulated."
+      : 'نسخة تجريبية: الصور بتفضل على الموبايل ده، والتحقق محاكاة.') +
     '<div class="grid-2" style="gap:14px;">' +
       v.upload({
         isEn: isEn, id: "w-id-front", name: "idFront", value: d.idFront,
@@ -242,7 +242,7 @@ window.FA.renderWorkerFlow = function () {
     '<div class="form-group" style="margin-top:12px;">' +
       '<label class="form-label">' + (isEn ? "Your location on the map " : "مكانك على الخريطة ") + v.reqMark(false, isEn) + '</label>' +
       v.gpsBox({ isEn: isEn, draft: d, scope: "worker" }) +
-      '<span class="form-hint">' + (isEn ? "Optional, one tap. We only use it to bring the factories near you closer to the top." : "اختياري، ضغطة واحدة. بنستخدمه بس نقربلك المنشآت اللي جنبك.") + '</span>' +
+      '<span class="form-hint">' + (isEn ? "Optional, one tap — it brings the factories near you to the top." : "اختياري — بيقرّبلك المنشآت اللي جنبك.") + '</span>' +
     '</div>'
   );
 
@@ -283,8 +283,8 @@ window.FA.renderWorkerFlow = function () {
         '<textarea id="w-comfort" class="form-control" rows="2" data-worker-field="comfortNote" placeholder="' +
           (isEn ? "In your own words — sitting work, light carrying, quiet place…" : "بكلامك انت — شغل قعدة، شيل خفيف، مكان هادي…") + '">' +
           esc(d.comfortNote || "") + '</textarea>', "comfortNote",
-        isEn ? "Optional, and it never blocks your registration. No medical details are asked for."
-             : 'اختياري، وعمره ما هيمنع تسجيلك. ومفيش أي بيانات طبية مطلوبة.',
+        isEn ? "Optional, and it never blocks your registration. No medical details."
+             : 'اختياري، وعمره ما هيمنع تسجيلك. مفيش بيانات طبية.',
         isEn ? "(optional)" : "(اختياري)") +
     '</div>';
   }
@@ -308,7 +308,7 @@ window.FA.renderWorkerFlow = function () {
 
   /* 4 — the mobile number and its code, last */
   var sec4 = sec("٤", isEn ? "Your mobile number — the last step" : "رقم تليفونك — آخر خطوة",
-    isEn ? "Write the number and press save — no confirmation code, and nothing else is asked of you after it." : "اكتب رقمك واضغط سجّل — مفيش كود تأكيد، ومفيش أي حاجة تانية بعد الرقم.",
+    isEn ? "Write the number and press save — no confirmation code." : "اكتب رقمك واضغط سجّل — مفيش كود تأكيد.",
     (errs.length ? '<div class="alert alert-error">' + (isEn ? "There are " + errs.length + " fields still missing above." : "في " + errs.length + " خانة ناقصة فوق.") + '</div>' : "") +
     '<label class="check-card ' + (v.hasError(errs, "declared") ? "has-error" : "") + '">' +
       '<input type="checkbox" data-worker-field="declared" ' + (d.declared ? "checked" : "") + ' />' +
@@ -404,13 +404,13 @@ window.FA.renderWorkerFlow = function () {
       '<div>' +
         '<h1 class="page-title">' + (isEn ? "Register in four steps" : "سجّل ملفك في ٤ خطوات") + '</h1>' +
         '<p class="page-sub">' + (isEn
-          ? "Matters not whether you work in a factory, a shop, a restaurant or by the day: the form is the same four steps."
-          : 'سواء بتشتغل في منشأة، أو محل، أو مطعم، أو باليومية — الفورم هو نفسه أربع خطوات.') + '</p>' +
+          ? "The form is four steps, whether you work in a factory, a shop or by the day."
+          : 'الفورم أربع خطوات، سواء شغلك في منشأة أو محل أو باليومية.') + '</p>' +
       '</div>' +
       (isTrial
         ? window.FA.demoNote(isEn, isEn
-            ? "Trial run: the four steps are filled with sample data, and nothing is saved. Leave when you have seen the matches."
-            : 'تجربة: الخطوات الأربعة مليانة ببيانات أمثلة، ومفيش حاجة بتتحفظ. اخرج براحتك بعد ما تشوف المنشآت.', "strong")
+            ? "Trial run: the steps are filled with sample data, and nothing is saved."
+            : 'تجربة: الخطوات مليانة ببيانات أمثلة، ومفيش حاجة بتتحفظ.', "strong")
         : "") +
       '<div class="worker-intro-side">' +
         '<span class="badge badge-teal">' + (isEn ? "Four steps" : "٤ خطوات") + '</span>' +
