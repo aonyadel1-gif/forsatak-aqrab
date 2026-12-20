@@ -279,8 +279,9 @@ window.FA = window.FA || {};
     if (!/^[23][0-9]{13}$/.test(nid)) errs.push({ field: "nationalId", msg: isEn ? "The national ID number must be the 14 digits from the card." : "الرقم القومي لازم يكون الـ14 رقم اللي على البطاقة." });
     else if (nidTaken(nid)) errs.push({ field: "nationalId", msg: isEn ? "This national ID is already registered — one number, one profile." : "الرقم القومي ده مسجل بالفعل — الرقم الواحد بيفتح ملف واحد بس." });
 
-    if (!d.idFront) errs.push({ field: "idFront", msg: isEn ? "Photograph the front of the card." : "صوّر وش البطاقة." });
-    if (!d.idBack) errs.push({ field: "idBack", msg: isEn ? "Photograph the back of the card." : "صوّر ظهر البطاقة." });
+    if (!d.idFront) errs.push({ field: "idFront", msg: isEn ? "Add the photo of the card's front." : "ارفع صورة وش البطاقة." });
+    if (!d.idBack) errs.push({ field: "idBack", msg: isEn ? "Add the photo of the card's back." : "ارفع صورة ظهر البطاقة." });
+    if (!d.selfie) errs.push({ field: "selfie", msg: isEn ? "Add a recent photo of yourself." : "ارفع صورة حديثة ليك." });
 
     var birth = fromCard ? fromCard.birthDate : d.birthDate;
     if (!birth) errs.push({ field: "birthDate", msg: isEn ? "The date of birth comes out of the ID number — check the number." : "تاريخ الميلاد بيتحسب من الرقم القومي — راجع الرقم." });
@@ -750,7 +751,7 @@ window.FA = window.FA || {};
         idFront: TRIAL_CARD,
         idBack: TRIAL_CARD,
         idChecked: true,
-        selfie: null,
+        selfie: TRIAL_CARD,
         liveness: true,
         cardAddress: "سوهاج — سوهاج (المدينة)",
         sameAsCard: "yes",
