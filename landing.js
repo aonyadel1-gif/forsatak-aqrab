@@ -107,6 +107,7 @@ window.FA.renderLandingView = function () {
                 '<div><span>' + (isEn ? "Area" : "المنطقة") + '</span><strong>' + store.getZoneLabel(j.zoneId) + '</strong></div>' +
                 '<div><span>' + (isEn ? "Openings" : "عدد المطلوب") + '</span><strong>' + j.count + '</strong></div>' +
               '</div>' +
+              window.FA.whyJob(isEn, j) +
               '<button type="button" class="btn btn-primary btn-block" data-nav="jobs">' + (isEn ? "See this job" : "شوف الوظيفة") + '</button>' +
             '</article>';
           }).join("") +
