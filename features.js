@@ -154,8 +154,8 @@ window.FA = window.FA || {};
       return '<details class="why-job"' + openAttr + '>' +
         '<summary>' + summary + '</summary>' +
         '<p class="why-empty">' + (isEn
-          ? "Register your file once and every job here comes with the four reasons it was picked for you."
-          : "سجّل ملفك مرة واحدة، وبعدها كل وظيفة هنا بتيجي معاها الأربع أسباب اللي خلّتنا نعرضها لك.") + '</p>' +
+          ? "Register your file once and every job comes with the reasons it was picked for you."
+          : "سجّل ملفك مرة واحدة، وكل وظيفة هتيجي معاها أسباب اختيارها.") + '</p>' +
         '<button type="button" class="btn btn-sm btn-outline" data-nav="worker">' +
           (isEn ? "Register my file" : "سجّل ملفك") + '</button>' +
       '</details>';
@@ -174,11 +174,11 @@ window.FA = window.FA || {};
       '<summary>' + summary + '<span class="why-score">' + e.score + '%</span></summary>' +
       '<ul class="why-list">' + rowsHtml + '</ul>' +
       '<p class="why-foot">' + (isEn
-        ? "These four numbers are the whole match. Change your markaz or your trade and the order of this list changes."
-        : "الأربع أرقام دي هي المطابقة كلها. غيّر مركزك أو صنعتك، وترتيب القايمة دي بيتغير.") +
+        ? "These four numbers are the whole match."
+        : "الأربع أرقام دي هي المطابقة كلها.") +
         (isDemoProfile(p) ? (isEn
-          ? " Right now they are worked out on the demo profile this walk-through signs you in as."
-          : " دلوقتي محسوبة على الملف التجريبي اللي النسخة بتدخّلك بيه.") : "") + '</p>' +
+          ? " Worked out on the demo profile."
+          : " محسوبة على الملف التجريبي.") : "") + '</p>' +
     '</details>';
   };
 
@@ -225,32 +225,32 @@ window.FA = window.FA || {};
         d: (req && req.createdAt) || addDays(start, -8),
         s: "done",
         txt: isEn
-          ? "The establishment posts the request: " + (req ? req.neededCount + " people, " + S().getShiftLabel(req.shiftId) : "the shift it needs") + ". The platform reviews it the same day."
-          : "المنشأة نشرت الطلب: " + (req ? req.neededCount + " موظفين، " + S().getShiftLabel(req.shiftId) : "الوردية اللي محتاجاها") + ". المنصة راجعته في نفس اليوم."
+          ? "The establishment posts the request: " + (req ? req.neededCount + " people, " + S().getShiftLabel(req.shiftId) : "the shift it needs") + "."
+          : "المنشأة نشرت الطلب: " + (req ? req.neededCount + " موظفين، " + S().getShiftLabel(req.shiftId) : "الوردية اللي محتاجاها") + "."
       },
       {
         t: isEn ? "The shortlist" : "الترشيح",
         d: (req && req.createdAt ? addDays(req.createdAt, 1) : addDays(start, -7)),
         s: "done",
         txt: isEn
-          ? "Five people from the same markaz, ordered by trade and distance. The top one is 86%, and the establishment sees why."
-          : "خمسة من نفس المركز، مرتبين بالصنعة والمسافة. أعلى واحد 86%، والمنشأة شايفة ليه."
+          ? "Five people from the same markaz, ordered by trade and distance. The top one is 86%."
+          : "خمسة من نفس المركز، مرتبين بالصنعة والمسافة. أعلى واحد 86%."
       },
       {
         t: isEn ? "The hire" : "التعيين",
         d: start,
         s: "done",
         txt: isEn
-          ? "The worker starts, the establishment confirms day one. From here the placement stays open on our side."
-          : "الموظف بدأ، والمنشأة أكدت أول يوم. من هنا التعيين بيفضل مفتوح عندنا."
+          ? "The worker starts and the establishment confirms day one. The placement stays open on our side."
+          : "الموظف بدأ، والمنشأة أكدت أول يوم. التعيين بيفضل مفتوح عندنا."
       },
       {
         t: isEn ? "Week one" : "أول أسبوع",
         d: addDays(start, 7),
         s: "done",
         txt: isEn
-          ? "We ask both sides three questions: is he showing up, is pay on time, is the shift what was agreed?"
-          : "سألنا الطرفين تلات أسئلة: حاضر؟ المرتب في ميعاده؟ الوردية زي المتفق عليه؟"
+          ? "We ask both sides: is he showing up, is pay on time, is the shift as agreed?"
+          : "سألنا الطرفين: حاضر؟ المرتب في ميعاده؟ الوردية زي المتفق عليه؟"
       },
       {
         t: isEn ? "The report" : "التقرير",
@@ -258,8 +258,8 @@ window.FA = window.FA || {};
         s: report ? "acted" : "open",
         txt: report
           ? (isEn
-              ? "The establishment reports: " + (reason || "a problem on the placement") + ". The worker is told a report is open and what it is about, not the owner's words."
-              : "المنشأة بلّغت: " + (reason || "مشكلة في التعيين") + ". الموظف عرف إن فيه بلاغ مفتوح وموضوعه إيه، مش كلام صاحب المنشأة.")
+              ? "The establishment reports: " + (reason || "a problem on the placement") + ". The worker is told a report is open and what it is about."
+              : "المنشأة بلّغت: " + (reason || "مشكلة في التعيين") + ". الموظف عرف إن فيه بلاغ وموضوعه، مش كلام صاحب المنشأة.")
           : (isEn ? "No report was filed on this placement." : "مفيش بلاغ اتفتح على التعيين ده.")
       },
       {
@@ -294,8 +294,8 @@ window.FA = window.FA || {};
           '<span class="section-eyebrow">' + (isEn ? "One hire" : "تعيين واحد") + '</span>' +
           '<h2 class="section-title">' + (isEn ? "From the request to day 30" : "من الطلب لحد اليوم 30") + '</h2>' +
           '<p class="section-subtitle">' + (isEn
-            ? "This is the promise: the placement does not end at the hire. Here is one, with what the platform did at each step."
-            : "ده الوعد: التعيين مش بيخلص عند التعيين. ده تعيين واحد، وإيه اللي المنصة عملته في كل خطوة.") + '</p>' +
+            ? "And what the platform did at each step."
+            : "وإيه اللي المنصة عملته في كل خطوة.") + '</p>' +
         '</div>' +
         '<div class="one-hire-card">' +
           '<div class="oh-top">' +
@@ -310,8 +310,8 @@ window.FA = window.FA || {};
           '</div>' +
           '<ol class="oh-track">' + items + '</ol>' +
           '<p class="oh-foot">' + (isEn
-            ? "Every step above is a row in the demo data, not a promise on a slide. The same track opens on any placement in the facility screen."
-            : "كل خطوة فوق دي صف في البيانات التجريبية، مش كلام على سلايد. نفس المسار بيتفتح على أي تعيين في شاشة المنشأة.") + '</p>' +
+            ? "Every step is a row in the demo data, and the same track opens on any placement."
+            : "كل خطوة دي صف في البيانات التجريبية، ونفس المسار بيتفتح على أي تعيين.") + '</p>' +
         '</div>' +
       '</div>' +
     '</section>';
@@ -387,8 +387,8 @@ window.FA = window.FA || {};
         '</div>' +
         '<ul class="standing-parts">' + rows + '</ul>' +
         (opts.compact ? "" : '<p class="standing-foot">' + (isEn
-          ? "Built only from what both sides answered after the hire: the establishment's four ratings and what the platform did about reports. It goes up with good ratings and comes down with upheld reports."
-          : "مبنية بس من اللي الطرفين جاوبوه بعد التعيين: تقييم المنشأة على أربع حاجات، وإيه اللي المنصة عملته في البلاغات. بتطلع مع التقييم الحلو، وبتنزل مع البلاغات المؤكدة.") + '</p>') +
+          ? "Built from the establishment's four ratings and what came out of the reports."
+          : "مبنية من تقييم المنشأة على أربع حاجات، ومن نتيجة البلاغات.") + '</p>') +
       '</div>' +
     '</div>';
   };
@@ -498,16 +498,16 @@ window.FA = window.FA || {};
             '<span class="section-eyebrow eyebrow-onDark">' + (isEn ? "Facility screen" : "شاشة المنشأة") + '</span>' +
             '<h1 class="page-hero-title">' + esc(isEn ? (state.factoryProfile.nameEn || "Your establishment") : (state.factoryProfile.nameAr || "منشأتك")) + '</h1>' +
             '<p class="page-hero-sub">' + (isEn
-              ? "Your requests, the people being matched to each one, the days it actually takes, and where commitment needs a look."
-              : "طلباتك، والناس اللي بتترشح لكل طلب، واليام اللي التوظيف بياخدها فعلاً، وفين الالتزام محتاج نظرة.") + '</p>' +
+              ? "Your requests, the candidates on each one, and where commitment needs a look."
+              : "طلباتك، والمرشحين لكل طلب، وفين الالتزام محتاج نظرة.") + '</p>' +
           '</div>' +
         '</div>' +
       '</section>' +
       '<section class="section-sm">' +
         '<div class="container">' +
           window.FA.demoNote(isEn, isEn
-            ? "Every row on this screen is a sample row inside the demo. Nothing here is a real request or a real person."
-            : 'كل صف في الشاشة دي صف تجريبي جوه النسخة. مفيش طلب حقيقي ولا شخص حقيقي.') +
+            ? "Every row here is sample data. Nothing is a real request or a real person."
+            : 'كل الصفوف دي تجريبية — مفيش طلب ولا شخص حقيقي.') +
           kpis +
           '<h2 class="sub-head">' + (isEn ? "My requests" : "طلباتي") + '</h2>' +
           '<div class="fac-reqs">' + reqCards + '</div>' +
