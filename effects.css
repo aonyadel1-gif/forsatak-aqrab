@@ -1,7 +1,7 @@
 /* ==========================================================================
-   Identity + motion pass â loaded after polish.css.
+   Identity + motion pass — loaded after polish.css.
    Palette, depth and motion only: no markup, copy or behaviour changes.
-   Deep ink base Â· electric jade primary Â· molten amber secondary.
+   Deep ink base · electric jade primary · molten amber secondary.
    Everything here is CSS. Reduced motion turns all of it off cleanly.
    ========================================================================== */
 
@@ -85,7 +85,7 @@ body {
 }
 
 /* --------------------------------------------------------------------------
-   2. Header â a hairline of the brand accent under the glass
+   2. Header — a hairline of the brand accent under the glass
    -------------------------------------------------------------------------- */
 .site-header {
   background: rgba(255, 255, 255, 0.86);
@@ -124,7 +124,7 @@ body {
 }
 
 /* --------------------------------------------------------------------------
-   3. Hero â a deep, lit stage instead of a flat band
+   3. Hero — a deep, lit stage instead of a flat band
    -------------------------------------------------------------------------- */
 .hero-section,
 .page-hero {
@@ -173,7 +173,7 @@ body {
   z-index: 0;
 }
 
-/* soft colour fields: radial gradients, no blur filter â cheap on phones */
+/* soft colour fields: radial gradients, no blur filter — cheap on phones */
 .hero-glow {
   width: 54vmax;
   height: 54vmax;
@@ -246,7 +246,7 @@ body {
 }
 
 /* --------------------------------------------------------------------------
-   4. The three cards â the centrepiece
+   4. The three cards — the centrepiece
    -------------------------------------------------------------------------- */
 .role-card {
   position: relative;
@@ -365,7 +365,7 @@ body {
 }
 
 /* --------------------------------------------------------------------------
-   5. Buttons â physical, lit, and they press
+   5. Buttons — physical, lit, and they press
    -------------------------------------------------------------------------- */
 .btn {
   border-radius: 12px;
@@ -415,7 +415,7 @@ body {
 }
 
 /* --------------------------------------------------------------------------
-   6. Sections â depth and a drawing accent under every heading
+   6. Sections — depth and a drawing accent under every heading
    -------------------------------------------------------------------------- */
 .section {
   position: relative;
@@ -563,7 +563,7 @@ html[dir="rtl"] .job-card::before {
 }
 
 /* --------------------------------------------------------------------------
-   9. Scroll reveal â opacity + translate only, so hover transforms survive.
+   9. Scroll reveal — opacity + translate only, so hover transforms survive.
       Gated on support for the standalone `translate` property; browsers
       without it simply show everything.
    -------------------------------------------------------------------------- */
