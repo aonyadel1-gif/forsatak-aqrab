@@ -87,8 +87,8 @@ window.FA.renderJobsView = function () {
 
   var notice = profileReady ? "" :
     '<div class="alert alert-info"><span>' + (isEn
-      ? "Before you apply: register your profile first. One short page, about 3 minutes, and it is free."
-      : "قبل ما تقدّم: سجّل ملفك الأول. صفحة واحدة وحوالي 3 دقايق.") + '</span>' +
+      ? "Register your profile first (about 3 minutes), then apply."
+      : "سجّل ملفك الأول (3 دقايق) وبعدها قدّم.") + '</span>' +
       '<button type="button" class="btn btn-sm btn-primary" data-nav="worker">' + (isEn ? "Register my profile" : "سجّل ملفي دلوقتي") + '</button></div>';
 
   /* One tap from anywhere in the worker's area to the job he is in now. */
@@ -96,8 +96,8 @@ window.FA.renderJobsView = function () {
     ? '<div class="alert alert-ok fu-work-banner">' +
         '<div><strong>' + (isEn ? "You are placed at " + state.factoryProfile.nameEn : "إنت متعيّن في " + state.factoryProfile.nameAr) + '</strong><br />' +
         (isEn
-          ? "Rate the place and report a problem from the same place. " + (myOpenFollowUp ? myOpenFollowUp + " report(s) are with the platform." : "Nothing is open right now.")
-          : "قيّم المكان وبلّغ عن أي مشكلة من نفس المكان. " + (myOpenFollowUp ? myOpenFollowUp + " بلاغ عند المنصة." : "مفيش حاجة مفتوحة دلوقتي.")) + '</div>' +
+          ? "Rate the place and report a problem here. " + (myOpenFollowUp ? myOpenFollowUp + " report(s) are with the platform." : "Nothing is open right now.")
+          : "قيّم المكان وبلّغ عن أي مشكلة. " + (myOpenFollowUp ? myOpenFollowUp + " بلاغ عند المنصة." : "مفيش حاجة مفتوحة دلوقتي.")) + '</div>' +
         '<button type="button" class="btn btn-sm btn-primary" data-jobs-tab="work">' + (isEn ? "Open my follow-up" : "افتح متابعتي") + '</button>' +
       '</div>'
     : "";
@@ -171,8 +171,8 @@ function renderWorkerWorkTab(state, isEn, me, myPlacements, tabs) {
     inner = '<div class="empty-state">' +
       '<h3>' + (isEn ? "No placement yet" : "لسه مفيش تعيين") + '</h3>' +
       '<p>' + (isEn
-        ? "When a factory hires you, the follow-up opens here: you rate the place, and you can report a problem with it."
-        : 'لما منشأة بتعيّنك، المتابعة بتفتح هنا: إنت بتقيّم المكان، وتقدر تبلّغ عن أي مشكلة فيه.') + '</p>' +
+        ? "When a factory hires you, you rate the place and report any problem here."
+        : 'لما منشأة بتعيّنك، بتقيّم المكان وتبلّغ عن أي مشكلة من هنا.') + '</p>' +
       '<button type="button" class="btn btn-primary" data-jobs-tab="browse">' + (isEn ? "Browse open jobs" : "تصفح الوظائف") + '</button>' +
     '</div>';
   } else {
@@ -185,8 +185,8 @@ function renderWorkerWorkTab(state, isEn, me, myPlacements, tabs) {
     '<div class="page-head">' +
       '<h1 class="page-title">' + (isEn ? "My job, and the follow-up on it" : "شغلي، ومتابعتي عليه") + '</h1>' +
       '<p class="page-sub">' + (isEn
-        ? "One screen per placement: what the factory said about you, what you say about the place, and where every report you sent stands with the platform."
-        : 'شاشة لكل تعيين: المنشأة قالت عنك إيه، وإنت بتقول عن المكان إيه، وكل بلاغ بعتّه وصل لفين عند المنصة.') + '</p>' +
+        ? "One screen per placement: what the factory said about you, what you say about the place, and where each report stands."
+        : 'شاشة لكل تعيين: رأي المنشأة فيك، ورأيك في المكان، ووصل لفين كل بلاغ.') + '</p>' +
     '</div>' +
     tabs + switcher +
     fu.promiseStrip(isEn) +
@@ -237,13 +237,13 @@ window.FA.renderGovernoratesView = function () {
     '<div class="page-head">' +
       '<h1 class="page-title">' + (isEn ? "Coverage inside Sohag" : "التغطية جوه محافظة سوهاج") + '</h1>' +
       '<p class="page-sub">' + (isEn
-        ? "The platform works in Sohag governorate only for now. Every post and every worker carries the markaz they belong to, and matching prefers the same markaz."
-        : "المنصة شغالة في محافظة سوهاج بس دلوقتي. كل إعلان وكل موظف متسجل بالمركز بتاعه، والمطابقة بتفضّل نفس المركز.") + '</p>' +
+        ? "The platform works in Sohag only for now, and matching prefers the same markaz."
+        : "المنصة شغالة في سوهاج بس دلوقتي، والمطابقة بتفضّل نفس المركز.") + '</p>' +
     '</div>' +
     '<div class="card"><h2 class="card-title">' + (isEn ? "Markaz with open posts" : "مراكز فيها وظائف متاحة") + '</h2>' +
       '<div class="gov-grid">' + withJobs.map(tile).join("") + '</div></div>' +
     '<div class="card" style="margin-top:18px;"><h2 class="card-title">' + (isEn ? "Rest of Sohag" : "باقي مراكز سوهاج") + '</h2>' +
-      '<p class="muted-sm">' + (isEn ? "Coverage opens inside the governorate as factories and workers register in each markaz." : "التغطية بتتفتح جوه المحافظة مع تسجيل المنشآت والموظفين في كل مركز.") + '</p>' +
+      '<p class="muted-sm">' + (isEn ? "Coverage opens as factories and workers register in each markaz." : "التغطية بتتفتح مع تسجيل المنشآت والموظفين في كل مركز.") + '</p>' +
       '<div class="gov-grid">' + rest.map(tile).join("") + '</div></div>' +
   '</div></section>';
 };
